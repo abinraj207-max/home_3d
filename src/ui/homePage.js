@@ -1,0 +1,174 @@
+function getModelIllustration(modelId) {
+  if (modelId === 'model-1') {
+    return `
+      <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e273d"/><stop offset="100%" stop-color="#35415e"/>
+          </linearGradient>
+          <linearGradient id="glow1" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f2b76b" stop-opacity="0.95"/><stop offset="100%" stop-color="#ffdba8" stop-opacity="0.5"/>
+          </linearGradient>
+        </defs>
+        <rect width="360" height="180" fill="url(#sky1)"/>
+        <rect x="0" y="142" width="360" height="38" fill="#18202c"/>
+        <!-- Villa G+1 silhouette -->
+        <rect x="52" y="92" width="110" height="50" fill="#e9e2d6"/>
+        <rect x="162" y="88" width="128" height="54" fill="#f3ede3"/>
+        <rect x="266" y="42" width="36" height="100" fill="#6f6e6a"/>
+        <!-- Upper Balcony & Wood Soffit -->
+        <rect x="56" y="42" width="210" height="46" fill="#ebe4d8"/>
+        <rect x="64" y="48" width="140" height="8" fill="#8f5b34"/>
+        <rect x="60" y="72" width="196" height="14" fill="#9bc3d9" fill-opacity="0.32" stroke="#1e2024" stroke-width="1.5"/>
+        <!-- Warm LED glows -->
+        <rect x="66" y="94" width="88" height="3" fill="url(#glow1)"/>
+        <rect x="174" y="98" width="44" height="44" fill="#8b5933" stroke="#1e2024" stroke-width="1.5"/>
+        <rect x="224" y="98" width="32" height="44" fill="#f2b76b" fill-opacity="0.35" stroke="#1e2024" stroke-width="1.5"/>
+        <!-- Carport SUV -->
+        <rect x="78" y="122" width="60" height="18" rx="5" fill="#232a35"/>
+        <circle cx="92" cy="141" r="5" fill="#111"/><circle cx="124" cy="141" r="5" fill="#111"/>
+        <!-- Compound wall & gate -->
+        <rect x="24" y="132" width="312" height="14" fill="#dcd5c9" fill-opacity="0.85"/>
+        <rect x="72" y="130" width="86" height="16" fill="#8f5b34" stroke="#1e2024" stroke-width="1.5"/>
+      </svg>`;
+  }
+  if (modelId === 'model-2') {
+    return `
+      <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#192a36"/><stop offset="100%" stop-color="#2c4654"/>
+          </linearGradient>
+        </defs>
+        <rect width="360" height="180" fill="url(#sky2)"/>
+        <rect x="0" y="142" width="360" height="38" fill="#17222b"/>
+        <!-- Sprawling Single Floor Pavilion -->
+        <rect x="34" y="76" width="292" height="10" fill="#f4efe7"/>
+        <rect x="42" y="86" width="276" height="5" fill="#8f5b34"/>
+        <rect x="46" y="91" width="95" height="51" fill="#eae2d6"/>
+        <!-- Central Courtyard Glass & Palm -->
+        <rect x="141" y="91" width="76" height="51" fill="#7fc8d6" fill-opacity="0.28" stroke="#1e2024" stroke-width="1.5"/>
+        <rect x="176" y="102" width="6" height="40" fill="#5a361b"/>
+        <circle cx="179" cy="96" r="14" fill="#4f833b" fill-opacity="0.85"/>
+        <rect x="217" y="91" width="98" height="51" fill="#f2ece1"/>
+        <rect x="234" y="98" width="44" height="44" fill="#8b5933"/>
+        <rect x="284" y="98" width="24" height="32" fill="#f2b76b" fill-opacity="0.4"/>
+        <rect x="46" y="138" width="268" height="4" fill="#f2b76b" fill-opacity="0.7"/>
+      </svg>`;
+  }
+  return `
+    <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1b1f33"/><stop offset="100%" stop-color="#333857"/>
+        </linearGradient>
+      </defs>
+      <rect width="360" height="180" fill="url(#sky3)"/>
+      <rect x="0" y="142" width="360" height="38" fill="#181c26"/>
+      <!-- Compact Vertical Urban Duplex -->
+      <rect x="92" y="34" width="176" height="108" fill="#f0eae0"/>
+      <rect x="228" y="24" width="44" height="118" fill="#6b6a67"/>
+      <!-- Double-Height Glass Curtain Wall -->
+      <rect x="176" y="48" width="44" height="94" fill="#f2b76b" fill-opacity="0.32" stroke="#1e2024" stroke-width="2"/>
+      <line x1="176" y1="92" x2="220" y2="92" stroke="#1e2024" stroke-width="2"/>
+      <!-- Cantilevered Balcony -->
+      <rect x="86" y="84" width="90" height="7" fill="#ebe4d8"/>
+      <rect x="90" y="70" width="84" height="14" fill="#a5d2e8" fill-opacity="0.35" stroke="#1e2024" stroke-width="1.5"/>
+      <!-- GF Carport & Door -->
+      <rect x="96" y="91" width="76" height="51" fill="#232833" fill-opacity="0.45"/>
+      <rect x="108" y="120" width="54" height="18" rx="4" fill="#1f2530"/>
+      <rect x="148" y="98" width="22" height="44" fill="#8b5933"/>
+    </svg>`;
+}
+
+export function mountHomePage(container, { models, onSelectModel }) {
+  container.innerHTML = '';
+
+  const page = document.createElement('div');
+  page.className = 'catalog-page';
+  page.innerHTML = `
+    <header class="catalog-header">
+      <div class="catalog-brand">
+        <div class="brand-mark">3D</div>
+        <div>
+          <h1>ArchVista 3D Home Studio</h1>
+          <p>Interactive Real-Time House Walkthroughs · Rotate, Open Doors & Walk in FPS</p>
+        </div>
+      </div>
+      <div class="catalog-filters" id="catalog-filters">
+        <button class="filter-pill active" data-filter="all">All Models (${models.length})</button>
+        <button class="filter-pill" data-filter="duplex">G+1 Villas</button>
+        <button class="filter-pill" data-filter="single">Single Floor</button>
+      </div>
+    </header>
+
+    <section class="catalog-hero">
+      <div class="hero-copy">
+        <span class="hero-eyebrow">INTERACTIVE ARCHITECTURAL 3D GALLERY</span>
+        <h2>Select a House Model to Walk Inside</h2>
+        <p>Click any home plan below to launch the interactive 3D digital twin. Orbit around the 6-cent compound wall & gate, slice floor plans, switch between Dusk/Day/Night lighting, or enter <b>FPS Walk Mode</b> to open doors and climb stairs.</p>
+      </div>
+      <div class="hero-badges">
+        <div class="feature-chip"><span>360°</span> Orbit & Cutaway Plans</div>
+        <div class="feature-chip"><span>FPS</span> WASD + Mouse Look</div>
+        <div class="feature-chip"><span>E</span> Open Doors & Gates</div>
+        <div class="feature-chip"><span>CGI</span> Bloom & Reflections</div>
+      </div>
+    </section>
+
+    <main class="catalog-grid" id="catalog-grid"></main>
+  `;
+  container.appendChild(page);
+
+  const gridEl = page.querySelector('#catalog-grid');
+  let activeFilter = 'all';
+
+  function renderCards() {
+    const filtered = activeFilter === 'all' ? models : models.filter((m) => m.category === activeFilter);
+    gridEl.innerHTML = '';
+
+    filtered.forEach((model) => {
+      const card = document.createElement('article');
+      card.className = 'model-card';
+      card.innerHTML = `
+        <div class="model-thumb">
+          ${getModelIllustration(model.id)}
+          <span class="model-code-badge">${model.code}</span>
+          <span class="model-floor-badge">${model.floorsLabel}</span>
+        </div>
+        <div class="model-body">
+          <h3>${model.name}</h3>
+          <p class="model-tagline">${model.tagline}</p>
+          <div class="model-specs">
+            <div class="spec-item"><span class="spec-label">Plot</span><span class="spec-val">${model.plotSize}</span></div>
+            <div class="spec-item"><span class="spec-label">Built-up</span><span class="spec-val">${model.builtUp}</span></div>
+            <div class="spec-item"><span class="spec-label">Layout</span><span class="spec-val">${model.bedsBaths}</span></div>
+          </div>
+          <ul class="model-highlights">
+            ${model.highlights.map((h) => `<li>${h}</li>`).join('')}
+          </ul>
+          <button class="launch-3d-btn">Explore ${model.code} in 3D →</button>
+        </div>
+      `;
+      card.addEventListener('click', () => onSelectModel?.(model.id));
+      gridEl.appendChild(card);
+    });
+  }
+
+  page.querySelectorAll('.filter-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      page.querySelectorAll('.filter-pill').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      renderCards();
+    });
+  });
+
+  renderCards();
+
+  return {
+    dispose() {
+      page.remove();
+    }
+  };
+}
