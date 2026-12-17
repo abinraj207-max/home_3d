@@ -36,6 +36,37 @@ function getModelIllustration(modelId) {
     return `
       <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
         <defs>
+          <linearGradient id="sky2d" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#13161e"/><stop offset="100%" stop-color="#262b38"/>
+          </linearGradient>
+        </defs>
+        <rect width="360" height="180" fill="url(#sky2d)"/>
+        <rect x="0" y="142" width="360" height="38" fill="#101218"/>
+        <!-- Obsidian Dark Villa G+1 -->
+        <rect x="46" y="42" width="268" height="100" fill="#2d3037"/>
+        <!-- Dark Stone Towers -->
+        <rect x="116" y="42" width="26" height="100" fill="#1f2024"/>
+        <rect x="280" y="42" width="34" height="100" fill="#1f2024"/>
+        <!-- Upper Walnut Louver Wings -->
+        <rect x="52" y="46" width="58" height="36" fill="#6f3e1d"/>
+        <rect x="242" y="46" width="36" height="36" fill="#6f3e1d"/>
+        <!-- Balcony Glass & LED Fascia -->
+        <rect x="142" y="54" width="96" height="28" fill="#f2b76b" fill-opacity="0.24" stroke="#14161a" stroke-width="1.5"/>
+        <rect x="42" y="84" width="276" height="3" fill="#f2b76b"/>
+        <rect x="56" y="38" width="248" height="3" fill="#f2b76b"/>
+        <!-- Walnut Main Door & Living Showcase Window -->
+        <rect x="150" y="96" width="40" height="44" fill="#7c4722" stroke="#f2b76b" stroke-width="1"/>
+        <rect x="206" y="94" width="66" height="42" fill="#f2b76b" fill-opacity="0.22" stroke="#14161a" stroke-width="1.5"/>
+        <ellipse cx="239" cy="110" rx="14" ry="5" fill="none" stroke="#ffd89c" stroke-width="1.5"/>
+        <!-- Dark SUV in Carport -->
+        <rect x="64" y="120" width="48" height="18" rx="4" fill="#14171d"/>
+        <rect x="140" y="140" width="60" height="3" fill="#f2b76b"/>
+      </svg>`;
+  }
+  if (modelId === 'model-4') {
+    return `
+      <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
           <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#192a36"/><stop offset="100%" stop-color="#2c4654"/>
           </linearGradient>

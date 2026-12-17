@@ -60,7 +60,7 @@ export function mountViewer(container, { modelDef, allModels, onBackToCatalog, o
   sunLight.shadow.bias = -0.0004;
   scene.add(sunLight);
 
-  const mats = createMaterials();
+  const mats = modelDef.createMaterials ? modelDef.createMaterials() : createMaterials();
   const buildCtx = createBuildContext(mats);
 
   const exteriorGroup = new THREE.Group();

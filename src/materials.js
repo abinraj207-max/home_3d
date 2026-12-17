@@ -317,3 +317,146 @@ export function createMaterials() {
 
   return mats;
 }
+
+export function createDarkMaterials() {
+  const base = createMaterials();
+
+  const blackMarbleTex = createMarbleTexture({
+    base: '#1d1f23',
+    vein: '#9c8c78',
+    vein2: '#393d45',
+    tiles: 2,
+    repeat: 4
+  });
+
+  const blackWallMarbleTex = createMarbleTexture({
+    base: '#1a1b1f',
+    vein: '#b8a082',
+    vein2: '#31343b',
+    tiles: 1,
+    repeat: 1
+  });
+
+  const darkStonePair = createStackedStonePair(1.5, 3);
+  const darkWalnutPair = createWoodSlatPair({
+    wood: '#6b3e1e',
+    dark: '#180c05',
+    highlight: '#8c532a',
+    slats: 14,
+    repeatX: 2,
+    repeatY: 1
+  });
+  const darkTileTex = createMarbleTexture({
+    base: '#2b2d33',
+    vein: '#474a52',
+    vein2: '#222428',
+    tiles: 4,
+    repeat: 4
+  });
+
+  return {
+    ...base,
+    exteriorWall: new THREE.MeshStandardMaterial({
+      color: 0x35383f,
+      roughness: 0.84,
+      metalness: 0.05
+    }),
+    interiorWall: new THREE.MeshStandardMaterial({
+      color: 0x2a2d33,
+      roughness: 0.82,
+      metalness: 0.04
+    }),
+    ceiling: new THREE.MeshStandardMaterial({
+      color: 0x23252a,
+      roughness: 0.86,
+      metalness: 0.02
+    }),
+    marbleFloor: new THREE.MeshPhysicalMaterial({
+      map: darkTileTex,
+      roughness: 0.16,
+      metalness: 0.06,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 0.95
+    }),
+    marbleFeature: new THREE.MeshPhysicalMaterial({
+      map: blackWallMarbleTex,
+      roughness: 0.18,
+      metalness: 0.06,
+      clearcoat: 0.6,
+      clearcoatRoughness: 0.14,
+      envMapIntensity: 0.9
+    }),
+    bathMarble: new THREE.MeshPhysicalMaterial({
+      map: blackMarbleTex,
+      roughness: 0.16,
+      metalness: 0.06,
+      clearcoat: 0.62,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 0.9
+    }),
+    terraceTile: new THREE.MeshStandardMaterial({
+      map: darkTileTex,
+      roughness: 0.56,
+      metalness: 0.06
+    }),
+    stoneCladding: new THREE.MeshStandardMaterial({
+      map: darkStonePair.map,
+      bumpMap: darkStonePair.bumpMap,
+      bumpScale: 0.05,
+      color: 0x45464a,
+      roughness: 0.88,
+      metalness: 0.08
+    }),
+    woodSlat: new THREE.MeshStandardMaterial({
+      map: darkWalnutPair.map,
+      bumpMap: darkWalnutPair.bumpMap,
+      bumpScale: 0.038,
+      roughness: 0.48,
+      metalness: 0.06
+    }),
+    creamFabric: new THREE.MeshStandardMaterial({
+      color: 0x3a3c42,
+      roughness: 0.9,
+      metalness: 0.02
+    }),
+    beigeFabric: new THREE.MeshStandardMaterial({
+      color: 0x56575c,
+      roughness: 0.9,
+      metalness: 0.02
+    }),
+    brownThrow: new THREE.MeshStandardMaterial({
+      color: 0x26272b,
+      roughness: 0.92,
+      metalness: 0.0
+    }),
+    taupeCabinet: new THREE.MeshPhysicalMaterial({
+      color: 0x212327,
+      roughness: 0.34,
+      metalness: 0.08,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.2
+    }),
+    quartzCounter: new THREE.MeshPhysicalMaterial({
+      map: blackWallMarbleTex,
+      roughness: 0.15,
+      metalness: 0.06,
+      clearcoat: 0.7,
+      clearcoatRoughness: 0.1
+    }),
+    whiteQuartz: base.quartzCounter,
+    ceramicWhite: new THREE.MeshPhysicalMaterial({
+      color: 0x1a1c20,
+      roughness: 0.16,
+      metalness: 0.08,
+      clearcoat: 0.75,
+      clearcoatRoughness: 0.1,
+      envMapIntensity: 1.0
+    }),
+    rug: new THREE.MeshStandardMaterial({
+      map: createRugTexture('#45474d'),
+      roughness: 0.95,
+      metalness: 0.0
+    })
+  };
+}

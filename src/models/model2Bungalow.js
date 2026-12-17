@@ -16,8 +16,8 @@ const ROOM_ZONES = [
 ];
 
 export const model2Bungalow = {
-  id: 'model-2',
-  code: 'Model 2',
+  id: 'model-4',
+  code: 'Model 4',
   name: 'Courtyard Contemporary Bungalow',
   category: 'single',
   floorsLabel: 'Single Floor (G)',
