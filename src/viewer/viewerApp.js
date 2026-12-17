@@ -162,6 +162,8 @@ export function mountViewer(container, { modelDef, allModels, onBackToCatalog, o
     onCutawaySelect: (view) => applyCutaway(view),
     onLightingSelect: (mode) => applyLightingMode(mode),
     onTeleport: (preset) => controller.teleport(preset),
+    onTouchMove: (x, y) => controller.setTouchMove(x, y),
+    onDoorPromptClick: () => controller.interactDoor(),
     onToggleAllDoors: (open) => {
       for (const d of buildCtx.doors) {
         if (d.isOpen !== open) d.toggle();

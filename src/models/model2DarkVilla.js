@@ -239,6 +239,8 @@ function buildDarkGroundFloor(ctx, group) {
 
   addWall(group, -0.2, 0.2, -0.2, 3.8, GF_Y, FLOOR_HEIGHT, mats.interiorWall);
   addWall(group, -0.2, -5.2, -0.2, -1.5, GF_Y, FLOOR_HEIGHT, mats.interiorWall);
+  // Hall-to-Dining/Kitchen separation wall with walk-through portal & dining viewing cutout
+  ctx.addHallDiningDivider(group, { z: -1.6, xStart: 1.35, xEnd: 6.0, baseY: GF_Y, height: FLOOR_HEIGHT });
 
   // LIVING HALL (Dark Nero Marquina Marble + Charcoal Sofa + 3-Ring Chandelier!)
   addTrayCeiling(group, { x: 2.9, z: 1.1, y: FLOOR_HEIGHT, w: 5.7, d: 4.9 });
@@ -273,10 +275,10 @@ function buildDarkGroundFloor(ctx, group) {
   // DINING & MATTE-BLACK KITCHEN (with glowing LED toe-kick!)
   addTrayCeiling(group, { x: 3.8, z: -4.2, y: FLOOR_HEIGHT, w: 4.1, d: 4.7 });
   addPointLight(group, 3.8, FLOOR_HEIGHT - 0.6, -4.2, 0xffcf92, 2.1, 10.0);
-  addRoundedBox(group, 2.0, 0.06, 1.08, 3.7, 0.76, -2.45, mats.marbleFeature, 0.015, { collide: true });
-  [[2.92, -2.83], [4.48, -2.83], [2.92, -2.07], [4.48, -2.07]].forEach(([lx, lz]) => addBox(group, 0.07, 0.74, 0.07, lx, 0.37, lz, mats.blackMetal));
-  addRoundedBox(group, 1.65, 0.045, 0.07, 3.7, 2.4, -2.45, mats.blackMetal, 0.01);
-  addBox(group, 1.58, 0.02, 0.05, 3.7, 2.37, -2.45, mats.ledBright, { castShadow: false });
+  addRoundedBox(group, 2.0, 0.06, 1.08, 3.7, 0.76, -2.65, mats.marbleFeature, 0.015, { collide: true });
+  [[2.92, -3.03], [4.48, -3.03], [2.92, -2.27], [4.48, -2.27]].forEach(([lx, lz]) => addBox(group, 0.07, 0.74, 0.07, lx, 0.37, lz, mats.blackMetal));
+  addRoundedBox(group, 1.65, 0.045, 0.07, 3.7, 2.4, -2.65, mats.blackMetal, 0.01);
+  addBox(group, 1.58, 0.02, 0.05, 3.7, 2.37, -2.65, mats.ledBright, { castShadow: false });
 
   addBox(group, 0.7, 0.88, 2.8, 5.55, 0.44, -5.1, mats.taupeCabinet, { collide: true });
   addBox(group, 0.74, 0.05, 2.85, 5.54, 0.9, -5.1, mats.quartzCounter);

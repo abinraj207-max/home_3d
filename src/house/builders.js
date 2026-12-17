@@ -604,6 +604,28 @@ export function createBuildContext(mats) {
     });
   }
 
+  function addHallDiningDivider(parent, { z = -1.6, xStart = 1.35, xEnd = 6.0, baseY = 0, height = 3.55 }) {
+    // Wall with a walk-through portal (left-center) and a viewing pass-through hole (right-center)
+    addWall(parent, xStart, z, xEnd, z, baseY, height, mats.interiorWall, [
+      { offset: 1.6, width: 1.55, bottom: 0, top: 2.5 }, // Walk-through portal
+      { offset: 3.45, width: 1.35, bottom: 0.95, top: 2.5 } // Viewing cutout hole to see dining from hall
+    ]);
+
+    // Sleek dark wood / black trim framing around the walk-through portal (X = xStart + 1.6 = 2.95)
+    const portalX = xStart + 1.6;
+    addBox(parent, 0.05, 2.5, 0.22, portalX - 0.775, baseY + 1.25, z, mats.darkWood);
+    addBox(parent, 0.05, 2.5, 0.22, portalX + 0.775, baseY + 1.25, z, mats.darkWood);
+    addBox(parent, 1.62, 0.05, 0.22, portalX, baseY + 2.52, z, mats.darkWood);
+
+    // Viewing cutout sill shelf + framed trim + warm LED top glow (X = xStart + 3.45 = 4.80)
+    const winX = xStart + 3.45;
+    addRoundedBox(parent, 1.42, 0.05, 0.28, winX, baseY + 0.95, z, mats.marbleFeature, 0.012);
+    addBox(parent, 0.04, 1.55, 0.21, winX - 0.675, baseY + 1.72, z, mats.darkWood);
+    addBox(parent, 0.04, 1.55, 0.21, winX + 0.675, baseY + 1.72, z, mats.darkWood);
+    addBox(parent, 1.42, 0.04, 0.21, winX, baseY + 2.52, z, mats.darkWood);
+    addBox(parent, 1.3, 0.02, 0.03, winX, baseY + 2.48, z, mats.ledWarm, { castShadow: false });
+  }
+
   return {
     mats,
     colliders,
@@ -614,6 +636,7 @@ export function createBuildContext(mats) {
     addBox,
     addRoundedBox,
     addWall,
+    addHallDiningDivider,
     addHingedDoor,
     addSlidingDoor,
     addGate,

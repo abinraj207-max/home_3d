@@ -31,6 +31,10 @@ export function createPlayerController({ camera, domElement, buildCtx, modelDef,
 
   let isDraggingLook = false;
   let pointerDownPos = { x: 0, y: 0 };
+  let touchLookId = null;
+  let touchLast = { x: 0, y: 0 };
+  let touchStartPos = { x: 0, y: 0 };
+  const touchMoveVec = { x: 0, y: 0 }; // x = strafe (-1..1), y = forward (-1..1)
 
   function getSurfaceHeight(x, z, curFeetY) {
     return modelDef.getSurfaceHeight(x, z, curFeetY, buildCtx.stairRamps);
@@ -188,11 +192,57 @@ export function createPlayerController({ camera, domElement, buildCtx, modelDef,
     }
   }
 
+  function onTouchStart(e) {
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      touchStartPos = { x: t.clientX, y: t.clientY };
+      if (mode === 'fps' && touchLookId === null) {
+        touchLookId = t.identifier;
+        touchLast = { x: t.clientX, y: t.clientY };
+      }
+    }
+  }
+
+  function onTouchMove(e) {
+    if (mode !== 'fps') return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === touchLookId) {
+        const dx = t.clientX - touchLast.x;
+        const dy = t.clientY - touchLast.y;
+        touchLast = { x: t.clientX, y: t.clientY };
+        yaw -= dx * 0.0045;
+        pitch -= dy * 0.0045;
+        pitch = THREE.MathUtils.clamp(pitch, -Math.PI * 0.46, Math.PI * 0.46);
+      }
+    }
+  }
+
+  function onTouchEnd(e) {
+    for (const t of e.changedTouches) {
+      const dist = Math.hypot(t.clientX - touchStartPos.x, t.clientY - touchStartPos.y);
+      if (dist < 10) {
+        const rect = domElement.getBoundingClientRect();
+        const ndc = {
+          x: ((t.clientX - rect.left) / rect.width) * 2 - 1,
+          y: -((t.clientY - rect.top) / rect.height) * 2 + 1
+        };
+        updateHoveredDoor(ndc);
+        if (hoveredDoor) interactDoor();
+      }
+      if (t.identifier === touchLookId) {
+        touchLookId = null;
+      }
+    }
+  }
+
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   domElement.addEventListener('mousedown', onMouseDown);
   window.addEventListener('mouseup', onMouseUp);
   window.addEventListener('mousemove', onMouseMove);
+  domElement.addEventListener('touchstart', onTouchStart, { passive: true });
+  domElement.addEventListener('touchmove', onTouchMove, { passive: true });
+  domElement.addEventListener('touchend', onTouchEnd, { passive: true });
 
   function update(dt) {
     for (const d of buildCtx.doors) {
@@ -204,8 +254,8 @@ export function createPlayerController({ camera, domElement, buildCtx, modelDef,
       return;
     }
 
-    let moveForward = 0;
-    let moveRight = 0;
+    let moveForward = touchMoveVec.y;
+    let moveRight = touchMoveVec.x;
     if (keys.has('KeyW') || keys.has('ArrowUp')) moveForward += 1;
     if (keys.has('KeyS') || keys.has('ArrowDown')) moveForward -= 1;
     if (keys.has('KeyD') || keys.has('ArrowRight')) moveRight += 1;
@@ -213,14 +263,15 @@ export function createPlayerController({ camera, domElement, buildCtx, modelDef,
 
     const speed = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 5.8 : 3.5;
 
-    if (moveForward !== 0 || moveRight !== 0) {
+    if (Math.abs(moveForward) > 0.02 || Math.abs(moveRight) > 0.02) {
+      const mag = Math.min(1, Math.hypot(moveForward, moveRight));
       const forwardVec = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
       const rightVec = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
       const moveVec = new THREE.Vector3()
         .addScaledVector(forwardVec, moveForward)
         .addScaledVector(rightVec, moveRight)
         .normalize()
-        .multiplyScalar(speed * dt);
+        .multiplyScalar(speed * mag * dt);
 
       const targetX = fpsFeetPos.x + moveVec.x;
       if (!collidesAt(targetX, fpsFeetPos.y, fpsFeetPos.z)) {
@@ -266,6 +317,9 @@ export function createPlayerController({ camera, domElement, buildCtx, modelDef,
     domElement.removeEventListener('mousedown', onMouseDown);
     window.removeEventListener('mouseup', onMouseUp);
     window.removeEventListener('mousemove', onMouseMove);
+    domElement.removeEventListener('touchstart', onTouchStart);
+    domElement.removeEventListener('touchmove', onTouchMove);
+    domElement.removeEventListener('touchend', onTouchEnd);
     orbit.dispose();
   }
 
@@ -275,6 +329,10 @@ export function createPlayerController({ camera, domElement, buildCtx, modelDef,
     teleport,
     update,
     interactDoor,
+    setTouchMove(x, y) {
+      touchMoveVec.x = x;
+      touchMoveVec.y = y;
+    },
     getPlayerPosition: () => camera.position,
     dispose
   };

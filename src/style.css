@@ -625,3 +625,163 @@ body:not(.viewer-active) #app {
   font-size: 11px;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
+
+/* ========================
+   MOBILE VIEW & TOUCH JOYSTICK
+   ======================== */
+.viewer-active #app,
+.viewer-active canvas {
+  touch-action: none;
+}
+
+.interaction-prompt {
+  pointer-events: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.interaction-prompt.visible {
+  pointer-events: auto;
+}
+
+.mobile-only-btn {
+  display: none;
+}
+
+.mobile-joystick {
+  position: fixed;
+  left: 20px;
+  bottom: 78px;
+  z-index: 26;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  touch-action: none;
+}
+
+.mobile-joystick.visible {
+  display: flex;
+}
+
+.joystick-ring {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(16, 17, 21, 0.56);
+  border: 2px solid rgba(242, 183, 107, 0.48);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.joystick-knob {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f2b76b, #df9943);
+  box-shadow: 0 4px 14px rgba(242, 183, 107, 0.5);
+  transition: transform 0.04s linear;
+}
+
+.joystick-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(255, 226, 183, 0.85);
+}
+
+@media (max-width: 768px) {
+  .catalog-page {
+    padding: 18px 14px 42px;
+  }
+
+  .catalog-hero {
+    padding: 18px 16px;
+    margin: 18px 0 20px;
+  }
+
+  .hero-copy h2 {
+    font-size: 21px;
+  }
+
+  .hero-badges {
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .catalog-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .hud-top-bar {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .hud-card {
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+
+  .brand-top-row {
+    justify-content: space-between;
+  }
+
+  .model-switcher-pills {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .brand-title h1 {
+    font-size: 13px;
+  }
+
+  .subtitle-meta {
+    display: none;
+  }
+
+  .mobile-only-btn {
+    display: inline-flex;
+    padding: 4px 9px;
+  }
+
+  .controls-cluster {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .controls-cluster:not(.mobile-expanded) .mobile-collapsible {
+    display: none;
+  }
+
+  .hud-btn {
+    padding: 7px 10px;
+    font-size: 11.5px;
+  }
+
+  .hud-bottom-bar {
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    transform: none;
+    max-width: none;
+    padding: 6px 8px;
+  }
+
+  .fps-banner {
+    top: auto;
+    bottom: 186px;
+    width: calc(100vw - 24px);
+    text-align: center;
+    font-size: 11px;
+    padding: 6px 12px;
+  }
+}

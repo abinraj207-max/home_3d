@@ -125,6 +125,8 @@ export function buildGroundFloor(ctx, group) {
   addWall(group, -0.2, 0.2, -0.2, 3.8, GF_Y, FLOOR_HEIGHT, mats.interiorWall);
   // Staircase backing divider wall (X = -0.2, Z -5.2..-1.5)
   addWall(group, -0.2, -5.2, -0.2, -1.5, GF_Y, FLOOR_HEIGHT, mats.interiorWall);
+  // Hall-to-Dining/Kitchen separation wall with walk-through portal & dining viewing cutout
+  ctx.addHallDiningDivider(group, { z: -1.6, xStart: 1.35, xEnd: 6.0, baseY: GF_Y, height: FLOOR_HEIGHT });
 
   // ========================
   // LIVING / HALL (X: -0.2..6.0, Z: -1.6..3.8) — SPACIOUS!
@@ -198,15 +200,15 @@ export function buildGroundFloor(ctx, group) {
   addTrayCeiling(group, { x: 3.8, z: -4.2, y: FLOOR_HEIGHT, w: 4.1, d: 4.7 });
   addPointLight(group, 3.8, FLOOR_HEIGHT - 0.6, -4.2, 0xffcf92, 2.1, 10.0);
 
-  // Dining Table + 6 Chairs (Z = -2.45, X = 3.7)
-  addRoundedBox(group, 2.0, 0.06, 1.08, 3.7, 0.76, -2.45, mats.woodDoor, 0.015, { collide: true });
+  // Dining Table + 6 Chairs (Z = -2.65, X = 3.7)
+  addRoundedBox(group, 2.0, 0.06, 1.08, 3.7, 0.76, -2.65, mats.woodDoor, 0.015, { collide: true });
   [[-0.78, -0.38], [0.78, -0.38], [-0.78, 0.38], [0.78, 0.38]].forEach(([lx, lz]) => {
-    addBox(group, 0.07, 0.74, 0.07, 3.7 + lx, 0.37, -2.45 + lz, mats.darkWood);
+    addBox(group, 0.07, 0.74, 0.07, 3.7 + lx, 0.37, -2.65 + lz, mats.darkWood);
   });
   const chairSpots = [
-    [3.15, -3.18, 0], [4.25, -3.18, 0],
-    [3.15, -1.72, Math.PI], [4.25, -1.72, Math.PI],
-    [2.45, -2.45, Math.PI / 2], [4.95, -2.45, -Math.PI / 2]
+    [3.15, -3.35, 0], [4.25, -3.35, 0],
+    [3.15, -1.95, Math.PI], [4.25, -1.95, Math.PI],
+    [2.45, -2.65, Math.PI / 2], [4.95, -2.65, -Math.PI / 2]
   ];
   chairSpots.forEach(([cx, cz, ry]) => {
     const cg = new THREE.Group();
@@ -221,10 +223,10 @@ export function buildGroundFloor(ctx, group) {
   });
 
   // Linear dining pendant light bar
-  addRoundedBox(group, 1.65, 0.045, 0.07, 3.7, 2.4, -2.45, mats.blackMetal, 0.01);
-  addBox(group, 1.58, 0.02, 0.05, 3.7, 2.37, -2.45, mats.ledBright, { castShadow: false });
-  addBox(group, 0.015, 1.1, 0.015, 3.1, 2.95, -2.45, mats.blackMetal);
-  addBox(group, 0.015, 1.1, 0.015, 4.3, 2.95, -2.45, mats.blackMetal);
+  addRoundedBox(group, 1.65, 0.045, 0.07, 3.7, 2.4, -2.65, mats.blackMetal, 0.01);
+  addBox(group, 1.58, 0.02, 0.05, 3.7, 2.37, -2.65, mats.ledBright, { castShadow: false });
+  addBox(group, 0.015, 1.1, 0.015, 3.1, 2.95, -2.65, mats.blackMetal);
+  addBox(group, 0.015, 1.1, 0.015, 4.3, 2.95, -2.65, mats.blackMetal);
 
   // Kitchen Island + 2 Bar Stools (Z = -4.4, X = 3.55)
   addRoundedBox(group, 1.95, 0.88, 0.88, 3.55, 0.44, -4.45, mats.woodSlat, 0.02, { collide: true });
