@@ -91,27 +91,31 @@ function getModelIllustration(modelId) {
     <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1b2234"/><stop offset="100%" stop-color="#35435f"/>
+          <stop offset="0%" stop-color="#1b2234"/><stop offset="100%" stop-color="#3a4966"/>
         </linearGradient>
       </defs>
       <rect width="360" height="180" fill="url(#sky3)"/>
       <rect x="0" y="142" width="360" height="38" fill="#182026"/>
-      <!-- Modern Organic Architecture G+1 -->
-      <rect x="48" y="38" width="264" height="104" fill="#efe7db"/>
-      <rect x="278" y="30" width="34" height="112" fill="#77746e"/>
-      <!-- Double-Height Glass Curtain Wall + 3-Ring Chandelier -->
-      <rect x="206" y="46" width="66" height="96" fill="#f2b76b" fill-opacity="0.28" stroke="#1e2024" stroke-width="2"/>
-      <ellipse cx="239" cy="64" rx="16" ry="5" fill="none" stroke="#ffe1ae" stroke-width="1.5"/>
-      <ellipse cx="239" cy="76" rx="12" ry="4" fill="none" stroke="#ffe1ae" stroke-width="1.5"/>
-      <ellipse cx="239" cy="86" rx="8" ry="3" fill="none" stroke="#ffe1ae" stroke-width="1.5"/>
-      <!-- Warm Teak Balcony Soffit & Glass Rail -->
-      <rect x="44" y="40" width="160" height="7" fill="#8f5b34"/>
-      <rect x="52" y="70" width="150" height="16" fill="#9bc6db" fill-opacity="0.35" stroke="#1e2024" stroke-width="1.5"/>
-      <!-- Olive Planters & Carport SUV -->
-      <rect x="56" y="90" width="90" height="52" fill="#232833" fill-opacity="0.35"/>
-      <rect x="66" y="120" width="54" height="18" rx="4" fill="#1f2530"/>
-      <rect x="156" y="94" width="38" height="48" fill="#7d4b26"/>
-      <circle cx="294" cy="134" r="10" fill="#52623a"/>
+      <!-- Pitched Gable Roof & Wood Soffit -->
+      <polygon points="150,40 245,14 330,48 324,56 245,24 154,48" fill="#23262d"/>
+      <polygon points="156,48 245,24 320,54 320,142 156,142" fill="#ece3d5"/>
+      <!-- Tall Center Stone Tower -->
+      <rect x="226" y="28" width="24" height="114" fill="#5e5d59"/>
+      <!-- Sloped Double-Height Glass Curtain Wall + 3-Ring Chandelier -->
+      <polygon points="252,32 314,56 314,140 252,140" fill="#f2b76b" fill-opacity="0.32" stroke="#1e2024" stroke-width="2"/>
+      <ellipse cx="283" cy="64" rx="14" ry="4" fill="none" stroke="#ffe1ae" stroke-width="1.5"/>
+      <ellipse cx="283" cy="76" rx="10" ry="3.5" fill="none" stroke="#ffe1ae" stroke-width="1.5"/>
+      <!-- Iconic Curved White Balcony Ribbon -->
+      <path d="M52 94 L52 54 Q52 38 72 38 L226 38 L226 48 L74 48 Q64 48 64 56 L64 84 L226 84 L226 94 Z" fill="#f4efe7"/>
+      <rect x="64" y="68" width="160" height="16" fill="#9bc6db" fill-opacity="0.34" stroke="#1e2024" stroke-width="1.2"/>
+      <!-- Carport + SUV + Staggered LED Steps + Bonsai -->
+      <rect x="52" y="94" width="84" height="48" fill="#20242c"/>
+      <rect x="66" y="118" width="52" height="20" rx="5" fill="#13161c"/>
+      <rect x="148" y="96" width="38" height="40" fill="#8b5933"/>
+      <rect x="190" y="96" width="28" height="42" fill="#6f4120"/>
+      <rect x="144" y="136" width="48" height="3" fill="#f2b76b"/>
+      <rect x="140" y="140" width="56" height="3" fill="#f2b76b"/>
+      <circle cx="212" cy="118" r="11" fill="#5b7a3c"/>
     </svg>`;
 }
 

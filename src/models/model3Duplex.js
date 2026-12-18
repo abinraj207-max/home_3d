@@ -108,29 +108,73 @@ function buildOrganicExterior(ctx, { exteriorGroup, roofGroup }) {
 
   addBox(exteriorGroup, 24, 0.06, 4.6, 0, -0.06, 11.95, mats.asphalt, { castShadow: false });
   addBox(exteriorGroup, 24, 0.1, 0.45, 0, -0.02, 9.48, mats.terraceTile, { castShadow: false });
-  addBox(exteriorGroup, 5.6, 0.06, 5.4, -3.3, -0.02, 6.55, mats.drivewayPaver);
-  addBox(exteriorGroup, 3.2, 0.06, 3.2, 1.4, -0.02, 7.5, mats.drivewayPaver);
+  addBox(exteriorGroup, 5.8, 0.06, 5.4, -3.3, -0.02, 6.55, mats.drivewayPaver);
+  addBox(exteriorGroup, 3.6, 0.06, 3.4, 1.3, -0.02, 7.6, mats.drivewayPaver);
 
-  // Front Porch Steps & Rear Garden Patio
-  addRoundedBox(exteriorGroup, 3.2, 0.16, 1.65, 1.4, 0.06, 4.82, mats.terraceTile, 0.02);
-  addRoundedBox(exteriorGroup, 3.2, 0.08, 0.48, 1.4, 0.02, 5.8, mats.terraceTile, 0.015);
-  addBox(exteriorGroup, 3.1, 0.02, 0.03, 1.4, 0.12, 5.63, mats.ledWarm, { castShadow: false });
+  // Front-Right Lawn Stepping Stones (matching exterior image!)
+  for (let i = 0; i < 4; i++) {
+    addRoundedBox(exteriorGroup, 0.9, 0.05, 0.55, 3.8 + i * 0.85, -0.015, 7.6 - i * 0.45, mats.terraceTile, 0.015);
+  }
+
+  // 4 Staggered Floating Illuminated Steps leading up to Main Entrance
+  const stepWidths = [2.4, 2.7, 3.0, 3.3];
+  stepWidths.forEach((sw, idx) => {
+    const sy = 0.24 - idx * 0.065;
+    const sz = 4.5 + idx * 0.44;
+    addRoundedBox(exteriorGroup, sw, 0.06, 0.5, 1.15, sy, sz, mats.terraceTile, 0.012);
+    addBox(exteriorGroup, sw - 0.06, 0.02, 0.03, 1.15, sy - 0.035, sz + 0.23, mats.ledWarm, { castShadow: false });
+  });
   addRoundedBox(exteriorGroup, 8.2, 0.1, 1.65, 2.0, 0.02, -7.8, mats.terraceTile, 0.02);
 
-  // Carport Left Wall, Corner Stone Pier & SUV
-  addBox(exteriorGroup, 0.28, FF_Y, 3.8, -6.2, FF_Y / 2, 5.85, mats.stoneCladding, { collide: true });
-  addBox(exteriorGroup, 0.46, FF_Y, 0.46, -0.45, FF_Y / 2, 7.45, mats.stoneCladding, { collide: true });
-  addBox(exteriorGroup, 6.1, 0.28, 3.9, -3.3, FF_Y - 0.14, 5.85, mats.exteriorWall);
-  addPointLight(exteriorGroup, -3.3, FF_Y - 0.55, 5.85, 0xffca88, 1.4, 8.5);
+  // Carport Left Wall, Corner Dark Grey Pier & Wood-Slat Ceiling with Angled Linear LEDs
+  addBox(exteriorGroup, 0.34, FF_Y, 4.1, -6.2, FF_Y / 2, 5.85, mats.blackMetal, { collide: true });
+  addBox(exteriorGroup, 0.48, FF_Y, 0.48, -0.45, FF_Y / 2, 7.55, mats.exteriorWall, { collide: true });
+  addBox(exteriorGroup, 6.2, 0.28, 4.15, -3.3, FF_Y - 0.14, 5.85, mats.blackMetal);
+  addBox(exteriorGroup, 5.6, 0.04, 3.7, -3.3, FF_Y - 0.29, 5.85, mats.woodSlat, { castShadow: false });
+  // Angled glowing linear LEDs & front rim LED on carport ceiling
+  addBox(exteriorGroup, 5.8, 0.025, 0.03, -3.3, FF_Y - 0.29, 7.86, mats.ledWarm, { castShadow: false });
+  [-4.4, -2.2].forEach((lx) => {
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.022, 2.9), mats.ledBright);
+    strip.position.set(lx, FF_Y - 0.31, 5.9);
+    strip.rotation.y = lx < -3 ? 0.18 : -0.18;
+    exteriorGroup.add(strip);
+  });
+  addPointLight(exteriorGroup, -3.3, FF_Y - 0.55, 5.85, 0xffca88, 1.5, 8.5);
+
+  // Sleek Dark SUV parked in Carport
   addRoundedBox(exteriorGroup, 1.9, 0.56, 4.3, -3.35, 0.52, 5.85, mats.carPaint, 0.14);
   addRoundedBox(exteriorGroup, 1.62, 0.5, 2.25, -3.35, 1.04, 5.63, mats.smokedGlass, 0.12);
   addBox(exteriorGroup, 1.65, 0.05, 0.04, -3.35, 0.72, 8.0, mats.headlight, { castShadow: false });
+  const tireGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.25, 20);
+  [[-4.27, 0.36, 7.2], [-2.43, 0.36, 7.2], [-4.27, 0.36, 4.5], [-2.43, 0.36, 4.5]].forEach(([wx, wy, wz]) => {
+    const t = new THREE.Mesh(tireGeo, mats.blackMetal);
+    t.rotation.z = Math.PI / 2;
+    t.position.set(wx, wy, wz);
+    exteriorGroup.add(t);
+  });
 
-  // Stone Accent Towers & Front Planter
-  addBox(exteriorGroup, 1.35, ROOF_Y + 0.8, 1.2, 5.6, (ROOF_Y + 0.8) / 2, 3.65, mats.stoneCladding);
+  // Entrance Wood-Slat Feature Accent & Sculpted Bonsai Tree Planter Box
+  addBox(exteriorGroup, 1.05, H, 0.08, 2.2, GF_Y + H / 2, 4.06, mats.woodSlat);
+  addBox(exteriorGroup, 1.25, 0.48, 1.25, 2.25, 0.24, 5.05, mats.stoneCladding, { collide: true });
+  buildBonsaiTree(exteriorGroup, 2.25, 0.48, 5.05);
+  addPointLight(exteriorGroup, 2.25, 1.15, 5.2, 0xffca88, 1.1, 4.5);
+
+  // Center-Right Tall Stone Tower rising into the Pitched Gable Peak (X: +2.65..+3.55)
+  addBox(exteriorGroup, 0.95, ROOF_Y + 1.85, 0.85, 3.05, (ROOF_Y + 1.85) / 2, 3.85, mats.stoneCladding);
   addBox(exteriorGroup, 0.24, ROOF_Y + 0.6, 1.4, -6.32, (ROOF_Y + 0.6) / 2, -2.0, mats.stoneCladding);
-  addBox(exteriorGroup, 2.9, 0.48, 1.15, 4.65, 0.24, 4.8, mats.exteriorWall, { collide: true });
-  [3.7, 4.65, 5.55].forEach((px) => addPlant(exteriorGroup, px, 0.48, 4.8, 1.15));
+
+  // Front-Right Low Illuminated Shrub Bed under Curtain Wall
+  addBox(exteriorGroup, 3.1, 0.28, 0.95, 4.8, 0.14, 4.75, mats.stoneCladding, { collide: true });
+  [3.9, 4.8, 5.7].forEach((px) => addPlant(exteriorGroup, px, 0.28, 4.75, 0.72));
+
+  // Architectural Up/Down Wall Sconces
+  [
+    [0.05, 2.2, 4.12], [3.05, 5.2, 4.32], [3.05, 2.2, 4.32], [6.28, 2.1, 4.05]
+  ].forEach(([sx, sy, sz]) => {
+    addRoundedBox(exteriorGroup, 0.1, 0.24, 0.1, sx, sy, sz, mats.blackMetal, 0.015);
+    addBox(exteriorGroup, 0.08, 0.04, 0.08, sx, sy + 0.13, sz, mats.ledWarm, { castShadow: false });
+    addBox(exteriorGroup, 0.08, 0.04, 0.08, sx, sy - 0.13, sz, mats.ledWarm, { castShadow: false });
+  });
 
   // 6.2-Cent Compound Wall & Interactive Gates
   const wallH = 1.65;
@@ -157,13 +201,141 @@ function buildOrganicExterior(ctx, { exteriorGroup, roofGroup }) {
     addPlant(exteriorGroup, px, 0, pz, 1.45, mats.stoneCladding);
   });
 
-  // Roof Slabs & Front Balcony Wood-Slat Canopy
-  addBox(roofGroup, 12.8, 0.28, 10.6, 0, ROOF_Y + 0.14, -1.1, mats.exteriorWall);
-  addBox(roofGroup, 11.8, 0.22, 2.5, -0.35, ROOF_Y + 0.11, 4.9, mats.exteriorWall);
-  addBox(roofGroup, 11.4, 0.04, 2.2, -0.35, ROOF_Y - 0.02, 4.9, mats.woodSlat, { castShadow: false });
+  // ========================
+  // ICONIC CURVED WHITE BALCONY RIBBON + PERGOLA LOUVERS (Left/Center Upper Floor)
+  // ========================
+  buildCurvedBalconyRibbon(roofGroup);
+
+  // ========================
+  // DRAMATIC ASYMMETRICAL PITCHED GABLE ROOF (Right-Center Living Wing)
+  // ========================
+  buildPitchedGableRoof(roofGroup);
+
+  // Rear & Main Left Flat Roof Slabs
+  addBox(roofGroup, 8.8, 0.28, 10.2, -2.0, ROOF_Y + 0.14, -1.1, mats.exteriorWall);
   addBox(roofGroup, 12.6, 0.22, 1.2, 0, FF_Y - 0.11, -6.5, mats.exteriorWall);
-  addPointLight(roofGroup, -2.0, ROOF_Y - 0.45, 4.9, 0xffca88, 1.2, 8.5);
-  addPointLight(roofGroup, 2.2, ROOF_Y - 0.45, 4.9, 0xffca88, 1.2, 8.5);
+
+  function buildCurvedBalconyRibbon(target) {
+    // Smooth C-shaped rounded corner ribbon sweeping from carport top up & across balcony
+    const outer = new THREE.Shape();
+    const xL = -6.35;
+    const xR = 2.85;
+    const yBot = FF_Y - 0.15;
+    const yTop = ROOF_Y + 0.28;
+    const rOut = 1.35;
+
+    outer.moveTo(xL, yBot);
+    outer.lineTo(xL, yTop - rOut);
+    outer.quadraticCurveTo(xL, yTop, xL + rOut, yTop);
+    outer.lineTo(xR, yTop);
+    outer.lineTo(xR, yTop - 0.42);
+    outer.lineTo(xL + rOut + 0.1, yTop - 0.42);
+    outer.quadraticCurveTo(xL + 0.55, yTop - 0.42, xL + 0.55, yTop - rOut);
+    outer.lineTo(xL + 0.55, yBot + 0.42);
+    outer.lineTo(xR, yBot + 0.42);
+    outer.lineTo(xR, yBot);
+    outer.closePath();
+
+    const ribbonGeo = new THREE.ExtrudeGeometry(outer, { depth: 2.05, bevelEnabled: false });
+    const ribbon = new THREE.Mesh(ribbonGeo, mats.exteriorWall);
+    ribbon.position.z = 4.02;
+    ribbon.castShadow = true;
+    ribbon.receiveShadow = true;
+    target.add(ribbon);
+
+    // Warm glowing LED strip along inner underside of curved ribbon
+    addBox(target, 7.6, 0.03, 0.04, -1.1, yTop - 0.44, 5.95, mats.ledWarm, { castShadow: false });
+    // Pergola louvers on left half of balcony canopy + wood soffit on right half
+    for (let i = 0; i < 8; i++) {
+      addBox(target, 0.14, 0.16, 1.85, -4.8 + i * 0.44, yTop - 0.22, 5.02, mats.darkWood);
+    }
+    addBox(target, 4.3, 0.04, 1.85, 0.65, yTop - 0.44, 5.02, mats.woodSlat, { castShadow: false });
+    // Hanging green ivy accent on top-left corner of curved ribbon
+    addPlant(target, -5.85, yTop - 0.15, 5.7, 0.9);
+    addPointLight(target, -2.5, yTop - 0.7, 5.0, 0xffca88, 1.2, 8.0);
+    addPointLight(target, 1.2, yTop - 0.7, 5.0, 0xffca88, 1.2, 8.0);
+  }
+
+  function buildPitchedGableRoof(target) {
+    // Peak at X=+2.9, y=9.45m; slopes down left to X=-1.0, y=7.65m and right to X=+6.85, y=7.05m
+    const roofShape = new THREE.Shape();
+    roofShape.moveTo(-1.0, 7.65);
+    roofShape.lineTo(2.9, 9.45);
+    roofShape.lineTo(6.85, 7.05);
+    roofShape.lineTo(6.75, 6.82);
+    roofShape.lineTo(2.9, 9.18);
+    roofShape.lineTo(-0.9, 7.42);
+    roofShape.closePath();
+
+    const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 6.4, bevelEnabled: false });
+    const roofMesh = new THREE.Mesh(roofGeo, mats.blackMetal);
+    roofMesh.position.z = -1.9;
+    roofMesh.castShadow = true;
+    target.add(roofMesh);
+
+    // Warm wood-slat soffit panels under left & right gable slopes
+    const leftLen = Math.hypot(3.9, 1.8);
+    const leftSoffit = new THREE.Mesh(new THREE.BoxGeometry(leftLen, 0.04, 6.2), mats.woodSlat);
+    leftSoffit.position.set(0.95, 8.32, 1.3);
+    leftSoffit.rotation.z = Math.atan2(1.8, 3.9);
+    target.add(leftSoffit);
+
+    const rightLen = Math.hypot(3.95, 2.4);
+    const rightSoffit = new THREE.Mesh(new THREE.BoxGeometry(rightLen, 0.04, 6.2), mats.woodSlat);
+    rightSoffit.position.set(4.85, 8.0, 1.3);
+    rightSoffit.rotation.z = -Math.atan2(2.4, 3.95);
+    target.add(rightSoffit);
+
+    // Glowing Amber V-Line LED tucked under gable apex (front face Z=+4.4)
+    const ledL = new THREE.Mesh(new THREE.BoxGeometry(leftLen - 0.2, 0.035, 0.04), mats.ledWarm);
+    ledL.position.set(0.95, 8.26, 4.35);
+    ledL.rotation.z = Math.atan2(1.8, 3.9);
+    target.add(ledL);
+
+    const ledR = new THREE.Mesh(new THREE.BoxGeometry(rightLen - 0.2, 0.035, 0.04), mats.ledWarm);
+    ledR.position.set(4.85, 7.94, 4.35);
+    ledR.rotation.z = -Math.atan2(2.4, 3.95);
+    target.add(ledR);
+
+    // Gable end triangular stucco infill above stone tower
+    const gableFill = new THREE.Shape();
+    gableFill.moveTo(-0.5, 7.35);
+    gableFill.lineTo(2.9, 9.15);
+    gableFill.lineTo(2.9, 7.35);
+    gableFill.closePath();
+    const fillGeo = new THREE.ExtrudeGeometry(gableFill, { depth: 0.3, bevelEnabled: false });
+    const fillMesh = new THREE.Mesh(fillGeo, mats.exteriorWall);
+    fillMesh.position.z = 3.7;
+    target.add(fillMesh);
+  }
+
+  function buildBonsaiTree(parent, x, y, z) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    parent.add(g);
+
+    const trunkCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0.12, 0.5, 0.06),
+      new THREE.Vector3(-0.08, 1.0, -0.05),
+      new THREE.Vector3(0.05, 1.35, 0.02)
+    ]);
+    const trunk = new THREE.Mesh(new THREE.TubeGeometry(trunkCurve, 14, 0.09, 10, false), mats.darkWood);
+    trunk.castShadow = true;
+    g.add(trunk);
+
+    [
+      [0.05, 1.5, 0.02, 0.58, 0.26],
+      [-0.42, 1.25, 0.15, 0.42, 0.2],
+      [0.45, 1.18, -0.1, 0.4, 0.19]
+    ].forEach(([cx, cy, cz, rx, ry]) => {
+      const pad = new THREE.Mesh(new THREE.SphereGeometry(rx, 16, 12), mats.leafBright);
+      pad.scale.set(1.1, ry / rx, 1.0);
+      pad.position.set(cx, cy, cz);
+      pad.castShadow = true;
+      g.add(pad);
+    });
+  }
 }
 
 function buildOrganicGroundFloor(ctx, group) {
@@ -181,12 +353,11 @@ function buildOrganicGroundFloor(ctx, group) {
   // Front wall (Z = +4.0, length 12.4m)
   addWall(group, -6.2, 4.0, 6.2, 4.0, GF_Y, H, mats.exteriorWall, [
     { offset: 2.1, width: 1.7, bottom: 0.75, top: 2.7 },
-    { offset: 7.6, width: 1.7, bottom: 0, top: 2.65 },
-    { offset: 10.3, width: 2.3, bottom: 0.2, top: 3.3 } // Tall window into double-height living!
+    { offset: 7.05, width: 1.65, bottom: 0, top: 2.65 },
+    { offset: 11.0, width: 2.55, bottom: 0.25, top: 3.55 } // Open lower half of sloped double-height curtain wall!
   ]);
   addWindow(group, { x: -4.1, z: 4.0, baseY: GF_Y + 0.75, width: 1.7, height: 1.95, axis: 'x', curtains: true });
-  addWindow(group, { x: 4.1, z: 4.0, baseY: GF_Y + 0.2, width: 2.3, height: 3.1, axis: 'x', curtains: true });
-  addHingedDoor(group, { id: 'm3o_main_door', label: 'Main Entrance Door', x: 1.4, z: 4.0, baseY: GF_Y, width: 1.7, height: 2.65, axis: 'x', swingDir: -1, isDouble: true });
+  addHingedDoor(group, { id: 'm3o_main_door', label: 'Main Entrance Door', x: 0.85, z: 4.0, baseY: GF_Y, width: 1.65, height: 2.65, axis: 'x', swingDir: -1, isDouble: true });
 
   // Rear wall (Z = -7.0, length 12.4m)
   addWall(group, -6.2, -7.0, 6.2, -7.0, GF_Y, H, mats.exteriorWall, [
@@ -409,7 +580,8 @@ function buildOrganicFirstFloor(ctx, group) {
   addBox(group, 2.5, SLAB, 1.8, 1.05, slabY, -5.3, mats.marbleFloor, { collide: true, castShadow: false }); // Stair Upper Landing
   addBox(group, 0.85, SLAB, 3.1, 1.88, slabY, -2.85, mats.marbleFloor, { collide: true, castShadow: false }); // Gallery walkway
   addBox(group, 3.9, SLAB, 4.6, 4.25, slabY, -3.9, mats.terraceTile, { collide: true, castShadow: false }); // Open Firepit Terrace
-  addBox(group, 12.4, SLAB, 2.0, 0, slabY, 5.0, mats.terraceTile, { collide: true, castShadow: false }); // Front Balcony
+  // Front Balcony stops at X=+2.85 (stone tower), leaving right side open for double-height sloped glass wall!
+  addBox(group, 9.0, SLAB, 2.0, -1.65, slabY, 5.0, mats.terraceTile, { collide: true, castShadow: false });
 
   // Glass Mezzanine Railing overlooking Double-Height Living Hall!
   addBox(group, 0.03, 1.0, 5.5, 2.28, FF_Y + 0.5, 1.25, mats.glass, { castShadow: false });
@@ -428,13 +600,36 @@ function buildOrganicFirstFloor(ctx, group) {
 
   // East 1F Double-Height Glass Curtain Extension above Living Hall (X=+6.2, Z:-1.6..4.0)
   addWall(group, 6.2, -1.6, 6.2, 4.0, FF_Y, H, mats.exteriorWall, [
-    { offset: 2.8, width: 4.4, bottom: 0, top: 3.2 }
+    { offset: 2.8, width: 4.4, bottom: 0, top: 3.15 }
   ]);
-  addWindow(group, { x: 6.2, z: 1.2, baseY: FF_Y, width: 4.4, height: 3.2, axis: 'z', curtains: true });
-  addWall(group, 2.3, 4.0, 6.2, 4.0, FF_Y, H, mats.exteriorWall, [
-    { offset: 1.9, width: 2.3, bottom: 0, top: 3.1 }
-  ]);
-  addWindow(group, { x: 4.2, z: 4.0, baseY: FF_Y, width: 2.3, height: 3.1, axis: 'x' });
+  addWindow(group, { x: 6.2, z: 1.2, baseY: FF_Y, width: 4.4, height: 3.15, axis: 'z', curtains: true });
+
+  // Trapezoidal Sloped-Top Double-Height Front Curtain Wall (X: +3.52..+6.12, Z=+4.0, rising to gable roof!)
+  const curtainShape = new THREE.Shape();
+  curtainShape.moveTo(3.52, 0.25);
+  curtainShape.lineTo(6.12, 0.25);
+  curtainShape.lineTo(6.12, 7.12);
+  curtainShape.lineTo(3.52, 8.7);
+  curtainShape.closePath();
+  const curtainGlass = new THREE.Mesh(new THREE.ShapeGeometry(curtainShape), mats.glass);
+  curtainGlass.position.z = 4.0;
+  group.add(curtainGlass);
+
+  // Black aluminum curtain-wall mullions (vertical + horizontal transoms)
+  [3.55, 4.4, 5.25, 6.08].forEach((mx) => {
+    const topY = 8.7 - ((mx - 3.52) / (6.12 - 3.52)) * (8.7 - 7.12);
+    const mh = topY - 0.25;
+    addBox(group, 0.055, mh, 0.1, mx, 0.25 + mh / 2, 4.0, mats.blackMetal);
+  });
+  [0.25, 2.2, 3.85, 5.65].forEach((my) => {
+    addBox(group, 2.6, 0.05, 0.1, 4.82, my, 4.0, mats.blackMetal);
+  });
+  // Top sloped header mullion
+  const topSlopeLen = Math.hypot(2.6, 8.7 - 7.12);
+  const topMullion = new THREE.Mesh(new THREE.BoxGeometry(topSlopeLen, 0.08, 0.12), mats.blackMetal);
+  topMullion.position.set(4.82, 7.91, 4.0);
+  topMullion.rotation.z = -Math.atan2(8.7 - 7.12, 2.6);
+  group.add(topMullion);
 
   // West & Rear 1F Walls
   addWall(group, -6.2, -6.2, 2.3, -6.2, FF_Y, H, mats.exteriorWall);
@@ -531,17 +726,19 @@ function buildOrganicFirstFloor(ctx, group) {
   addBox(group, 0.42, 0.06, 0.42, 4.25, FF_Y + 0.36, -4.0, mats.ledBright, { castShadow: false });
 
   // ========================
-  // FRONT BALCONY / SIT-OUT (X: -6.2..6.2, Z: 4.0..6.0)
+  // FRONT BALCONY / SIT-OUT (X: -6.0..2.85, Z: 4.0..6.0)
   // ========================
-  addBox(group, 12.3, 0.98, 0.03, 0, FF_Y + 0.51, 5.95, mats.glass, { castShadow: false });
-  addRoundedBox(group, 12.4, 0.05, 0.06, 0, FF_Y + 1.01, 5.95, mats.blackMetal, 0.01, { collide: true });
-  [-0.2, 1.8].forEach((bx) => {
+  addBox(group, 8.75, 0.98, 0.03, -1.6, FF_Y + 0.51, 5.95, mats.glass, { castShadow: false });
+  addRoundedBox(group, 8.85, 0.05, 0.06, -1.6, FF_Y + 1.01, 5.95, mats.blackMetal, 0.01, { collide: true });
+  addBox(group, 0.03, 0.98, 1.95, 2.8, FF_Y + 0.51, 5.0, mats.glass, { castShadow: false });
+  addRoundedBox(group, 0.06, 0.05, 2.0, 2.8, FF_Y + 1.01, 5.0, mats.blackMetal, 0.01, { collide: true });
+  [-1.2, 0.8].forEach((bx) => {
     const lc = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.36, 0.44, 20), mats.beigeFabric);
     lc.position.set(bx, FF_Y + 0.24, 5.0);
     group.add(lc);
   });
   const bTable = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.44, 20), mats.darkWood);
-  bTable.position.set(0.8, FF_Y + 0.22, 5.0);
+  bTable.position.set(-0.2, FF_Y + 0.22, 5.0);
   group.add(bTable);
-  [-5.2, -4.0, -2.0, 3.6, 5.0].forEach((px) => addPlant(group, px, FF_Y, 5.5, 0.78));
+  [-5.2, -3.8, -2.4, 1.9, 2.4].forEach((px) => addPlant(group, px, FF_Y, 5.5, 0.78));
 }
