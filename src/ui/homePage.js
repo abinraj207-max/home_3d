@@ -91,24 +91,27 @@ function getModelIllustration(modelId) {
     <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1b1f33"/><stop offset="100%" stop-color="#333857"/>
+          <stop offset="0%" stop-color="#1b2234"/><stop offset="100%" stop-color="#35435f"/>
         </linearGradient>
       </defs>
       <rect width="360" height="180" fill="url(#sky3)"/>
-      <rect x="0" y="142" width="360" height="38" fill="#181c26"/>
-      <!-- Compact Vertical Urban Duplex -->
-      <rect x="92" y="34" width="176" height="108" fill="#f0eae0"/>
-      <rect x="228" y="24" width="44" height="118" fill="#6b6a67"/>
-      <!-- Double-Height Glass Curtain Wall -->
-      <rect x="176" y="48" width="44" height="94" fill="#f2b76b" fill-opacity="0.32" stroke="#1e2024" stroke-width="2"/>
-      <line x1="176" y1="92" x2="220" y2="92" stroke="#1e2024" stroke-width="2"/>
-      <!-- Cantilevered Balcony -->
-      <rect x="86" y="84" width="90" height="7" fill="#ebe4d8"/>
-      <rect x="90" y="70" width="84" height="14" fill="#a5d2e8" fill-opacity="0.35" stroke="#1e2024" stroke-width="1.5"/>
-      <!-- GF Carport & Door -->
-      <rect x="96" y="91" width="76" height="51" fill="#232833" fill-opacity="0.45"/>
-      <rect x="108" y="120" width="54" height="18" rx="4" fill="#1f2530"/>
-      <rect x="148" y="98" width="22" height="44" fill="#8b5933"/>
+      <rect x="0" y="142" width="360" height="38" fill="#182026"/>
+      <!-- Modern Organic Architecture G+1 -->
+      <rect x="48" y="38" width="264" height="104" fill="#efe7db"/>
+      <rect x="278" y="30" width="34" height="112" fill="#77746e"/>
+      <!-- Double-Height Glass Curtain Wall + 3-Ring Chandelier -->
+      <rect x="206" y="46" width="66" height="96" fill="#f2b76b" fill-opacity="0.28" stroke="#1e2024" stroke-width="2"/>
+      <ellipse cx="239" cy="64" rx="16" ry="5" fill="none" stroke="#ffe1ae" stroke-width="1.5"/>
+      <ellipse cx="239" cy="76" rx="12" ry="4" fill="none" stroke="#ffe1ae" stroke-width="1.5"/>
+      <ellipse cx="239" cy="86" rx="8" ry="3" fill="none" stroke="#ffe1ae" stroke-width="1.5"/>
+      <!-- Warm Teak Balcony Soffit & Glass Rail -->
+      <rect x="44" y="40" width="160" height="7" fill="#8f5b34"/>
+      <rect x="52" y="70" width="150" height="16" fill="#9bc6db" fill-opacity="0.35" stroke="#1e2024" stroke-width="1.5"/>
+      <!-- Olive Planters & Carport SUV -->
+      <rect x="56" y="90" width="90" height="52" fill="#232833" fill-opacity="0.35"/>
+      <rect x="66" y="120" width="54" height="18" rx="4" fill="#1f2530"/>
+      <rect x="156" y="94" width="38" height="48" fill="#7d4b26"/>
+      <circle cx="294" cy="134" r="10" fill="#52623a"/>
     </svg>`;
 }
 
