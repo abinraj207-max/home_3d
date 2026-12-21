@@ -1,6 +1,9 @@
+import { PAINT_GROUPS } from './paintPalette.js';
+
 export function createHud({
   modelDef,
   allModels,
+  paintables = [],
   onBackToCatalog,
   onSwitchModel,
   onModeSelect,
@@ -9,9 +12,11 @@ export function createHud({
   onTeleport,
   onTouchMove,
   onDoorPromptClick,
+  onPaintModeToggle,
   onToggleAllDoors
 }) {
   const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  const hasPaint = paintables.length > 0;
 
   const root = document.createElement('div');
   root.innerHTML = `
@@ -54,13 +59,66 @@ export function createHud({
           <button class="hud-btn" data-lighting="night">Night</button>
         </div>
 
+        ${hasPaint ? '<button class="hud-btn active" id="paint-toggle-btn" title="Click any wall and choose paint colors">🎨 Paint Walls</button>' : ''}
         <button class="hud-btn hud-btn-icon mobile-collapsible" id="toggle-doors-btn" title="Open or close all doors">Open All Doors</button>
         <button class="hud-btn hud-btn-icon mobile-collapsible" id="help-btn" title="Show keyboard & mouse controls">?</button>
       </div>
     </div>
 
+    ${
+      hasPaint
+        ? `
+      <aside class="hud-card paint-panel" id="paint-panel">
+        <div class="paint-panel-header">
+          <div>
+            <h3>🎨 Room Wall Paint Studio</h3>
+            <p class="paint-sub">Click any wall in 3D or pick below, then choose a color</p>
+          </div>
+          <button class="hud-btn paint-close-btn" id="paint-close-btn" title="Hide Paint Studio">✕</button>
+        </div>
+
+        <div class="paint-selected-bar">
+          <span>Selected: <b id="paint-wall-label">South Accent Wall</b></span>
+          <span class="paint-live-dot" id="paint-live-dot"></span>
+        </div>
+
+        <div class="paint-wall-chips" id="paint-wall-chips"></div>
+
+        <div class="paint-swatches-wrap" id="paint-swatches-wrap">
+          ${PAINT_GROUPS.map(
+            (g) => `
+            <div class="paint-group">
+              <div class="paint-group-title">${g.name}</div>
+              <div class="paint-swatch-grid">
+                ${g.colors
+                  .map(
+                    (c) => `
+                  <button class="paint-swatch-btn" data-hex="${c.hex}" data-cname="${c.name}" title="${c.name} (${c.hex})">
+                    <span class="swatch-color" style="background:${c.hex}"></span>
+                    <span class="swatch-name">${c.name}</span>
+                  </button>`
+                  )
+                  .join('')}
+              </div>
+            </div>`
+          ).join('')}
+        </div>
+
+        <div class="paint-actions-row">
+          <label class="custom-color-label">
+            Custom:
+            <input type="color" id="custom-paint-input" value="#ece4dc" />
+          </label>
+          <button class="hud-btn hud-btn-icon" id="paint-all-walls-btn" title="Apply current color to all 4 main walls">Paint All 4 Walls</button>
+          <button class="hud-btn hud-btn-icon" id="paint-reset-btn" title="Reset original room colors">Reset</button>
+        </div>
+      </aside>
+    `
+        : ''
+    }
+
     <div class="fps-banner" id="fps-banner">
-      ${isTouchDevice ? 'Use left thumbstick to walk · Drag screen to look · Tap doors to open' : 'Click anywhere on the 3D view to lock mouse look · Press <b>ESC</b> to unlock cursor'}
+      ${isTouchDevice ? 'Use left thumbstick to walk · Drag screen to look · Tap walls/doors' : 'Click anywhere on the 3D view to lock mouse look · Press <b>ESC</b> to unlock cursor'}
     </div>
 
     <div class="crosshair" id="crosshair"></div>
@@ -79,8 +137,8 @@ export function createHud({
       <div class="help-row"><span>Look Around</span><span class="help-key">Mouse / Drag Screen</span></div>
       <div class="help-row"><span>Sprint / Jump</span><span class="help-key">Shift / Space</span></div>
       <div class="help-row"><span>Open / Close Door</span><span class="help-key">E or Tap Door</span></div>
+      ${hasPaint ? '<div class="help-row"><span>Paint Wall</span><span class="help-key">Click Wall → Pick Color</span></div>' : ''}
       <div class="help-row"><span>Orbit Rotate / Zoom</span><span class="help-key">Drag / Pinch-Scroll</span></div>
-      <div class="help-row"><span>Climb Stairs</span><span class="help-key">Walk up / down</span></div>
     </div>
 
     <div class="hud-card hud-bottom-bar" id="teleport-bar"></div>
@@ -150,6 +208,94 @@ export function createHud({
     teleportBarEl.appendChild(btn);
   });
 
+  // Paint Studio Logic
+  let activePaintable = paintables.find((p) => p.id === 'south_wall') || paintables[0] || null;
+  let paintOpen = hasPaint;
+  const paintPanelEl = root.querySelector('#paint-panel');
+  const paintToggleBtn = root.querySelector('#paint-toggle-btn');
+  const paintLabelEl = root.querySelector('#paint-wall-label');
+  const paintDotEl = root.querySelector('#paint-live-dot');
+  const paintChipsEl = root.querySelector('#paint-wall-chips');
+  const customColorInput = root.querySelector('#custom-paint-input');
+
+  function refreshPaintUI() {
+    if (!hasPaint || !activePaintable) return;
+    paintLabelEl.textContent = activePaintable.label;
+    paintDotEl.style.background = activePaintable.currentHex;
+    customColorInput.value = activePaintable.currentHex;
+
+    paintables.forEach((p) => {
+      p.setHighlighted(paintOpen && p.id === activePaintable.id);
+    });
+
+    paintChipsEl.querySelectorAll('.wall-chip').forEach((chip) => {
+      const p = paintables.find((item) => item.id === chip.dataset.pid);
+      chip.classList.toggle('active', p?.id === activePaintable.id);
+      const dot = chip.querySelector('.wall-chip-dot');
+      if (dot && p) dot.style.background = p.currentHex;
+    });
+
+    root.querySelectorAll('.paint-swatch-btn').forEach((sw) => {
+      sw.classList.toggle('active', sw.dataset.hex.toLowerCase() === activePaintable.currentHex.toLowerCase());
+    });
+  }
+
+  function setPaintPanelOpen(open) {
+    if (!hasPaint) return;
+    paintOpen = open;
+    paintPanelEl.classList.toggle('hidden', !open);
+    paintToggleBtn.classList.toggle('active', open);
+    onPaintModeToggle?.(open);
+    refreshPaintUI();
+  }
+
+  if (hasPaint) {
+    paintables.forEach((p) => {
+      const chip = document.createElement('button');
+      chip.className = 'wall-chip';
+      chip.dataset.pid = p.id;
+      chip.innerHTML = `<span class="wall-chip-dot" style="background:${p.currentHex}"></span><span>${p.label.split(' (')[0]}</span>`;
+      chip.addEventListener('click', () => {
+        activePaintable = p;
+        refreshPaintUI();
+      });
+      paintChipsEl.appendChild(chip);
+    });
+
+    paintToggleBtn.addEventListener('click', () => setPaintPanelOpen(!paintOpen));
+    root.querySelector('#paint-close-btn').addEventListener('click', () => setPaintPanelOpen(false));
+
+    root.querySelectorAll('.paint-swatch-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!activePaintable) return;
+        activePaintable.setColor(btn.dataset.hex);
+        refreshPaintUI();
+      });
+    });
+
+    customColorInput.addEventListener('input', (e) => {
+      if (!activePaintable) return;
+      activePaintable.setColor(e.target.value);
+      refreshPaintUI();
+    });
+
+    root.querySelector('#paint-all-walls-btn').addEventListener('click', () => {
+      if (!activePaintable) return;
+      const hex = activePaintable.currentHex;
+      paintables
+        .filter((p) => ['north_wall', 'east_wall', 'south_wall', 'west_wall'].includes(p.id))
+        .forEach((p) => p.setColor(hex));
+      refreshPaintUI();
+    });
+
+    root.querySelector('#paint-reset-btn').addEventListener('click', () => {
+      paintables.forEach((p) => p.setColor(p.defaultHex));
+      refreshPaintUI();
+    });
+
+    refreshPaintUI();
+  }
+
   // Virtual Touch Joystick handling
   let joyTouchId = null;
   let joyCenter = { x: 0, y: 0 };
@@ -213,6 +359,10 @@ export function createHud({
       joystickEl.classList.toggle('visible', mode === 'fps' && (isTouchDevice || window.innerWidth <= 900));
       fpsBannerEl.classList.toggle('visible', mode === 'fps' && document.pointerLockElement === null);
     },
+    setLightingUI(mode) {
+      const btns = root.querySelectorAll('[data-group="lighting"] .hud-btn');
+      btns.forEach((b) => b.classList.toggle('active', b.dataset.lighting === mode));
+    },
     setRoomName(name) {
       if (roomNameEl.textContent !== name) {
         roomNameEl.textContent = name;
@@ -230,6 +380,11 @@ export function createHud({
         : `Press <kbd>E</kbd> or Click to ${action} <b>${door.label}</b>`;
       doorPromptEl.classList.add('visible');
       crosshairEl.classList.add('interactive');
+    },
+    selectPaintable(paintable) {
+      if (!paintable) return;
+      activePaintable = paintable;
+      setPaintPanelOpen(true);
     },
     dispose() {
       document.removeEventListener('pointerlockchange', onPointerLockChange);

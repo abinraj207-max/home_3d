@@ -333,3 +333,78 @@ export function createArtworkTexture(style = 'mountains') {
 
   return makeTexture(c, 1, 1, true);
 }
+
+export function createStriatedGraniteTexture(repeatX = 3, repeatY = 3) {
+  const size = 512;
+  const c = createCanvas(size, size);
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#aeb3b8';
+  ctx.fillRect(0, 0, size, size);
+
+  // Horizontal wavy mineral striations matching user's granite floor tiles
+  for (let y = 0; y < size; y += 2) {
+    const wave = Math.sin(y * 0.08) * 18 + Math.cos(y * 0.21) * 9;
+    const tone = 115 + Math.floor((Math.sin(y * 0.14) * 0.5 + 0.5) * 95);
+    ctx.strokeStyle = `rgba(${tone}, ${tone + 3}, ${tone + 6}, 0.72)`;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let x = 0; x <= size; x += 16) {
+      const yy = y + Math.sin(x * 0.025 + wave * 0.1) * 4.5;
+      if (x === 0) ctx.moveTo(x, yy);
+      else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+
+  // Fine mineral speckle
+  for (let i = 0; i < 4500; i++) {
+    const v = 70 + Math.floor(Math.random() * 165);
+    ctx.fillStyle = `rgba(${v},${v},${v},0.32)`;
+    ctx.fillRect(Math.random() * size, Math.random() * size, 2, 1.5);
+  }
+
+  // Tile grout lines (2x2 large slabs per tile)
+  ctx.strokeStyle = 'rgba(65, 70, 75, 0.35)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(0, 0, size, size);
+  ctx.beginPath();
+  ctx.moveTo(size / 2, 0);
+  ctx.lineTo(size / 2, size);
+  ctx.moveTo(0, size / 2);
+  ctx.lineTo(size, size / 2);
+  ctx.stroke();
+
+  return makeTexture(c, repeatX, repeatY, true);
+}
+
+export function createScenicTileTexture() {
+  const c = createCanvas(256, 160);
+  const ctx = c.getContext('2d');
+  const sky = ctx.createLinearGradient(0, 0, 0, 100);
+  sky.addColorStop(0, '#7294b5');
+  sky.addColorStop(1, '#c5d6e3');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 256, 160);
+
+  ctx.fillStyle = '#4e664a';
+  ctx.fillRect(0, 102, 256, 58);
+
+  // Small cottage & trees
+  ctx.fillStyle = '#b79e82';
+  ctx.fillRect(160, 86, 62, 40);
+  ctx.fillStyle = '#4c4036';
+  ctx.beginPath();
+  ctx.moveTo(152, 86);
+  ctx.lineTo(192, 62);
+  ctx.lineTo(232, 86);
+  ctx.fill();
+
+  ctx.fillStyle = '#2d4728';
+  ctx.beginPath();
+  ctx.arc(70, 78, 28, 0, Math.PI * 2);
+  ctx.arc(124, 82, 20, 0, Math.PI * 2);
+  ctx.fill();
+
+  return makeTexture(c, 1, 1, true);
+}

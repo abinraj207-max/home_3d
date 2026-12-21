@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-export function createPlayerController({ camera, domElement, buildCtx, modelDef, onModeChange, onHoverDoor }) {
+export function createPlayerController({ camera, domElement, buildCtx, modelDef, onModeChange, onHoverDoor, onSelectPaintable }) {
   const orbit = new OrbitControls(camera, domElement);
   orbit.enableDamping = true;
   orbit.dampingFactor = 0.07;
   orbit.maxPolarAngle = Math.PI * 0.495;
-  orbit.minDistance = 1.2;
+  orbit.minDistance = 0.7;
   orbit.maxDistance = 38;
 
   const initialPreset = modelDef.presets[0];
@@ -27,7 +27,9 @@ export function createPlayerController({ camera, domElement, buildCtx, modelDef,
   const keys = new Set();
   const raycaster = new THREE.Raycaster();
   const doorMeshes = buildCtx.doors.flatMap((d) => d.meshes);
+  const paintableMeshes = (buildCtx.paintables || []).flatMap((p) => p.meshes);
   let hoveredDoor = null;
+  let paintModeEnabled = paintableMeshes.length > 0;
 
   let isDraggingLook = false;
   let pointerDownPos = { x: 0, y: 0 };
@@ -133,11 +135,24 @@ export function createPlayerController({ camera, domElement, buildCtx, modelDef,
     }
   }
 
+  function trySelectPaintable(pointerNdc = { x: 0, y: 0 }) {
+    if (!paintModeEnabled || paintableMeshes.length === 0) return false;
+    raycaster.setFromCamera(pointerNdc, camera);
+    const hits = raycaster.intersectObjects([...doorMeshes, ...paintableMeshes], false);
+    if (hits.length > 0 && hits[0].object.userData.paintable) {
+      onSelectPaintable?.(hits[0].object.userData.paintable);
+      return true;
+    }
+    return false;
+  }
+
   function interactDoor() {
     if (hoveredDoor) {
       hoveredDoor.toggle();
       onHoverDoor?.(hoveredDoor);
+      return true;
     }
+    return false;
   }
 
   function onKeyDown(e) {
@@ -155,8 +170,8 @@ export function createPlayerController({ camera, domElement, buildCtx, modelDef,
       if (document.pointerLockElement !== domElement) {
         tryPointerLock();
         isDraggingLook = true;
-      } else if (e.button === 0 && hoveredDoor) {
-        interactDoor();
+      } else if (e.button === 0) {
+        if (!interactDoor()) trySelectPaintable({ x: 0, y: 0 });
       }
     }
   }
@@ -171,7 +186,11 @@ export function createPlayerController({ camera, domElement, buildCtx, modelDef,
         y: -((e.clientY - rect.top) / rect.height) * 2 + 1
       };
       updateHoveredDoor(ndc);
-      if (hoveredDoor) interactDoor();
+      if (hoveredDoor) {
+        interactDoor();
+      } else {
+        trySelectPaintable(ndc);
+      }
     }
   }
 
@@ -228,6 +247,7 @@ export function createPlayerController({ camera, domElement, buildCtx, modelDef,
         };
         updateHoveredDoor(ndc);
         if (hoveredDoor) interactDoor();
+        else trySelectPaintable(ndc);
       }
       if (t.identifier === touchLookId) {
         touchLookId = null;
@@ -332,6 +352,9 @@ export function createPlayerController({ camera, domElement, buildCtx, modelDef,
     setTouchMove(x, y) {
       touchMoveVec.x = x;
       touchMoveVec.y = y;
+    },
+    setPaintMode(enabled) {
+      paintModeEnabled = enabled;
     },
     getPlayerPosition: () => camera.position,
     dispose

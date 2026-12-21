@@ -7,6 +7,31 @@ export function createBuildContext(mats) {
   const doors = [];
   const stairRamps = [];
   const lights = [];
+  const paintables = [];
+
+  function registerPaintable(id, label, meshes, mat, defaultHex) {
+    const entry = {
+      id,
+      label,
+      meshes,
+      mat,
+      defaultHex: defaultHex || '#' + mat.color.getHexString(),
+      currentHex: defaultHex || '#' + mat.color.getHexString(),
+      setColor(hex) {
+        this.currentHex = hex;
+        this.mat.color.set(hex);
+      },
+      setHighlighted(active) {
+        this.mat.emissive.setHex(active ? 0xf2b76b : 0x000000);
+        this.mat.emissiveIntensity = active ? 0.14 : 0;
+      }
+    };
+    meshes.forEach((m) => {
+      m.userData.paintable = entry;
+    });
+    paintables.push(entry);
+    return entry;
+  }
 
   function addCollider(minX, maxX, minY, maxY, minZ, maxZ, enabled = true) {
     const col = {
@@ -47,6 +72,7 @@ export function createBuildContext(mats) {
     const length = Math.hypot(dx, dz);
     const isHorizontal = Math.abs(dx) >= Math.abs(dz);
     const sorted = [...openings].sort((a, b) => a.offset - b.offset);
+    const createdMeshes = [];
 
     const addSegment = (segStart, segEnd, yBot, yTop) => {
       const segLen = segEnd - segStart;
@@ -60,7 +86,7 @@ export function createBuildContext(mats) {
 
       const w = isHorizontal ? segLen : thickness;
       const d = isHorizontal ? thickness : segLen;
-      addBox(parent, w, segH, d, cx, cy, cz, mat, { collide: collide && yBot < 2.3 });
+      createdMeshes.push(addBox(parent, w, segH, d, cx, cy, cz, mat, { collide: collide && yBot < 2.3 }));
     };
 
     let cursor = 0;
@@ -73,6 +99,7 @@ export function createBuildContext(mats) {
       cursor = Math.max(cursor, opEnd);
     }
     if (cursor < length) addSegment(cursor, length, 0, height);
+    return createdMeshes;
   }
 
   function addHingedDoor(parent, {
@@ -632,6 +659,8 @@ export function createBuildContext(mats) {
     doors,
     stairRamps,
     lights,
+    paintables,
+    registerPaintable,
     addCollider,
     addBox,
     addRoundedBox,

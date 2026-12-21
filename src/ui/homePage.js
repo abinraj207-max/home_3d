@@ -63,6 +63,38 @@ function getModelIllustration(modelId) {
         <rect x="140" y="140" width="60" height="3" fill="#f2b76b"/>
       </svg>`;
   }
+  if (modelId === 'model-5') {
+    return `
+      <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sky5" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#27242c"/><stop offset="100%" stop-color="#3e3942"/>
+          </linearGradient>
+        </defs>
+        <rect width="360" height="180" fill="url(#sky5)"/>
+        <!-- Room Interior Perspective SVG -->
+        <polygon points="0,180 65,132 295,132 360,180" fill="#8b9096"/>
+        <rect x="65" y="28" width="230" height="104" fill="#8a6c70"/>
+        <polygon points="0,0 65,28 65,132 0,180" fill="#e6ded6"/>
+        <polygon points="360,0 295,28 295,132 360,180" fill="#dcd3ca"/>
+        <!-- Wash Alcove Doorway & Sink -->
+        <rect x="218" y="48" width="54" height="84" fill="#6d5357"/>
+        <rect x="234" y="88" width="22" height="12" rx="2" fill="#f7f5f0"/>
+        <!-- Grilled Window on East Wall -->
+        <rect x="306" y="46" width="38" height="62" fill="#9bd1db" fill-opacity="0.55" stroke="#fff" stroke-width="1.5"/>
+        <rect x="306" y="46" width="14" height="72" fill="#2a7a8c" fill-opacity="0.82"/>
+        <!-- Ceiling Fan & Tube Light -->
+        <rect x="135" y="42" width="70" height="4" rx="2" fill="#fff3dc"/>
+        <line x1="180" y1="0" x2="180" y2="16" stroke="#3a2419" stroke-width="3"/>
+        <line x1="145" y1="16" x2="215" y2="16" stroke="#4a2e20" stroke-width="4"/>
+        <!-- Color Swatches Strip (Paint Studio Indicator) -->
+        <circle cx="88" cy="152" r="9" fill="#ece4dc" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="112" cy="152" r="9" fill="#8fa38e" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="136" cy="152" r="9" fill="#4e7c86" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="160" cy="152" r="9" fill="#8a6c70" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="184" cy="152" r="9" fill="#b86b52" stroke="#fff" stroke-width="1.5"/>
+      </svg>`;
+  }
   if (modelId === 'model-4') {
     return `
       <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
@@ -136,7 +168,7 @@ export function mountHomePage(container, { models, onSelectModel }) {
       <div class="catalog-filters" id="catalog-filters">
         <button class="filter-pill active" data-filter="all">All Models (${models.length})</button>
         <button class="filter-pill" data-filter="duplex">G+1 Villas</button>
-        <button class="filter-pill" data-filter="single">Single Floor</button>
+        <button class="filter-pill" data-filter="single">Single Floor / Room</button>
       </div>
     </header>
 

@@ -150,12 +150,14 @@ export function mountViewer(container, { modelDef, allModels, onBackToCatalog, o
     buildCtx,
     modelDef,
     onModeChange: (mode) => hud.setModeUI(mode),
-    onHoverDoor: (door) => hud.setHoveredDoor(door)
+    onHoverDoor: (door) => hud.setHoveredDoor(door),
+    onSelectPaintable: (paintable) => hud.selectPaintable(paintable)
   });
 
   hud = createHud({
     modelDef,
     allModels,
+    paintables: buildCtx.paintables,
     onBackToCatalog,
     onSwitchModel,
     onModeSelect: (mode) => controller.setMode(mode),
@@ -164,6 +166,7 @@ export function mountViewer(container, { modelDef, allModels, onBackToCatalog, o
     onTeleport: (preset) => controller.teleport(preset),
     onTouchMove: (x, y) => controller.setTouchMove(x, y),
     onDoorPromptClick: () => controller.interactDoor(),
+    onPaintModeToggle: (enabled) => controller.setPaintMode(enabled),
     onToggleAllDoors: (open) => {
       for (const d of buildCtx.doors) {
         if (d.isOpen !== open) d.toggle();
@@ -171,7 +174,10 @@ export function mountViewer(container, { modelDef, allModels, onBackToCatalog, o
     }
   });
 
-  applyLightingMode('dusk');
+  applyLightingMode(modelDef.isPaintStudio ? 'day' : 'dusk');
+  if (modelDef.isPaintStudio) {
+    hud.setLightingUI('day');
+  }
 
   const onResize = () => {
     camera.aspect = window.innerWidth / window.innerHeight;
