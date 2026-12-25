@@ -9,7 +9,9 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 import {
   ROOMS_36X42,
+  STAIRCASE_SPEC,
   RoomSpec,
+  InteriorViewCam,
   WALL_TOGGLE_GROUPS,
   QC_AUDIT_ITEMS,
   FF_Y,
@@ -72,6 +74,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     applyViewMode: (v: ViewMode) => void;
     applyLighting: (l: 'dusk' | 'day' | 'night') => void;
     focusRoom: (r: RoomSpec) => void;
+    focusInteriorView: (r: RoomSpec, iv: InteriorViewCam) => void;
     walkStairs: () => void;
     setTouchMove: (x: number, y: number) => void;
     toggleDoor: () => void;
@@ -106,7 +109,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     orbit.enableDamping = true;
     orbit.dampingFactor = 0.07;
     orbit.maxPolarAngle = Math.PI * 0.495;
-    orbit.minDistance = 1.0;
+    orbit.minDistance = 0.45;
     orbit.maxDistance = 42;
     orbit.target.set(0, 2.3, 0.5);
     orbit.update();
@@ -423,6 +426,24 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
       }
     }
 
+    function focusInteriorView(r: RoomSpec, iv: InteriorViewCam) {
+      setSelectedRoom(r);
+      setActiveFloor2D(r.floor);
+      Object.entries(house.roomMeshes).forEach(([id, mesh]) => {
+        (mesh.material as THREE.MeshBasicMaterial).opacity = id === r.id ? 0.0 : 0.0;
+      });
+      // Keep upper floor slabs & ceilings visible so recessed 3000K coves, chandeliers & pendants render enclosed!
+      house.firstFloorGroup.visible = true;
+      house.roofGroup.visible = true;
+      setShowRoof(true);
+      orbit.autoRotate = false;
+      setAutoRotate(false);
+      if (curNavMode === 'fps') setNavModeInternal('orbit');
+      camera.position.set(...iv.pos);
+      orbit.target.set(...iv.target);
+      orbit.update();
+    }
+
     function walkStairs() {
       house.firstFloorGroup.visible = true;
       house.roofGroup.visible = true;
@@ -447,6 +468,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
       applyViewMode,
       applyLighting,
       focusRoom,
+      focusInteriorView,
       walkStairs,
       setTouchMove: (x, y) => {
         touchMove.x = x;
@@ -745,6 +767,13 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
               selectedRoomId={selectedRoom?.id ?? null}
               onSelectRoom={(r) => apiRef.current?.focusRoom(r)}
             />
+            <button
+              className={`hud-btn ${selectedRoom?.id === STAIRCASE_SPEC.id ? 'active' : 'hud-btn-icon'}`}
+              style={{ width: '100%', marginTop: '6px' }}
+              onClick={() => apiRef.current?.focusRoom(STAIRCASE_SPEC)}
+            >
+              Staircase &amp; Gallery Wall (4 Views)
+            </button>
           </div>
 
           {selectedRoom && (
@@ -755,6 +784,19 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
               </div>
               <div className="selected-room-dims">{selectedRoom.dimLabel}</div>
               <p className="selected-room-notes">{selectedRoom.notes}</p>
+              {selectedRoom.interiorViews && selectedRoom.interiorViews.length > 0 && (
+                <div className="view-grid" style={{ marginTop: '8px' }}>
+                  {selectedRoom.interiorViews.map((iv) => (
+                    <button
+                      key={iv.label}
+                      className="hud-btn hud-btn-icon"
+                      onClick={() => apiRef.current?.focusInteriorView(selectedRoom, iv)}
+                    >
+                      {iv.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

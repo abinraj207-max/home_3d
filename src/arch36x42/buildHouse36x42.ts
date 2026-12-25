@@ -161,6 +161,9 @@ export function buildHouse36x42(): House36x42BuildResult {
     rug: new THREE.MeshStandardMaterial({ map: createRugTexture('#c8bfb0'), roughness: 0.96 }),
     tvScreen: new THREE.MeshPhysicalMaterial({ color: 0x0b0d11, roughness: 0.08, clearcoat: 0.95 }),
     artMountain: new THREE.MeshStandardMaterial({ map: createArtworkTexture('mountains'), roughness: 0.65 }),
+    artBotanical: new THREE.MeshStandardMaterial({ map: createArtworkTexture('botanical'), roughness: 0.65 }),
+    brass: new THREE.MeshStandardMaterial({ color: 0xd4ad6a, roughness: 0.25, metalness: 0.85 }),
+    sheerCurtain: new THREE.MeshPhysicalMaterial({ color: 0xf6f1e7, transparent: true, opacity: 0.46, roughness: 0.85, side: THREE.DoubleSide }),
     paver: new THREE.MeshStandardMaterial({ map: createPaverTexture(5, 5), roughness: 0.72 }),
     asphalt: new THREE.MeshStandardMaterial({ map: createAsphaltTexture(8, 2), roughness: 0.88 }),
     grass: new THREE.MeshStandardMaterial({ map: createGrassTexture(10), roughness: 0.95 }),
@@ -795,41 +798,202 @@ export function buildHouse36x42(): House36x42BuildResult {
     { offsetFt: 4.5, widthFt: 3.4, bottomFt: 0, topFt: 7.8 }
   ]);
 
+  // Interior Luxury Texture Builders & Helpers (False Ceiling Coves, Curtains, Artwork, Sconces, Backlit Mirrors)
+  const makeClockMat = () => {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#1b1d22';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = '#d4ad6a';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.arc(128, 128, 114, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#f2ede3';
+    ctx.lineWidth = 5;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(128 + Math.cos(a) * 90, 128 + Math.sin(a) * 90);
+      ctx.lineTo(128 + Math.cos(a) * 104, 128 + Math.sin(a) * 104);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(128, 128);
+    ctx.lineTo(128, 52);
+    ctx.moveTo(128, 128);
+    ctx.lineTo(176, 152);
+    ctx.stroke();
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 });
+  };
+  const makePhotoMat = (bg: string, tint: string) => {
+    const c = document.createElement('canvas');
+    c.width = 160;
+    c.height = 200;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#f2ede4';
+    ctx.fillRect(0, 0, 160, 200);
+    ctx.fillStyle = bg;
+    ctx.fillRect(18, 18, 124, 164);
+    ctx.fillStyle = tint;
+    ctx.beginPath();
+    ctx.arc(80, 74, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(80, 148, 42, 36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 });
+  };
+  const clockMat = makeClockMat();
+  const photoMats = [
+    makePhotoMat('#6a5847', '#cbb39b'),
+    makePhotoMat('#4c5259', '#b8c0c8'),
+    makePhotoMat('#7b6248', '#dfc5a8')
+  ];
+
+  const addFalseCeilingCove = (parent: THREE.Object3D, cxFt: number, czFt: number, wFt: number, dFt: number, ceilFt = GF_H_FT, baseY = GF_Y) => {
+    const yC = baseY + ft(ceilFt - 0.14);
+    const yL = baseY + ft(ceilFt - 0.24);
+    const cx = px(cxFt);
+    const cz = pz(czFt);
+    // Floating off-white false ceiling tray + 3000K recessed perimeter LED + 4 recessed spots
+    addBox(parent, ft(wFt), ft(0.18), ft(0.65), cx, yC, pz(czFt - dFt / 2 + 0.32), mats.ceiling, { castShadow: false });
+    addBox(parent, ft(wFt), ft(0.18), ft(0.65), cx, yC, pz(czFt + dFt / 2 - 0.32), mats.ceiling, { castShadow: false });
+    addBox(parent, ft(0.65), ft(0.18), ft(dFt), px(cxFt - wFt / 2 + 0.32), yC, cz, mats.ceiling, { castShadow: false });
+    addBox(parent, ft(0.65), ft(0.18), ft(dFt), px(cxFt + wFt / 2 - 0.32), yC, cz, mats.ceiling, { castShadow: false });
+    addBox(parent, ft(wFt - 0.8), 0.025, 0.03, cx, yL, pz(czFt - dFt / 2 + 0.55), mats.ledWarm, { castShadow: false });
+    addBox(parent, ft(wFt - 0.8), 0.025, 0.03, cx, yL, pz(czFt + dFt / 2 - 0.55), mats.ledWarm, { castShadow: false });
+    addBox(parent, 0.03, 0.025, ft(dFt - 0.8), px(cxFt - wFt / 2 + 0.55), yL, cz, mats.ledWarm, { castShadow: false });
+    addBox(parent, 0.03, 0.025, ft(dFt - 0.8), px(cxFt + wFt / 2 - 0.55), yL, cz, mats.ledWarm, { castShadow: false });
+  };
+
+  const addCurtains = (parent: THREE.Object3D, cxFt: number, wallFt: number, baseY: number, wFt: number, axis: 'x' | 'z', sideIn: 1 | -1) => {
+    const h = ft(9.0);
+    const y = baseY + ft(4.55);
+    const offFt = wallFt + sideIn * 0.55;
+    if (axis === 'x') {
+      addBox(parent, ft(wFt + 2.4), 0.035, 0.035, px(cxFt), baseY + ft(9.2), pz(offFt), mats.blackMetal);
+      addBox(parent, ft(wFt), h, 0.02, px(cxFt), y, pz(offFt), mats.sheerCurtain, { castShadow: false });
+      addBox(parent, ft(1.3), h, 0.14, px(cxFt - wFt / 2 - 0.55), y, pz(offFt), mats.taupeFabric, { rounded: true });
+      addBox(parent, ft(1.3), h, 0.14, px(cxFt + wFt / 2 + 0.55), y, pz(offFt), mats.taupeFabric, { rounded: true });
+    } else {
+      addBox(parent, 0.035, 0.035, ft(wFt + 2.4), px(offFt), baseY + ft(9.2), pz(cxFt), mats.blackMetal);
+      addBox(parent, 0.02, h, ft(wFt), px(offFt), y, pz(cxFt), mats.sheerCurtain, { castShadow: false });
+      addBox(parent, 0.14, h, ft(1.3), px(offFt), y, pz(cxFt - wFt / 2 - 0.55), mats.taupeFabric, { rounded: true });
+      addBox(parent, 0.14, h, ft(1.3), px(offFt), y, pz(cxFt + wFt / 2 + 0.55), mats.taupeFabric, { rounded: true });
+    }
+  };
+
+  const addFramedArt = (parent: THREE.Object3D, x: number, y: number, z: number, wFt: number, hFt: number, axis: 'x' | 'z', mat: THREE.Material) => {
+    const fw = ft(wFt);
+    const fh = ft(hFt);
+    if (axis === 'x') {
+      addBox(parent, fw + 0.07, fh + 0.07, 0.035, x, y, z, mats.blackMetal);
+      addBox(parent, fw, fh, 0.042, x, y, z, mat);
+    } else {
+      addBox(parent, 0.035, fh + 0.07, fw + 0.07, x, y, z, mats.blackMetal);
+      addBox(parent, 0.042, fh, fw, x, y, z, mat);
+    }
+  };
+
+  const addWallSconce = (parent: THREE.Object3D, x: number, y: number, z: number) => {
+    addBox(parent, 0.09, 0.24, 0.09, x, y, z, mats.blackMetal);
+    addBox(parent, 0.07, 0.04, 0.07, x, y + 0.13, z, mats.ledWarm, { castShadow: false });
+    addBox(parent, 0.07, 0.04, 0.07, x, y - 0.13, z, mats.ledWarm, { castShadow: false });
+  };
+
   // ========================
   // 4. GROUND FLOOR INTERIORS & STAIRCASE
   // ========================
-  // MASTER BEDROOM (xFt: 0..16, zFt: 19..36)
+  // 1) MASTER BEDROOM (xFt: 0..16, zFt: 19..36 — clearances kept open at door (16,22) & bath (13.5,19)!)
   addLight(groundFloorGroup, px(8), ft(9.5), pz(27.5), 1.8, 9.5);
-  addBox(groundFloorGroup, 0.04, ft(9.5), ft(11), px(0.42), ft(4.8), pz(27.5), mats.walnutSlat);
-  addBox(groundFloorGroup, 0.06, ft(9.5), ft(6.5), px(0.46), ft(4.8), pz(27.5), mats.featureMarble);
-  addBox(groundFloorGroup, ft(7.2), 0.03, ft(10), px(4.5), 0.015, pz(27.5), mats.rug, { castShadow: false });
+  addFalseCeilingCove(groundFloorGroup, 8.0, 27.5, 13.5, 14.5, GF_H_FT, GF_Y);
+  // Headboard feature wall (wooden fluting + book-matched dark marble + sconce pendants)
+  addBox(groundFloorGroup, 0.04, ft(9.8), ft(11.6), px(0.4), ft(4.9), pz(27.5), mats.walnutSlat);
+  addBox(groundFloorGroup, 0.06, ft(9.8), ft(6.8), px(0.44), ft(4.9), pz(27.5), mats.featureMarble);
+  addBox(groundFloorGroup, 0.03, ft(9.4), 0.03, px(0.47), ft(4.8), pz(24.0), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.03, ft(9.4), 0.03, px(0.47), ft(4.8), pz(31.0), mats.ledWarm, { castShadow: false });
+  addCurtains(groundFloorGroup, 27.5, 0, GF_Y, 6.5, 'z', 1);
+  addCurtains(groundFloorGroup, 8.0, 36, GF_Y, 6.5, 'x', -1);
+  // King bed, upholstered headboard, cushions, footstool bench & floating bedside tables + pendant lamps
+  addBox(groundFloorGroup, ft(7.6), 0.025, ft(10.4), px(4.6), 0.012, pz(27.5), mats.rug, { castShadow: false });
   addBox(groundFloorGroup, ft(7.2), ft(1.4), ft(6.8), px(4.2), ft(0.7), pz(27.5), mats.creamFabric, { rounded: true, collide: true });
-  addBox(groundFloorGroup, ft(0.45), ft(3.8), ft(6.4), px(0.75), ft(1.9), pz(27.5), mats.taupeFabric, { rounded: true });
-  addBox(groundFloorGroup, ft(1.8), ft(1.4), ft(5.4), px(8.6), ft(0.7), pz(27.5), mats.taupeFabric, { rounded: true });
-  // TV & Wardrobe opposite (xFt=15.4)
-  addBox(groundFloorGroup, ft(1.4), ft(1.0), ft(6.2), px(15.1), ft(0.5), pz(29.5), mats.charcoalMatte);
-  addBox(groundFloorGroup, 0.06, ft(2.9), ft(5.2), px(15.55), ft(4.8), pz(29.5), mats.tvScreen);
-  addBox(groundFloorGroup, ft(1.9), ft(9.0), ft(5.0), px(14.8), ft(4.5), pz(33.2), mats.charcoalMatte, { collide: true });
+  addBox(groundFloorGroup, ft(0.45), ft(4.2), ft(7.4), px(0.75), ft(2.1), pz(27.5), mats.taupeFabric, { rounded: true });
+  [26.2, 28.8].forEach((cz) => addBox(groundFloorGroup, ft(0.7), ft(0.8), ft(1.8), px(1.35), ft(1.75), pz(cz), mats.charcoalFabric, { rounded: true }));
+  addBox(groundFloorGroup, ft(1.8), ft(1.35), ft(5.4), px(8.8), ft(0.68), pz(27.5), mats.taupeFabric, { rounded: true });
+  [22.8, 32.2].forEach((bz) => {
+    addBox(groundFloorGroup, ft(1.5), ft(0.8), ft(2.0), px(1.2), ft(1.8), pz(bz), mats.walnutWood, { rounded: true });
+    addBox(groundFloorGroup, 0.02, ft(4.2), 0.02, px(1.2), ft(6.5), pz(bz), mats.blackMetal);
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), mats.ledBright);
+    globe.position.set(px(1.2), ft(4.3), pz(bz));
+    groundFloorGroup.add(globe);
+  });
+  // Opposite TV console & Mirror-Panel Wardrobe (shifted to zFt: 25.5..35.3 so Hall door at zFt=22 stays wide clear!)
+  addBox(groundFloorGroup, ft(1.3), ft(1.1), ft(5.6), px(15.05), ft(0.55), pz(27.2), mats.charcoalMatte);
+  addBox(groundFloorGroup, 0.06, ft(2.9), ft(4.8), px(15.52), ft(4.6), pz(27.2), mats.tvScreen);
+  addBox(groundFloorGroup, ft(1.9), ft(9.0), ft(4.8), px(14.75), ft(4.5), pz(33.0), mats.charcoalMatte, { collide: true });
+  addBox(groundFloorGroup, 0.04, ft(8.2), ft(2.0), px(13.78), ft(4.5), pz(33.0), mats.mirror); // Mirror door panel
+  addFramedArt(groundFloorGroup, px(6.5), ft(5.4), pz(19.45), 3.6, 2.4, 'x', mats.artBotanical);
+  addPlant(groundFloorGroup, px(13.8), 0, pz(29.8), 0.78);
 
-  // ATTACHED BATHROOM (xFt: 0..16, zFt: 11..19)
+  // 2) ATTACHED BATHROOM (xFt: 0..16, zFt: 11..19 — private door at (13.5, 19) clear!)
   addLight(groundFloorGroup, px(8), ft(9.5), pz(15), 1.6, 7.5);
+  addFalseCeilingCove(groundFloorGroup, 8.0, 15.0, 14.0, 6.2, GF_H_FT, GF_Y);
+  // Premium dark marble wet wall tiles & glass shower partition
   addBox(groundFloorGroup, 0.03, ft(10.2), ft(7.4), px(0.4), ft(5.1), pz(15), mats.darkMarble);
-  addBox(groundFloorGroup, ft(5.5), ft(8.2), 0.03, px(3.2), ft(4.1), pz(15.2), mats.glass, { castShadow: false });
-  addBox(groundFloorGroup, ft(1.7), ft(1.2), ft(5.0), px(11.5), ft(2.4), pz(12.0), mats.walnutSlat);
-  addBox(groundFloorGroup, ft(2.2), ft(0.5), ft(1.7), px(11.5), ft(3.2), pz(12.0), mats.ceramicWhite, { rounded: true });
-  addBox(groundFloorGroup, ft(4.2), ft(2.8), 0.04, px(11.5), ft(5.4), pz(11.4), mats.mirror);
-  addBox(groundFloorGroup, ft(1.3), ft(1.2), ft(1.7), px(7.2), ft(1.1), pz(12.2), mats.ceramicWhite, { rounded: true });
+  addBox(groundFloorGroup, ft(5.6), ft(10.2), 0.03, px(3.2), ft(5.1), pz(11.4), mats.darkMarble);
+  addBox(groundFloorGroup, ft(5.6), ft(10.2), 0.03, px(3.2), ft(5.1), pz(18.6), mats.darkMarble);
+  // Recessed backlit shower storage niche & matte-black rain shower column
+  addBox(groundFloorGroup, 0.14, ft(1.4), ft(2.4), px(0.48), ft(4.2), pz(15.0), mats.charcoalMatte);
+  addBox(groundFloorGroup, 0.04, 0.025, ft(2.2), px(0.5), ft(4.85), pz(15.0), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.04, ft(7.0), 0.04, px(0.55), ft(5.0), pz(13.2), mats.blackMetal);
+  addBox(groundFloorGroup, ft(0.9), 0.04, ft(0.9), px(0.95), ft(8.2), pz(13.2), mats.blackMetal); // Overhead rain shower
+  addBox(groundFloorGroup, 0.03, ft(8.2), ft(7.4), px(5.8), ft(4.1), pz(15.0), mats.glass, { castShadow: false });
+  addBox(groundFloorGroup, 0.05, ft(8.2), 0.05, px(5.8), ft(4.1), pz(11.4), mats.blackMetal);
+  addBox(groundFloorGroup, 0.05, ft(8.2), 0.05, px(5.8), ft(4.1), pz(18.6), mats.blackMetal);
+  // Modern floating walnut vanity + quartz top + vessel washbasin + large 3000K backlit mirror + floating WC
+  addBox(groundFloorGroup, ft(5.0), ft(1.2), ft(1.7), px(11.5), ft(2.4), pz(12.2), mats.walnutSlat);
+  addBox(groundFloorGroup, ft(5.1), ft(0.14), ft(1.8), px(11.5), ft(3.05), pz(12.2), mats.quartz);
+  addBox(groundFloorGroup, ft(2.1), ft(0.45), ft(1.4), px(11.5), ft(3.32), pz(12.2), mats.ceramicWhite, { rounded: true });
+  addBox(groundFloorGroup, 0.04, ft(0.55), 0.04, px(11.5), ft(3.35), pz(11.55), mats.blackMetal); // Black basin tap
+  addBox(groundFloorGroup, ft(4.8), ft(3.0), 0.04, px(11.5), ft(5.3), pz(11.4), mats.mirror);
+  addBox(groundFloorGroup, ft(4.9), ft(3.1), 0.02, px(11.5), ft(5.3), pz(11.36), mats.ledWarm, { castShadow: false }); // Backlit mirror glow
+  addBox(groundFloorGroup, ft(1.4), ft(1.15), ft(1.8), px(7.4), ft(1.05), pz(12.2), mats.ceramicWhite, { rounded: true });
+  addBox(groundFloorGroup, ft(2.2), ft(4.0), ft(0.45), px(7.4), ft(2.0), pz(11.55), mats.charcoalStone); // Cistern ledge & niche
+  addBox(groundFloorGroup, ft(1.8), 0.03, 0.03, px(7.4), ft(4.05), pz(11.75), mats.ledWarm, { castShadow: false });
+  addPlant(groundFloorGroup, px(14.5), 0, pz(12.0), 0.6);
 
-  // BEDROOM 2 (xFt: 0..13, zFt: 0..11)
+  // 3) OTHER BEDROOM / BEDROOM 2 (xFt: 0..13, zFt: 0..11 — East door at (13, 8.5) clear!)
   addLight(groundFloorGroup, px(6.5), ft(9.5), pz(5.5), 1.5, 7.5);
-  addBox(groundFloorGroup, 0.04, ft(9.5), ft(9.2), px(0.42), ft(4.8), pz(5.5), mats.walnutSlat);
-  addBox(groundFloorGroup, ft(6.8), ft(1.3), ft(5.8), px(3.9), ft(0.65), pz(5.5), mats.charcoalFabric, { rounded: true, collide: true });
-  addBox(groundFloorGroup, ft(1.8), ft(8.8), ft(6.0), px(11.8), ft(4.4), pz(3.5), mats.charcoalMatte, { collide: true });
-  addBox(groundFloorGroup, ft(4.2), ft(2.4), ft(1.8), px(6.5), ft(1.2), pz(9.8), mats.walnutWood, { collide: true });
+  addFalseCeilingCove(groundFloorGroup, 6.5, 5.5, 11.0, 9.2, GF_H_FT, GF_Y);
+  addBox(groundFloorGroup, 0.04, ft(9.6), ft(9.2), px(0.4), ft(4.8), pz(5.5), mats.walnutSlat);
+  addBox(groundFloorGroup, 0.06, ft(5.0), ft(6.6), px(0.45), ft(2.5), pz(5.5), mats.beigeWall);
+  addBox(groundFloorGroup, ft(7.0), 0.025, ft(8.2), px(4.2), 0.012, pz(5.5), mats.rug, { castShadow: false });
+  addBox(groundFloorGroup, ft(6.8), ft(1.3), ft(5.6), px(3.9), ft(0.65), pz(5.5), mats.charcoalFabric, { rounded: true, collide: true });
+  addBox(groundFloorGroup, ft(0.4), ft(3.6), ft(5.8), px(0.7), ft(1.8), pz(5.5), mats.taupeFabric, { rounded: true });
+  [2.2, 8.8].forEach((bz) => {
+    addBox(groundFloorGroup, ft(1.3), ft(0.7), ft(1.6), px(1.1), ft(1.6), pz(bz), mats.walnutWood, { rounded: true });
+    addWallSconce(groundFloorGroup, px(0.48), ft(3.8), pz(bz));
+  });
+  addCurtains(groundFloorGroup, 5.5, 0, GF_Y, 5.5, 'z', 1);
+  addCurtains(groundFloorGroup, 6.5, 0, GF_Y, 5.0, 'x', 1);
+  // Modern wardrobe (xFt=11.8, zFt: 0.6..6.0) + floating study desk & shelves (xFt=6.5, zFt=9.8) clear of door!
+  addBox(groundFloorGroup, ft(1.8), ft(8.8), ft(5.2), px(11.8), ft(4.4), pz(3.2), mats.charcoalMatte, { collide: true });
+  addBox(groundFloorGroup, 0.04, ft(7.8), ft(1.6), px(10.88), ft(4.4), pz(3.2), mats.walnutWood);
+  addBox(groundFloorGroup, ft(4.6), ft(0.18), ft(1.8), px(6.5), ft(2.5), pz(9.8), mats.walnutWood, { collide: true });
+  addBox(groundFloorGroup, ft(1.7), ft(1.6), ft(1.7), px(6.5), ft(1.3), pz(8.4), mats.charcoalFabric, { rounded: true }); // Study chair
+  addBox(groundFloorGroup, ft(4.2), 0.06, ft(0.8), px(6.5), ft(5.2), pz(10.2), mats.walnutWood); // Study floating shelf
+  addBox(groundFloorGroup, ft(4.0), 0.025, 0.03, px(6.5), ft(5.15), pz(10.2), mats.ledWarm, { castShadow: false });
+  addFramedArt(groundFloorGroup, px(3.0), ft(5.4), pz(10.6), 2.4, 2.0, 'x', mats.artBotanical);
 
-  // SITOUT (xFt: 16..31, zFt: 29..39) — Open on GREEN Front & RED Right, Floating 3-Tier LED Steps, Walnut Ceiling
+  // 4) SITOUT (xFt: 16..31, zFt: 29..39 — Open GREEN & RED, Sitout door (25.5, 29) clear!)
   addLight(groundFloorGroup, px(23.5), ft(9.6), pz(32.5), 1.6, 8.0);
-  // Floating 3-tier backlit architectural front entry steps (zFt: 36..39) leading smoothly into Sitout
   addBox(groundFloorGroup, ft(14.6), ft(0.18), ft(3.2), px(23.5), ft(0.09), pz(37.6), mats.terraceTile);
   addBox(groundFloorGroup, ft(14.2), 0.025, 0.03, px(23.5), ft(0.02), pz(39.22), mats.ledWarm, { castShadow: false });
   addBox(groundFloorGroup, ft(13.8), ft(0.16), ft(2.0), px(23.5), ft(0.25), pz(37.0), mats.marbleFloor);
@@ -837,34 +1001,30 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(groundFloorGroup, ft(15.0), 0.05, ft(7.0), px(23.5), ft(10.6), pz(32.5), mats.walnutSlat, { castShadow: false });
   addBox(groundFloorGroup, ft(14.4), 0.025, 0.03, px(23.5), ft(10.56), pz(29.3), mats.ledWarm, { castShadow: false });
   addBox(groundFloorGroup, ft(14.4), 0.025, 0.03, px(23.5), ft(10.56), pz(35.8), mats.ledWarm, { castShadow: false });
-  // Charcoal stone on Left Sitout wall (xFt=16.38) + black sconces
+  // Charcoal stone feature wall (xFt=16.38) + sconces + modern outdoor clock
   addBox(groundFloorGroup, 0.05, ft(10.4), ft(6.6), px(16.38), ft(5.2), pz(32.5), mats.charcoalStone);
-  addBox(groundFloorGroup, 0.1, 0.22, 0.1, px(16.45), ft(6.0), pz(30.5), mats.blackMetal);
-  addBox(groundFloorGroup, 0.08, 0.04, 0.08, px(16.45), ft(6.4), pz(30.5), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.1, 0.22, 0.1, px(16.45), ft(6.0), pz(34.5), mats.blackMetal);
-  addBox(groundFloorGroup, 0.08, 0.04, 0.08, px(16.45), ft(6.4), pz(34.5), mats.ledWarm, { castShadow: false });
-  // Framed mountain art & LED door trim on Solid Back wall (zFt=29.35)
-  addBox(groundFloorGroup, ft(3.8), ft(2.6), 0.03, px(20.5), ft(5.5), pz(29.35), mats.artMountain);
+  addWallSconce(groundFloorGroup, px(16.45), ft(6.0), pz(30.5));
+  addWallSconce(groundFloorGroup, px(16.45), ft(6.0), pz(34.5));
+  addBox(groundFloorGroup, 0.04, ft(1.8), ft(1.8), px(16.44), ft(6.2), pz(32.5), clockMat);
+  addFramedArt(groundFloorGroup, px(20.5), ft(5.5), pz(29.35), 3.8, 2.6, 'x', mats.artMountain);
   addBox(groundFloorGroup, 0.03, ft(7.5), 0.02, px(23.65), ft(3.75), pz(29.36), mats.ledWarm, { castShadow: false });
-  // 2 Lounge Chairs + Round Lantern Table + Plants
-  addBox(groundFloorGroup, ft(2.3), ft(1.8), ft(2.3), px(19.2), ft(0.9), pz(32.5), mats.creamFabric, { rounded: true });
-  addBox(groundFloorGroup, ft(2.3), ft(1.8), ft(2.3), px(27.8), ft(0.9), pz(32.5), mats.creamFabric, { rounded: true });
+  // Weather-resistant outdoor seating, woven rug, lantern coffee table & brass pot planters
+  addBox(groundFloorGroup, ft(9.6), 0.02, ft(4.8), px(23.5), 0.015, pz(32.8), mats.rug, { castShadow: false });
+  addBox(groundFloorGroup, ft(2.6), ft(1.8), ft(2.6), px(19.0), ft(0.9), pz(32.5), mats.creamFabric, { rounded: true });
+  addBox(groundFloorGroup, ft(2.6), ft(1.8), ft(2.6), px(28.0), ft(0.9), pz(32.5), mats.creamFabric, { rounded: true });
+  addBox(groundFloorGroup, ft(4.2), ft(1.6), ft(2.3), px(19.8), ft(0.8), pz(30.3), mats.taupeFabric, { rounded: true }); // Compact 2-seater teak lounge left of door
   const sitTable = new THREE.Mesh(new THREE.CylinderGeometry(ft(1.3), ft(1.3), ft(1.4), 22), mats.walnutWood);
-  sitTable.position.set(px(23.5), ft(0.7), pz(32.5));
+  sitTable.position.set(px(23.5), ft(0.7), pz(32.8));
   groundFloorGroup.add(sitTable);
   const sitLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.18, 12), mats.ledBright);
-  sitLantern.position.set(px(23.5), ft(1.65), pz(32.5));
+  sitLantern.position.set(px(23.5), ft(1.65), pz(32.8));
   groundFloorGroup.add(sitLantern);
-  addPlant(groundFloorGroup, px(17.5), 0, pz(34.8), 0.9);
-  addPlant(groundFloorGroup, px(29.8), 0, pz(34.8), 0.9);
+  addPlant(groundFloorGroup, px(17.5), 0, pz(35.0), 0.95, mats.brass);
+  addPlant(groundFloorGroup, px(29.8), 0, pz(35.0), 0.95, mats.brass);
 
-  // HALL / LIVING (xFt: 16..31, zFt: 0..29) + STRAIGHT STAIRCASE ON BLUE BACK (zFt: 0.6..5.2)
+  // 5) LIVING HALL (xFt: 16..31, zFt: 0..29) + STAIRCASE (16.5..29.5, 0.65..5.15)
   addLight(groundFloorGroup, px(23.5), ft(9.6), pz(19.5), 2.2, 12.0);
-  addBox(groundFloorGroup, ft(12.6), 0.03, 0.04, px(23.5), ft(10.75), pz(8.0), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, ft(12.6), 0.03, 0.04, px(23.5), ft(10.75), pz(27.8), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.04, 0.03, ft(19.8), px(17.2), ft(10.75), pz(17.9), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.04, 0.03, ft(19.8), px(29.8), ft(10.75), pz(17.9), mats.ledWarm, { castShadow: false });
-
+  addFalseCeilingCove(groundFloorGroup, 23.5, 17.9, 13.0, 20.2, GF_H_FT, GF_Y);
   const hallCh = new THREE.Group();
   hallCh.position.set(px(23.5), ft(9.0), pz(19.5));
   groundFloorGroup.add(hallCh);
@@ -872,22 +1032,39 @@ export function buildHouse36x42(): House36x42BuildResult {
   hallCh.add(new THREE.Mesh(new THREE.TorusGeometry(ft(2.2), 0.024, 12, 42), mats.ledBright).rotateX(Math.PI / 2));
   hallCh.add(new THREE.Mesh(new THREE.TorusGeometry(ft(1.5), 0.02, 12, 36), mats.ledBright).rotateX(Math.PI / 2).translateY(-0.18));
 
-  addBox(groundFloorGroup, ft(8.5), 0.02, ft(11.5), px(23.5), 0.01, pz(19.5), mats.rug, { castShadow: false });
-  addBox(groundFloorGroup, ft(3.0), ft(1.3), ft(9.5), px(28.5), ft(0.65), pz(19.5), mats.creamFabric, { rounded: true, collide: true });
-  addBox(groundFloorGroup, ft(7.5), ft(1.3), ft(3.0), px(24.8), ft(0.65), pz(24.8), mats.creamFabric, { rounded: true, collide: true });
-  addBox(groundFloorGroup, ft(2.6), ft(1.1), ft(4.2), px(24.2), ft(0.55), pz(19.5), mats.featureMarble, { rounded: true });
-  addBox(groundFloorGroup, 0.03, ft(2.8), ft(4.2), px(30.55), ft(5.6), pz(19.5), mats.artMountain);
+  // Luxury carpet, L-shaped sofa with charcoal cushions, two-tier marble & walnut coffee table, brass floor lamp
+  addBox(groundFloorGroup, ft(8.8), 0.02, ft(11.8), px(23.5), 0.01, pz(19.5), mats.rug, { castShadow: false });
+  addBox(groundFloorGroup, ft(3.0), ft(1.3), ft(9.2), px(28.4), ft(0.65), pz(19.0), mats.creamFabric, { rounded: true, collide: true });
+  addBox(groundFloorGroup, ft(7.5), ft(1.3), ft(3.0), px(24.8), ft(0.65), pz(24.4), mats.creamFabric, { rounded: true, collide: true });
+  [16.0, 19.0, 22.0].forEach((sz) => addBox(groundFloorGroup, ft(0.8), ft(0.75), ft(1.2), px(27.5), ft(1.6), pz(sz), mats.charcoalFabric, { rounded: true }));
+  addBox(groundFloorGroup, ft(2.8), ft(0.45), ft(4.4), px(24.0), ft(0.95), pz(19.2), mats.featureMarble, { rounded: true });
+  addBox(groundFloorGroup, ft(2.4), ft(0.45), ft(3.8), px(24.0), ft(0.35), pz(19.2), mats.walnutWood, { rounded: true });
+  addBox(groundFloorGroup, 0.05, ft(5.4), 0.05, px(29.3), ft(2.7), pz(25.2), mats.blackMetal);
+  const floorShade = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.22, 16), mats.ledBright);
+  floorShade.position.set(px(29.3), ft(5.4), pz(25.2));
+  groundFloorGroup.add(floorShade);
 
-  // TV Feature Wall on Left wall (xFt = 16.42, backing onto Bathroom!)
-  addBox(groundFloorGroup, 0.05, ft(9.6), ft(5.6), px(16.42), ft(4.8), pz(15.0), mats.featureMarble);
-  addBox(groundFloorGroup, 0.05, ft(9.6), ft(1.8), px(16.42), ft(4.8), pz(11.2), mats.walnutSlat);
-  addBox(groundFloorGroup, 0.05, ft(9.6), ft(1.8), px(16.42), ft(4.8), pz(18.8), mats.walnutSlat);
+  // Living East Wall Decor: Vertical Fluting + Wall Paintings + Floating Shelves + Designer Wall Clock + Backlit Foyer Mirror
+  addBox(groundFloorGroup, 0.04, ft(9.5), ft(5.4), px(30.58), ft(4.75), pz(16.5), mats.walnutSlat);
+  addFramedArt(groundFloorGroup, px(30.54), ft(5.8), pz(16.5), 4.0, 2.6, 'z', mats.artMountain);
+  addBox(groundFloorGroup, ft(0.75), 0.05, ft(4.2), px(30.25), ft(3.6), pz(16.5), mats.walnutWood); // Floating shelf
+  addBox(groundFloorGroup, 0.04, ft(1.6), ft(1.6), px(30.56), ft(6.4), pz(25.4), clockMat); // Designer Hall Clock
+  addBox(groundFloorGroup, ft(3.2), ft(5.8), 0.04, px(20.5), ft(4.8), pz(28.58), mats.mirror); // Entry Foyer Mirror
+  addBox(groundFloorGroup, ft(3.35), ft(5.95), 0.02, px(20.5), ft(4.8), pz(28.62), mats.ledWarm, { castShadow: false });
+
+  // Living Hall TV Feature Wall on West (xFt = 16.42, backing onto Bathroom!)
+  addBox(groundFloorGroup, 0.05, ft(9.6), ft(5.8), px(16.42), ft(4.8), pz(15.0), mats.featureMarble);
+  addBox(groundFloorGroup, 0.05, ft(9.6), ft(2.0), px(16.42), ft(4.8), pz(11.1), mats.walnutSlat);
+  addBox(groundFloorGroup, 0.05, ft(9.6), ft(2.0), px(16.42), ft(4.8), pz(18.9), mats.walnutSlat);
   addBox(groundFloorGroup, 0.03, ft(9.2), 0.03, px(16.46), ft(4.8), pz(12.15), mats.ledWarm, { castShadow: false });
   addBox(groundFloorGroup, 0.03, ft(9.2), 0.03, px(16.46), ft(4.8), pz(17.85), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, ft(1.4), ft(1.0), ft(9.2), px(17.0), ft(1.5), pz(15.0), mats.charcoalMatte);
-  addBox(groundFloorGroup, 0.04, 0.02, ft(9.0), px(17.0), ft(0.98), pz(15.0), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.06, ft(3.1), ft(5.6), px(16.52), ft(5.2), pz(15.0), mats.tvScreen);
-  addPlant(groundFloorGroup, px(17.4), 0, pz(10.2), 0.9);
+  addWallSconce(groundFloorGroup, px(16.48), ft(5.8), pz(11.1));
+  addWallSconce(groundFloorGroup, px(16.48), ft(5.8), pz(18.9));
+  addBox(groundFloorGroup, ft(1.4), ft(1.0), ft(9.4), px(17.0), ft(1.5), pz(15.0), mats.charcoalMatte);
+  addBox(groundFloorGroup, 0.04, 0.02, ft(9.2), px(17.0), ft(0.98), pz(15.0), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.06, ft(3.2), ft(5.8), px(16.52), ft(5.2), pz(15.0), mats.tvScreen);
+  addPlant(groundFloorGroup, px(17.4), 0, pz(10.0), 0.9, mats.brass);
+  addPlant(groundFloorGroup, px(17.4), 0, pz(27.5), 0.85, mats.brass);
 
   // Structural transfer beam in GF Hall along xFt=16 (zFt: 0..11) supporting Upper Stair Hall East wall directly to Bed 2/Bath corner column
   addBox(groundFloorGroup, WALL_T, ft(0.75), ft(11.0), px(16.0), ft(GF_H_FT - 0.375), pz(5.5), mats.whiteWall);
@@ -897,13 +1074,11 @@ export function buildHouse36x42(): House36x42BuildResult {
   // CAR PARKING + EXTENDED ENTRANCE CANOPY (xFt: 16..42.35, zFt: 24..40.5 — full vehicle + sitout sun & rain protection!)
   addLight(groundFloorGroup, px(36.5), ft(9.8), pz(30.0), 1.6, 8.5);
   addLight(groundFloorGroup, px(36.5), ft(9.8), pz(37.5), 1.3, 7.0);
-  // Premium dark teak wooden ceiling inside Car Parking (zFt: 24..36) & cantilevered front hood (xFt: 16..42.35, zFt: 36..40.5)
   addBox(groundFloorGroup, ft(11), ft(0.18), ft(12), px(36.5), ft(10.85), pz(30.0), mats.darkTeak, { castShadow: false });
-  addBox(groundFloorGroup, ft(26.35), ft(0.65), ft(4.5), px(29.175), FF_Y - ft(0.35), pz(38.25), mats.whiteWall); // Extended Sitout + Carport Canopy
+  addBox(groundFloorGroup, ft(26.35), ft(0.65), ft(4.5), px(29.175), FF_Y - ft(0.35), pz(38.25), mats.whiteWall);
   addBox(groundFloorGroup, ft(25.8), ft(0.08), ft(4.1), px(29.175), FF_Y - ft(0.71), pz(38.25), mats.darkTeak, { castShadow: false });
-  addBox(groundFloorGroup, ft(26.4), ft(0.68), 0.05, px(29.175), FF_Y - ft(0.35), pz(40.52), mats.blackMetal); // Matte black aluminium fascia trim
-  addBox(groundFloorGroup, ft(25.6), 0.03, 0.04, px(29.175), FF_Y - ft(0.72), pz(40.38), mats.ledWarm, { castShadow: false }); // Concealed 3000K canopy strip
-  // Extended recessed 3000K LED ceiling loop & recessed downlight spots for Carport
+  addBox(groundFloorGroup, ft(26.4), ft(0.68), 0.05, px(29.175), FF_Y - ft(0.35), pz(40.52), mats.blackMetal);
+  addBox(groundFloorGroup, ft(25.6), 0.03, 0.04, px(29.175), FF_Y - ft(0.72), pz(40.38), mats.ledWarm, { castShadow: false });
   addBox(groundFloorGroup, ft(6.6), 0.03, 0.05, px(36.5), ft(10.74), pz(25.8), mats.ledWarm, { castShadow: false });
   addBox(groundFloorGroup, ft(6.6), 0.03, 0.05, px(36.5), ft(10.74), pz(38.8), mats.ledWarm, { castShadow: false });
   addBox(groundFloorGroup, 0.05, 0.03, ft(13.0), px(33.2), ft(10.74), pz(32.3), mats.ledWarm, { castShadow: false });
@@ -912,27 +1087,60 @@ export function buildHouse36x42(): House36x42BuildResult {
     addBox(groundFloorGroup, 0.16, 0.03, 0.16, px(cx), ft(10.74), pz(32.3), mats.ledBright, { castShadow: false });
     addBox(groundFloorGroup, 0.16, 0.03, 0.16, px(cx), FF_Y - ft(0.73), pz(38.2), mats.ledBright, { castShadow: false });
   });
-  // SUV parked facing Front GREEN road
   addBox(groundFloorGroup, ft(6.2), ft(1.9), ft(13.8), px(36.5), ft(1.65), pz(30.8), mats.carPaint, { rounded: true, radius: 0.16 });
   addBox(groundFloorGroup, ft(5.3), ft(1.5), ft(7.2), px(36.5), ft(3.2), pz(30.1), mats.smokedGlass, { rounded: true, radius: 0.12 });
   addBox(groundFloorGroup, ft(5.4), ft(0.2), 0.04, px(36.5), ft(2.2), pz(37.7), mats.ledBright, { castShadow: false });
 
-  // KITCHEN (xFt: 31..42, zFt: 12..24)
+  // 6) KITCHEN (xFt: 31..42, zFt: 12..24 — RED Sink Window (18), Hall Door (31,21.8), Dining Pass-thru (35.5,12) clear!)
   addLight(groundFloorGroup, px(36.5), ft(9.5), pz(18.0), 1.7, 7.5);
+  addFalseCeilingCove(groundFloorGroup, 36.5, 18.0, 9.2, 10.2, GF_H_FT, GF_Y);
+  // East base cabinets & quartz counter + undermount sink & black gooseneck faucet under RED window
   addBox(groundFloorGroup, ft(2.0), ft(2.9), ft(11.0), px(40.7), ft(1.45), pz(18.0), mats.charcoalMatte, { collide: true });
   addBox(groundFloorGroup, ft(2.1), ft(0.15), ft(11.2), px(40.7), ft(2.95), pz(18.0), mats.quartz);
+  addBox(groundFloorGroup, ft(1.2), 0.06, ft(2.2), px(40.7), ft(3.04), pz(18.0), mats.blackMetal); // Undermount sink
+  addBox(groundFloorGroup, 0.04, ft(0.9), 0.04, px(41.2), ft(3.48), pz(18.0), mats.blackMetal); // Sink tap
+  // Overhead modular matte cabinets along South & East flanking RED window + 3000K under-cabinet LEDs
+  addBox(groundFloorGroup, ft(1.4), ft(3.2), ft(2.8), px(41.0), ft(7.6), pz(13.6), mats.charcoalMatte);
+  addBox(groundFloorGroup, ft(1.4), ft(3.2), ft(2.6), px(41.0), ft(7.6), pz(22.2), mats.charcoalMatte);
   addBox(groundFloorGroup, ft(8.5), ft(2.9), ft(2.0), px(36.2), ft(1.45), pz(13.3), mats.charcoalMatte, { collide: true });
-  addBox(groundFloorGroup, ft(3.0), ft(2.8), ft(1.5), px(36.5), ft(8.4), pz(13.1), mats.blackMetal);
-  addBox(groundFloorGroup, ft(2.4), ft(7.2), ft(3.2), px(39.8), ft(3.6), pz(22.2), mats.steel, { collide: true });
+  addBox(groundFloorGroup, ft(8.6), ft(0.15), ft(2.1), px(36.2), ft(2.95), pz(13.3), mats.quartz);
+  addBox(groundFloorGroup, ft(8.5), ft(3.2), 0.05, px(36.2), ft(4.6), pz(12.38), mats.featureMarble); // Quartz/Marble Backsplash
+  addBox(groundFloorGroup, ft(2.6), 0.06, ft(1.8), px(36.5), ft(3.06), pz(13.3), mats.tvScreen); // 4-burner glass cooktop
+  addBox(groundFloorGroup, ft(8.2), 0.025, 0.03, px(36.2), ft(5.88), pz(13.0), mats.ledWarm, { castShadow: false }); // Under-cabinet LED
+  addBox(groundFloorGroup, 0.03, 0.025, ft(10.6), px(40.4), ft(5.88), pz(18.0), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, ft(3.0), ft(2.8), ft(1.5), px(36.5), ft(8.4), pz(13.1), mats.blackMetal); // Modern chimney hood
+  // Tall appliance/pantry unit + double-door steel refrigerator tucked cleanly away from window & doors
+  addBox(groundFloorGroup, ft(2.4), ft(7.2), ft(3.0), px(39.8), ft(3.6), pz(22.0), mats.steel, { collide: true });
+  addBox(groundFloorGroup, ft(2.4), ft(8.8), ft(2.2), px(37.2), ft(4.4), pz(22.4), mats.charcoalMatte, { collide: true });
+  addBox(groundFloorGroup, ft(2.1), ft(1.4), 0.1, px(37.2), ft(4.8), pz(21.25), mats.tvScreen); // Built-in oven/microwave display
 
-  // DINING ROOM (xFt: 31..42, zFt: 0..12)
+  // 7) DINING ROOM (xFt: 31..42, zFt: 0..12 — BLUE & RED windows 100% OPEN with pleated curtains!)
   addLight(groundFloorGroup, px(36.5), ft(9.5), pz(6.0), 1.8, 8.0);
-  addBox(groundFloorGroup, ft(3.4), ft(0.2), ft(6.2), px(36.5), ft(2.5), pz(6.0), mats.quartz, { rounded: true, collide: true });
+  addFalseCeilingCove(groundFloorGroup, 36.5, 6.0, 9.2, 10.2, GF_H_FT, GF_Y);
+  addCurtains(groundFloorGroup, 6.0, 42, GF_Y, 6.0, 'z', -1);
+  addCurtains(groundFloorGroup, 36.5, 0, GF_Y, 5.5, 'x', 1);
+  // 6-Seater Quartz & Walnut Dining Table + 6 Upholstered Beige Chairs (3 per side)
+  addBox(groundFloorGroup, ft(3.5), ft(0.18), ft(6.4), px(36.4), ft(2.5), pz(5.8), mats.quartz, { rounded: true, collide: true });
+  addBox(groundFloorGroup, ft(1.4), ft(2.4), ft(3.2), px(36.4), ft(1.2), pz(5.8), mats.walnutWood, { rounded: true });
+  [3.6, 5.8, 8.0].forEach((dz) => {
+    addBox(groundFloorGroup, ft(1.45), ft(1.5), ft(1.45), px(34.2), ft(0.75), pz(dz), mats.creamFabric, { rounded: true });
+    addBox(groundFloorGroup, ft(1.45), ft(1.5), ft(1.45), px(38.6), ft(0.75), pz(dz), mats.creamFabric, { rounded: true });
+    addBox(groundFloorGroup, 0.08, ft(1.4), ft(1.45), px(33.55), ft(2.15), pz(dz), mats.taupeFabric, { rounded: true });
+    addBox(groundFloorGroup, 0.08, ft(1.4), ft(1.45), px(39.25), ft(2.15), pz(dz), mats.taupeFabric, { rounded: true });
+  });
+  // Statement Dining Ring Pendant + Illuminated Crockery Cabinet on Solid Partition Wall (zFt=11.1, clear of windows!)
   const diningRing = new THREE.Mesh(new THREE.TorusGeometry(ft(2.1), 0.025, 12, 36), mats.ledBright);
   diningRing.rotation.x = Math.PI / 2;
-  diningRing.position.set(px(36.5), ft(7.8), pz(6.0));
+  diningRing.position.set(px(36.4), ft(7.6), pz(5.8));
   groundFloorGroup.add(diningRing);
-  addBox(groundFloorGroup, ft(1.5), ft(7.5), ft(8.0), px(40.9), ft(3.75), pz(4.5), mats.charcoalMatte);
+  addBox(groundFloorGroup, ft(4.0), ft(8.2), ft(1.4), px(39.5), ft(4.1), pz(10.9), mats.charcoalMatte, { collide: true }); // Glass Crockery Bar
+  addBox(groundFloorGroup, ft(3.6), ft(7.0), 0.04, px(39.5), ft(4.3), pz(10.18), mats.glass, { castShadow: false });
+  addBox(groundFloorGroup, ft(3.4), 0.03, 0.03, px(39.5), ft(7.4), pz(10.4), mats.ledWarm, { castShadow: false });
+  // Circular backlit mirror & botanical art on corner wall pier + indoor fiddle plant
+  addBox(groundFloorGroup, 0.04, ft(3.8), ft(3.8), px(41.55), ft(5.2), pz(1.5), mats.mirror);
+  addBox(groundFloorGroup, 0.02, ft(3.95), ft(3.95), px(41.6), ft(5.2), pz(1.5), mats.ledWarm, { castShadow: false });
+  addFramedArt(groundFloorGroup, px(41.55), ft(5.4), pz(10.4), 2.0, 2.6, 'z', mats.artBotanical);
+  addPlant(groundFloorGroup, px(32.2), 0, pz(1.4), 0.85, mats.brass);
 
   // ========================
   // 5. FIRST FLOOR (ONE UNIFIED CONNECTED BUILDING: 1F BEDROOM + UPPER STAIR HALL + STAIR ENCLOSURE + OPEN TERRACE)
@@ -1044,11 +1252,34 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(firstFloorGroup, ft(8.0), 0.03, 0.04, px(8.5), FF_Y + ft(10.75), pz(17.0), mats.ledWarm, { castShadow: false });
   addPlant(firstFloorGroup, px(14.5), FF_Y, pz(17.4), 0.85);
 
-  // 1F Bedroom Furnishings
+  // 1F Bedroom Furnishings (King bed, marble+fluted feature wall, floating nightstands + pendants, glass wardrobe on interior South wall, clear Front window!)
   addLight(firstFloorGroup, px(8), FF_Y + ft(9.5), pz(27.5), 1.8, 9.5);
-  addBox(firstFloorGroup, 0.04, ft(9.5), ft(10), px(0.42), FF_Y + ft(4.8), pz(27.5), mats.walnutSlat);
+  addFalseCeilingCove(firstFloorGroup, 8.0, 27.5, 13.5, 14.5, FF_H_FT, FF_Y);
+  addBox(firstFloorGroup, 0.04, ft(9.8), ft(11.4), px(0.4), FF_Y + ft(4.9), pz(27.5), mats.walnutSlat);
+  addBox(firstFloorGroup, 0.06, ft(9.8), ft(6.6), px(0.44), FF_Y + ft(4.9), pz(27.5), mats.featureMarble);
+  addBox(firstFloorGroup, ft(7.4), 0.025, ft(10.2), px(4.5), FF_Y + 0.012, pz(27.5), mats.rug, { castShadow: false });
   addBox(firstFloorGroup, ft(7.0), ft(1.4), ft(6.8), px(4.2), FF_Y + ft(0.7), pz(27.5), mats.creamFabric, { rounded: true, collide: true });
-  addBox(firstFloorGroup, ft(8.5), ft(9.0), ft(2.0), px(8.0), FF_Y + ft(4.5), pz(34.6), mats.smokedGlass);
+  addBox(firstFloorGroup, ft(0.45), ft(4.1), ft(7.2), px(0.75), FF_Y + ft(2.05), pz(27.5), mats.taupeFabric, { rounded: true });
+  addBox(firstFloorGroup, ft(1.7), ft(1.35), ft(5.2), px(8.6), FF_Y + ft(0.68), pz(27.5), mats.taupeFabric, { rounded: true });
+  [22.8, 32.2].forEach((bz) => {
+    addBox(firstFloorGroup, ft(1.4), ft(0.8), ft(1.8), px(1.1), FF_Y + ft(1.8), pz(bz), mats.walnutWood, { rounded: true });
+    addBox(firstFloorGroup, 0.02, ft(4.2), 0.02, px(1.1), FF_Y + ft(6.5), pz(bz), mats.blackMetal);
+    const gl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), mats.ledBright);
+    gl.position.set(px(1.1), FF_Y + ft(4.3), pz(bz));
+    firstFloorGroup.add(gl);
+  });
+  addCurtains(firstFloorGroup, 27.5, 0, FF_Y, 6.0, 'z', 1);
+  addCurtains(firstFloorGroup, 8.0, 36, FF_Y, 6.0, 'x', -1);
+  // Smoked-glass illuminated wardrobe placed along solid interior South wall (xFt: 1.5..8.5, zFt=20.2, keeping ff_bed_door at xFt=12 wide open!)
+  addBox(firstFloorGroup, ft(7.0), ft(9.0), ft(1.9), px(5.0), FF_Y + ft(4.5), pz(20.2), mats.charcoalMatte, { collide: true });
+  addBox(firstFloorGroup, ft(6.6), ft(8.2), 0.04, px(5.0), FF_Y + ft(4.5), pz(21.18), mats.smokedGlass, { castShadow: false });
+  addBox(firstFloorGroup, ft(6.4), 0.03, 0.03, px(5.0), FF_Y + ft(8.4), pz(20.9), mats.ledWarm, { castShadow: false });
+  // Compact floating vanity / study table on Front-Right pier (xFt=13.5, zFt=34.6, clear of Front window xFt: 5..11!)
+  addBox(firstFloorGroup, ft(3.8), ft(0.18), ft(1.8), px(13.6), FF_Y + ft(2.5), pz(34.6), mats.walnutWood, { collide: true });
+  addBox(firstFloorGroup, ft(2.8), ft(3.2), 0.04, px(13.6), FF_Y + ft(4.8), pz(35.58), mats.mirror);
+  addFramedArt(firstFloorGroup, px(3.2), FF_Y + ft(5.4), pz(35.58), 2.2, 2.6, 'x', mats.artMountain);
+  addFramedArt(firstFloorGroup, px(15.56), FF_Y + ft(5.4), pz(21.0), 2.4, 2.6, 'z', mats.artBotanical);
+  addPlant(firstFloorGroup, px(14.5), FF_Y, pz(22.2), 0.78, mats.brass);
 
   // Open Terrace Parapet & Frameless Glass Balustrade aligned strictly FLUSH with Ground Floor & Upper Building Wall Planes
   addBox(ffWalls, ft(25.2), ft(1.2), WALL_T, px(28.6), FF_Y + ft(0.6), pz(36.0), mats.whiteWall, { collide: true });
@@ -1266,7 +1497,7 @@ export function buildHouse36x42(): House36x42BuildResult {
       addBox(groundFloorGroup, 0.025, 0.022, ft(4.3), sx + stepW / 2, sy - 0.085, pz(2.9), mats.ledWarm, { castShadow: false });
     }
 
-    // Sloped tempered glass & black metal safety handrail along open stair edge (zFt = 5.20), plus vertical end posts
+    // Sloped tempered glass + dark teak wooden top handrail over black metal posts along open stair edge (zFt = 5.20)
     const slopeLen = Math.hypot(run, FF_Y);
     const slopeAng = Math.atan2(FF_Y, run);
     const railGroup = new THREE.Group();
@@ -1274,16 +1505,27 @@ export function buildHouse36x42(): House36x42BuildResult {
     railGroup.rotation.z = -slopeAng;
     groundFloorGroup.add(railGroup);
     addBox(railGroup, slopeLen, 0.95, 0.03, 0, 0.52, 0, mats.glass, { castShadow: false });
-    addBox(railGroup, slopeLen, 0.05, 0.05, 0, 1.0, 0, mats.blackMetal);
+    addBox(railGroup, slopeLen, 0.055, 0.065, 0, 1.0, 0, mats.darkTeak); // Luxury natural teak top handrail
+    addBox(railGroup, slopeLen, 0.03, 0.04, 0, 0.08, 0, mats.blackMetal);
     addBox(groundFloorGroup, 0.06, ft(3.3), 0.06, xStart, ft(1.65), pz(5.2), mats.blackMetal);
     addBox(groundFloorGroup, 0.06, ft(3.3), 0.06, xEnd, FF_Y + ft(1.65), pz(5.2), mats.blackMetal);
 
-    // Wall-mounted black metal grab handrail along BLUE back wall inside staircase
+    // Matching wooden grab handrail along BLUE back wall inside staircase + stepped sconces + family photo gallery wall!
     const wallRail = new THREE.Group();
     wallRail.position.set((xStart + xEnd) / 2, FF_Y / 2, pz(0.5));
     wallRail.rotation.z = -slopeAng;
     groundFloorGroup.add(wallRail);
-    addBox(wallRail, slopeLen, 0.045, 0.045, 0, 0.95, 0, mats.blackMetal);
+    addBox(wallRail, slopeLen, 0.05, 0.05, 0, 0.95, 0, mats.darkTeak);
+    for (let p = 0; p < 6; p++) {
+      const fx = xStart - (p + 1) * (run / 7);
+      const fy = ((p + 1) / 7) * FF_Y + ft(4.5);
+      addFramedArt(groundFloorGroup, fx, fy, pz(0.42), 1.4, 1.75, 'x', photoMats[p % photoMats.length]);
+    }
+    for (let l = 0; l < 4; l++) {
+      const lx = xStart - (l + 0.8) * (run / 4.2);
+      const ly = ((l + 0.8) / 4.2) * FF_Y + ft(2.8);
+      addWallSconce(groundFloorGroup, lx, ly, pz(0.44));
+    }
 
     // Walnut slat framing & under-stair illuminated pebble planter bed
     addBox(groundFloorGroup, ft(1.4), ft(10.5), 0.05, px(17.0), ft(5.25), pz(5.3), mats.walnutSlat);

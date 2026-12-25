@@ -47,6 +47,12 @@ export const PLOT_BOUNDS = {
   maxZ: pz(45)
 };
 
+export interface InteriorViewCam {
+  label: string;
+  pos: [number, number, number];
+  target: [number, number, number];
+}
+
 export interface RoomSpec {
   id: string;
   name: string;
@@ -62,6 +68,7 @@ export interface RoomSpec {
   camTarget: [number, number, number];
   fpsPos: [number, number, number];
   fpsYaw: number;
+  interiorViews: InteriorViewCam[];
 }
 
 export const ROOMS_36X42: RoomSpec[] = [
@@ -80,7 +87,13 @@ export const ROOMS_36X42: RoomSpec[] = [
     camOrbit: [px(12.5), ft(6.8), pz(22.5)],
     camTarget: [px(6.5), ft(3.5), pz(28.5)],
     fpsPos: [px(12.5), GF_Y, pz(23.5)],
-    fpsYaw: Math.PI * 0.72
+    fpsYaw: Math.PI * 0.72,
+    interiorViews: [
+      { label: 'View 1 · Bed Wall', pos: [px(13.8), ft(5.0), pz(27.5)], target: [px(1.5), ft(4.2), pz(27.5)] },
+      { label: 'View 2 · TV & Wardrobe', pos: [px(2.5), ft(5.0), pz(27.5)], target: [px(15.2), ft(4.5), pz(29.8)] },
+      { label: 'View 3 · Front Curtains', pos: [px(8.0), ft(5.0), pz(21.2)], target: [px(8.0), ft(4.5), pz(35.5)] },
+      { label: 'View 4 · Bath Entry', pos: [px(8.0), ft(5.0), pz(34.0)], target: [px(12.0), ft(4.2), pz(19.5)] }
+    ]
   },
   {
     id: 'gf_bath',
@@ -96,7 +109,13 @@ export const ROOMS_36X42: RoomSpec[] = [
     camOrbit: [px(12.5), ft(6.4), pz(15.0)],
     camTarget: [px(5.0), ft(3.6), pz(15.0)],
     fpsPos: [px(13.0), GF_Y, pz(15.5)],
-    fpsYaw: Math.PI * 0.5
+    fpsYaw: Math.PI * 0.5,
+    interiorViews: [
+      { label: 'View 1 · LED Vanity', pos: [px(11.5), ft(5.0), pz(17.6)], target: [px(11.5), ft(4.4), pz(11.5)] },
+      { label: 'View 2 · Glass Shower', pos: [px(12.2), ft(5.0), pz(15.0)], target: [px(2.2), ft(4.4), pz(15.0)] },
+      { label: 'View 3 · Modern WC', pos: [px(7.4), ft(5.0), pz(17.6)], target: [px(7.4), ft(3.5), pz(11.8)] },
+      { label: 'View 4 · Entry & Storage', pos: [px(4.5), ft(5.0), pz(15.0)], target: [px(13.5), ft(4.2), pz(18.5)] }
+    ]
   },
   {
     id: 'gf_room2',
@@ -112,7 +131,13 @@ export const ROOMS_36X42: RoomSpec[] = [
     camOrbit: [px(10.5), ft(6.4), pz(8.5)],
     camTarget: [px(5.0), ft(3.5), pz(5.5)],
     fpsPos: [px(10.5), GF_Y, pz(8.5)],
-    fpsYaw: Math.PI * 0.6
+    fpsYaw: Math.PI * 0.6,
+    interiorViews: [
+      { label: 'View 1 · Bed & Fluting', pos: [px(10.6), ft(5.0), pz(5.5)], target: [px(1.5), ft(4.2), pz(5.5)] },
+      { label: 'View 2 · Wardrobe', pos: [px(2.5), ft(5.0), pz(5.5)], target: [px(11.8), ft(4.4), pz(3.8)] },
+      { label: 'View 3 · Study Desk', pos: [px(6.5), ft(5.0), pz(2.2)], target: [px(6.5), ft(3.8), pz(9.8)] },
+      { label: 'View 4 · Blue Window', pos: [px(6.5), ft(5.0), pz(9.2)], target: [px(6.5), ft(4.5), pz(0.5)] }
+    ]
   },
   {
     id: 'gf_sitout',
@@ -128,7 +153,13 @@ export const ROOMS_36X42: RoomSpec[] = [
     camOrbit: [px(24.0), ft(6.5), pz(43.5)],
     camTarget: [px(23.5), ft(3.8), pz(31.5)],
     fpsPos: [px(23.5), GF_Y, pz(37.5)],
-    fpsYaw: 0
+    fpsYaw: 0,
+    interiorViews: [
+      { label: 'View 1 · Entry Front', pos: [px(23.5), ft(5.2), pz(41.5)], target: [px(23.5), ft(4.2), pz(30.5)] },
+      { label: 'View 2 · Wooden Door', pos: [px(20.0), ft(5.0), pz(35.8)], target: [px(24.5), ft(4.4), pz(29.2)] },
+      { label: 'View 3 · Stone Feature Wall', pos: [px(28.5), ft(5.0), pz(33.2)], target: [px(16.6), ft(4.8), pz(32.5)] },
+      { label: 'View 4 · Towards Carport', pos: [px(18.0), ft(5.0), pz(33.0)], target: [px(34.0), ft(4.2), pz(32.5)] }
+    ]
   },
   {
     id: 'gf_hall',
@@ -144,7 +175,13 @@ export const ROOMS_36X42: RoomSpec[] = [
     camOrbit: [px(25.0), ft(7.0), pz(25.0)],
     camTarget: [px(22.0), ft(3.6), pz(12.0)],
     fpsPos: [px(24.5), GF_Y, pz(22.0)],
-    fpsYaw: 0.15
+    fpsYaw: 0.15,
+    interiorViews: [
+      { label: 'View 1 · Living Overview', pos: [px(23.5), ft(5.4), pz(27.5)], target: [px(23.5), ft(4.5), pz(10.0)] },
+      { label: 'View 2 · TV Feature Wall', pos: [px(28.5), ft(5.0), pz(15.0)], target: [px(16.5), ft(4.6), pz(15.0)] },
+      { label: 'View 3 · Sofa & Foyer', pos: [px(18.0), ft(5.0), pz(11.0)], target: [px(26.5), ft(4.5), pz(25.5)] },
+      { label: 'View 4 · Stairs & East Art', pos: [px(18.0), ft(5.0), pz(18.0)], target: [px(27.0), ft(4.8), pz(4.5)] }
+    ]
   },
   {
     id: 'gf_carport',
@@ -160,7 +197,13 @@ export const ROOMS_36X42: RoomSpec[] = [
     camOrbit: [px(36.5), ft(6.8), pz(45.5)],
     camTarget: [px(36.5), ft(3.5), pz(30.0)],
     fpsPos: [px(36.5), GF_Y, pz(41.0)],
-    fpsYaw: 0
+    fpsYaw: 0,
+    interiorViews: [
+      { label: 'View 1 · Front Entry', pos: [px(36.5), ft(5.4), pz(43.5)], target: [px(36.5), ft(4.2), pz(29.0)] },
+      { label: 'View 2 · Teak Ceiling', pos: [px(36.5), ft(4.8), pz(38.5)], target: [px(36.5), ft(9.0), pz(29.5)] },
+      { label: 'View 3 · Sitout Side', pos: [px(40.5), ft(5.0), pz(32.0)], target: [px(24.0), ft(4.2), pz(32.0)] },
+      { label: 'View 4 · Driveway Pier', pos: [px(31.8), ft(5.0), pz(26.0)], target: [px(41.0), ft(4.5), pz(35.5)] }
+    ]
   },
   {
     id: 'gf_kitchen',
@@ -176,7 +219,13 @@ export const ROOMS_36X42: RoomSpec[] = [
     camOrbit: [px(33.5), ft(6.6), pz(18.0)],
     camTarget: [px(39.0), ft(3.5), pz(18.0)],
     fpsPos: [px(34.0), GF_Y, pz(20.5)],
-    fpsYaw: -Math.PI * 0.45
+    fpsYaw: -Math.PI * 0.45,
+    interiorViews: [
+      { label: 'View 1 · Sink & Window', pos: [px(32.4), ft(5.0), pz(18.0)], target: [px(41.5), ft(4.2), pz(18.0)] },
+      { label: 'View 2 · Chimney & Hob', pos: [px(36.2), ft(5.0), pz(22.0)], target: [px(36.2), ft(4.2), pz(13.0)] },
+      { label: 'View 3 · Tall Pantry & Fridge', pos: [px(35.0), ft(5.0), pz(14.5)], target: [px(39.8), ft(4.2), pz(22.8)] },
+      { label: 'View 4 · Dining Pass-Thru', pos: [px(39.0), ft(5.0), pz(19.5)], target: [px(34.0), ft(4.2), pz(12.2)] }
+    ]
   },
   {
     id: 'gf_dining',
@@ -192,7 +241,13 @@ export const ROOMS_36X42: RoomSpec[] = [
     camOrbit: [px(33.5), ft(6.8), pz(7.5)],
     camTarget: [px(38.0), ft(3.6), pz(5.5)],
     fpsPos: [px(33.5), GF_Y, pz(9.5)],
-    fpsYaw: -Math.PI * 0.58
+    fpsYaw: -Math.PI * 0.58,
+    interiorViews: [
+      { label: 'View 1 · 6-Seater Table', pos: [px(32.2), ft(5.0), pz(8.5)], target: [px(37.5), ft(3.8), pz(5.0)] },
+      { label: 'View 2 · Crockery Unit', pos: [px(35.0), ft(5.0), pz(2.2)], target: [px(39.2), ft(4.8), pz(11.4)] },
+      { label: 'View 3 · Towards Living Hall', pos: [px(40.2), ft(5.0), pz(6.5)], target: [px(24.0), ft(4.5), pz(12.0)] },
+      { label: 'View 4 · Blue & Red Windows', pos: [px(33.0), ft(5.0), pz(9.5)], target: [px(40.5), ft(4.5), pz(2.0)] }
+    ]
   },
 
   // FIRST FLOOR
@@ -210,7 +265,13 @@ export const ROOMS_36X42: RoomSpec[] = [
     camOrbit: [px(12.5), FF_Y + ft(6.8), pz(23.0)],
     camTarget: [px(6.5), FF_Y + ft(3.5), pz(28.5)],
     fpsPos: [px(12.5), FF_Y, pz(23.5)],
-    fpsYaw: Math.PI * 0.72
+    fpsYaw: Math.PI * 0.72,
+    interiorViews: [
+      { label: 'View 1 · Headboard Wall', pos: [px(13.8), FF_Y + ft(5.0), pz(27.5)], target: [px(1.5), FF_Y + ft(4.2), pz(27.5)] },
+      { label: 'View 2 · Glass Wardrobe', pos: [px(5.0), FF_Y + ft(5.0), pz(33.0)], target: [px(5.0), FF_Y + ft(4.5), pz(20.0)] },
+      { label: 'View 3 · Terrace Slider', pos: [px(2.8), FF_Y + ft(5.0), pz(27.5)], target: [px(16.0), FF_Y + ft(4.2), pz(27.5)] },
+      { label: 'View 4 · Front Curtains', pos: [px(8.0), FF_Y + ft(5.0), pz(22.0)], target: [px(8.5), FF_Y + ft(4.5), pz(35.2)] }
+    ]
   },
   {
     id: 'ff_terrace',
@@ -226,9 +287,38 @@ export const ROOMS_36X42: RoomSpec[] = [
     camOrbit: [px(32.0), FF_Y + ft(8.5), pz(42.0)],
     camTarget: [px(26.0), FF_Y + ft(3.0), pz(20.0)],
     fpsPos: [px(28.0), FF_Y, pz(30.0)],
-    fpsYaw: 0.25
+    fpsYaw: 0.25,
+    interiorViews: [
+      { label: 'View 1 · Balcony Lounge', pos: [px(21.0), FF_Y + ft(5.4), pz(34.0)], target: [px(30.0), FF_Y + ft(3.8), pz(25.5)] },
+      { label: 'View 2 · Pergola Overhead', pos: [px(28.5), FF_Y + ft(5.0), pz(24.0)], target: [px(28.5), FF_Y + ft(9.5), pz(33.0)] },
+      { label: 'View 3 · Upper Hall Door', pos: [px(26.0), FF_Y + ft(5.0), pz(14.0)], target: [px(16.0), FF_Y + ft(4.5), pz(11.5)] },
+      { label: 'View 4 · Front Glass View', pos: [px(28.5), FF_Y + ft(5.0), pz(19.0)], target: [px(28.5), FF_Y + ft(3.5), pz(36.0)] }
+    ]
   }
 ];
+
+export const STAIRCASE_SPEC: RoomSpec = {
+  id: 'gf_staircase',
+  name: 'Staircase & Family Gallery',
+  floor: 0,
+  x1Ft: 16.5,
+  x2Ft: 30.5,
+  z1Ft: 0,
+  z2Ft: 5.8,
+  dimLabel: `13'-0" run × 4'-6" wide (16 risers)`,
+  areaSqFt: 72,
+  notes: 'Marble steps with 3000K step LEDs, dark teak wooden top handrail over tempered glass, warm wall sconces & staggered family photo gallery wall.',
+  camOrbit: [px(29.8), ft(5.2), pz(8.5)],
+  camTarget: [px(21.0), ft(5.8), pz(2.8)],
+  fpsPos: [px(30.2), GF_Y, pz(2.9)],
+  fpsYaw: Math.PI * 0.5,
+  interiorViews: [
+    { label: 'View 1 · Bottom Climb', pos: [px(29.8), ft(4.8), pz(2.9)], target: [px(17.0), ft(9.5), pz(2.9)] },
+    { label: 'View 2 · Photo Gallery Wall', pos: [px(23.5), ft(6.5), pz(4.8)], target: [px(23.0), ft(6.8), pz(0.4)] },
+    { label: 'View 3 · Top Down Landing', pos: [px(14.2), FF_Y + ft(5.2), pz(2.9)], target: [px(28.5), ft(2.5), pz(2.9)] },
+    { label: 'View 4 · Pebble Planter Base', pos: [px(23.5), ft(4.2), pz(10.5)], target: [px(21.0), ft(3.8), pz(2.8)] }
+  ]
+};
 
 export const QC_AUDIT_ITEMS = [
   {
@@ -270,6 +360,11 @@ export const QC_AUDIT_ITEMS = [
     category: 'Rooftop Parapet & Overhead Water Tank',
     status: 'pass',
     detail: 'Added elastomeric rooftop waterproofing, rainwater sumps & vertical downpipes, a continuous 3\'-0" off-white parapet half-wall with charcoal stone accents & coping caps, a cat-ladder maintenance access from 1F terrace, and a concealed matte-black ribbed cylindrical water tank on an elevated RCC platform at the Rear-Left (BLUE-YELLOW) corner.'
+  },
+  {
+    category: 'Luxury Interior Design & 4-View Renders',
+    status: 'pass',
+    detail: 'Upgraded all 9 spaces (Living Hall, Master Bedroom, Attached Bath, Bedroom 2, Kitchen, Dining, Sitout, 1F Bedroom, Staircase) with 40% warm off-white, 30% natural teak/walnut, 15% charcoal, 10% beige, 5% black accents & 3000K false-ceiling LEDs, keeping every door/window clear (moved Dining crockery & 1F wardrobe onto solid walls). Added 4 dedicated interior camera angles per room.'
   },
   {
     category: 'Engineering Disclaimer',
