@@ -254,7 +254,7 @@ export const QC_AUDIT_ITEMS = [
   {
     category: 'Staircase Clearances',
     status: 'pass',
-    detail: 'Straight-flight staircase along BLUE (Back) wall (X: 29.5\'→16.5\', Z: 0.65\'..5.15\', 16 risers) enclosed inside a modern 10\'-0" high stairwell vestibule (X: 12.2\'..30.0\', Z: 0\'..5.8\') with 4\'-0" covered landing, walnut-slat cantilevered roof, warm LED step lighting, glass/black metal handrail & premium terrace door.'
+    detail: 'Straight-flight staircase along BLUE (Back) wall (X: 29.5\'→16.5\', Z: 0.65\'..5.15\', 16 risers) enclosed inside a modern 11\'-0" high stairwell vestibule (X: 12.2\'..30.0\', Z: 0\'..5.8\') aligned to the unified ROOF_Y datum with 4\'-0" covered landing, walnut-slat cantilevered roof, warm LED step lighting, glass/black metal handrail & premium terrace door.'
   },
   {
     category: 'Conflicting / Reconciled Dimensions (Flagged)',

@@ -44,6 +44,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
   const houseRef = useRef<House36x42BuildResult | null>(null);
 
   const [navMode, setNavMode] = useState<'orbit' | 'fps'>('orbit');
+  const [autoRotate, setAutoRotate] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('full');
   const [lighting, setLighting] = useState<'dusk' | 'day' | 'night'>('dusk');
   const [showRoof, setShowRoof] = useState(true);
@@ -61,6 +62,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
 
   const apiRef = useRef<{
     setNavMode: (m: 'orbit' | 'fps') => void;
+    setAutoRotate: (v: boolean) => void;
     applyViewMode: (v: ViewMode) => void;
     applyLighting: (l: 'dusk' | 'day' | 'night') => void;
     focusRoom: (r: RoomSpec) => void;
@@ -392,6 +394,12 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
 
     apiRef.current = {
       setNavMode: setNavModeInternal,
+      setAutoRotate: (v: boolean) => {
+        orbit.autoRotate = v;
+        orbit.autoRotateSpeed = 1.4;
+        setAutoRotate(v);
+        if (v && curNavMode === 'fps') setNavModeInternal('orbit');
+      },
       applyViewMode,
       applyLighting,
       focusRoom,
@@ -606,6 +614,9 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
           <div className="btn-group">
             <button className={`hud-btn ${navMode === 'orbit' ? 'active' : ''}`} onClick={() => apiRef.current?.setNavMode('orbit')}>
               360° Orbit
+            </button>
+            <button className={`hud-btn ${autoRotate ? 'active' : ''}`} onClick={() => apiRef.current?.setAutoRotate(!autoRotate)}>
+              {autoRotate ? '360° Auto: ON' : '360° Auto'}
             </button>
             <button className={`hud-btn ${navMode === 'fps' ? 'active' : ''}`} onClick={() => apiRef.current?.setNavMode('fps')}>
               Walkthrough (FPS)
