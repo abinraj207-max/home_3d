@@ -30,7 +30,6 @@ export function mountHomePage(container, { models, onSelectModel }) {
             </svg>
             +91 9385763586
           </a>
-          <button type="button" class="jn-lime-btn" data-open-quote>Get a Quote →</button>
         </div>
       </div>
     </header>
