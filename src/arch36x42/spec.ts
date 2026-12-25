@@ -379,5 +379,6 @@ export const WALL_TOGGLE_GROUPS = [
   { id: 'wall_yellow_left', label: 'Left Exterior Wall (YELLOW)' },
   { id: 'wall_red_right', label: 'Right Exterior Wall (RED)' },
   { id: 'wall_gf_interior', label: 'Ground Floor Interior Partitions' },
-  { id: 'wall_ff_walls', label: 'First Floor Walls & Balustrades' }
+  { id: 'wall_ff_walls', label: 'First Floor Walls & Balustrades' },
+  { id: 'wall_compound', label: 'Compound Wall & Gate' }
 ];

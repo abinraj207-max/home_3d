@@ -91,8 +91,10 @@ export function buildHouse36x42(): House36x42BuildResult {
     wall_yellow_left: new THREE.Group(),
     wall_red_right: new THREE.Group(),
     wall_gf_interior: new THREE.Group(),
-    wall_ff_walls: new THREE.Group()
+    wall_ff_walls: new THREE.Group(),
+    wall_compound: new THREE.Group()
   };
+  exteriorGroup.add(wallGroups.wall_compound);
   groundFloorGroup.add(
     wallGroups.wall_green_front,
     wallGroups.wall_blue_back,
@@ -499,13 +501,14 @@ export function buildHouse36x42(): House36x42BuildResult {
   // Sitout Front Entry Walkway (xFt: 16..30, zFt: 36..45)
   addBox(exteriorGroup, ft(13), 0.06, ft(9), px(23.5), -0.02, pz(40.5), mats.paver);
 
-  // Compound Wall around 50' x 49' plot
+  // Compound Wall around 50' x 49' plot (toggled via wall_compound)
+  const compWall = wallGroups.wall_compound;
   const cwH = ft(5.4);
   const cwLenZ = PLOT_BOUNDS.maxZ - PLOT_BOUNDS.minZ;
   const cwMidZ = (PLOT_BOUNDS.maxZ + PLOT_BOUNDS.minZ) / 2;
-  addBox(exteriorGroup, 0.2, cwH, cwLenZ, PLOT_BOUNDS.minX, cwH / 2, cwMidZ, mats.whiteWall, { collide: true }); // YELLOW Left
-  addBox(exteriorGroup, 0.2, cwH, cwLenZ, PLOT_BOUNDS.maxX, cwH / 2, cwMidZ, mats.whiteWall, { collide: true }); // RED Right
-  addBox(exteriorGroup, PLOT_BOUNDS.maxX - PLOT_BOUNDS.minX, cwH, 0.2, 0, cwH / 2, PLOT_BOUNDS.minZ, mats.whiteWall, { collide: true }); // BLUE Back
+  addBox(compWall, 0.2, cwH, cwLenZ, PLOT_BOUNDS.minX, cwH / 2, cwMidZ, mats.whiteWall, { collide: true }); // YELLOW Left
+  addBox(compWall, 0.2, cwH, cwLenZ, PLOT_BOUNDS.maxX, cwH / 2, cwMidZ, mats.whiteWall, { collide: true }); // RED Right
+  addBox(compWall, PLOT_BOUNDS.maxX - PLOT_BOUNDS.minX, cwH, 0.2, 0, cwH / 2, PLOT_BOUNDS.minZ, mats.whiteWall, { collide: true }); // BLUE Back
 
   // Front Compound Wall (GREEN, zFt = 45): Walnut Louvers + Backlit Charcoal Stone Panel + Pier "36" + Pedestrian Gate + Sliding Gate
   const numCanvas = document.createElement('canvas');
@@ -533,41 +536,41 @@ export function buildHouse36x42(): House36x42BuildResult {
   });
 
   // Left Designer Compound Wall (xFt: -4..19, zFt=45)
-  addBox(exteriorGroup, ft(23), cwH, 0.24, px(7.5), cwH / 2, pz(45), mats.whiteWall, { collide: true });
-  addBox(exteriorGroup, ft(23.4), 0.14, 0.38, px(7.5), cwH + 0.07, pz(45), mats.whiteWall); // White coping
-  addBox(exteriorGroup, ft(6.8), cwH - 0.1, 0.3, px(1.9), cwH / 2, pz(45.02), mats.walnutSlat); // Walnut louver bay
-  addBox(exteriorGroup, ft(13.0), cwH - 0.35, 0.28, px(12.0), cwH / 2, pz(45.04), mats.charcoalStone); // Stone panel
-  addBox(exteriorGroup, ft(12.6), 0.04, 0.04, px(12.0), cwH - 0.16, pz(45.22), mats.ledWarm, { castShadow: false });
+  addBox(compWall, ft(23), cwH, 0.24, px(7.5), cwH / 2, pz(45), mats.whiteWall, { collide: true });
+  addBox(compWall, ft(23.4), 0.14, 0.38, px(7.5), cwH + 0.07, pz(45), mats.whiteWall); // White coping
+  addBox(compWall, ft(6.8), cwH - 0.1, 0.3, px(1.9), cwH / 2, pz(45.02), mats.walnutSlat); // Walnut louver bay
+  addBox(compWall, ft(13.0), cwH - 0.35, 0.28, px(12.0), cwH / 2, pz(45.04), mats.charcoalStone); // Stone panel
+  addBox(compWall, ft(12.6), 0.04, 0.04, px(12.0), cwH - 0.16, pz(45.22), mats.ledWarm, { castShadow: false });
   // Street-front landscaped planter bed outside Left compound wall (xFt: -3.5..18.5, zFt=46.2)
-  addBox(exteriorGroup, ft(22), ft(0.9), ft(2.0), px(7.5), ft(0.45), pz(46.2), mats.charcoalStone);
+  addBox(compWall, ft(22), ft(0.9), ft(2.0), px(7.5), ft(0.45), pz(46.2), mats.charcoalStone);
   [-1.5, 4.0, 9.5, 15.0].forEach((fx) => {
-    addPlant(exteriorGroup, px(fx), ft(0.85), pz(46.2), 0.72);
-    addBox(exteriorGroup, 0.09, 0.06, 0.09, px(fx + 2.2), ft(0.92), pz(46.3), mats.ledWarm, { castShadow: false });
+    addPlant(compWall, px(fx), ft(0.85), pz(46.2), 0.72);
+    addBox(compWall, 0.09, 0.06, 0.09, px(fx + 2.2), ft(0.92), pz(46.3), mats.ledWarm, { castShadow: false });
   });
 
   // House Number "36" Signature Stone Pillar (xFt: 19..22, zFt=45)
-  addBox(exteriorGroup, ft(3.0), cwH + ft(1.4), ft(1.4), px(20.5), (cwH + ft(1.4)) / 2, pz(45), mats.charcoalStone, { collide: true });
-  addBox(exteriorGroup, ft(2.4), 0.05, 0.05, px(20.5), cwH + ft(1.4), pz(45.7), mats.ledWarm, { castShadow: false });
-  addBox(exteriorGroup, ft(2.1), ft(1.55), 0.06, px(20.5), ft(4.1), pz(45.72), plaqueMat, { castShadow: false });
+  addBox(compWall, ft(3.0), cwH + ft(1.4), ft(1.4), px(20.5), (cwH + ft(1.4)) / 2, pz(45), mats.charcoalStone, { collide: true });
+  addBox(compWall, ft(2.4), 0.05, 0.05, px(20.5), cwH + ft(1.4), pz(45.7), mats.ledWarm, { castShadow: false });
+  addBox(compWall, ft(2.1), ft(1.55), 0.06, px(20.5), ft(4.1), pz(45.72), plaqueMat, { castShadow: false });
 
   // Matching Pedestrian Wicket Gate (xFt: 22..28.4) + Mid Stone Pier (xFt: 28.4..29.8)
-  addBox(exteriorGroup, ft(6.4), cwH, 0.08, px(25.2), cwH / 2, pz(45), mats.blackMetal, { collide: true });
+  addBox(compWall, ft(6.4), cwH, 0.08, px(25.2), cwH / 2, pz(45), mats.blackMetal, { collide: true });
   for (let i = 0; i < 8; i++) {
-    addBox(exteriorGroup, ft(6.0), 0.11, 0.12, px(25.2), 0.22 + i * 0.18, pz(45), mats.walnutWood);
+    addBox(compWall, ft(6.0), 0.11, 0.12, px(25.2), 0.22 + i * 0.18, pz(45), mats.walnutWood);
   }
-  addBox(exteriorGroup, ft(1.4), cwH + ft(0.8), ft(1.2), px(29.1), (cwH + ft(0.8)) / 2, pz(45), mats.charcoalStone, { collide: true });
-  addBox(exteriorGroup, 0.1, 0.22, 0.08, px(29.1), ft(4.2), pz(45.62), mats.blackMetal);
-  addBox(exteriorGroup, 0.08, 0.06, 0.06, px(29.1), ft(4.0), pz(45.62), mats.ledWarm, { castShadow: false });
+  addBox(compWall, ft(1.4), cwH + ft(0.8), ft(1.2), px(29.1), (cwH + ft(0.8)) / 2, pz(45), mats.charcoalStone, { collide: true });
+  addBox(compWall, 0.1, 0.22, 0.08, px(29.1), ft(4.2), pz(45.62), mats.blackMetal);
+  addBox(compWall, 0.08, 0.06, 0.06, px(29.1), ft(4.0), pz(45.62), mats.ledWarm, { castShadow: false });
 
   // Right Driveway End Pier (xFt: 42.6..46.0)
-  addBox(exteriorGroup, ft(3.4), cwH + ft(0.8), ft(1.2), px(44.3), (cwH + ft(0.8)) / 2, pz(45), mats.charcoalStone, { collide: true });
-  addBox(exteriorGroup, 0.1, 0.22, 0.08, px(43.2), ft(4.2), pz(45.62), mats.blackMetal);
-  addBox(exteriorGroup, 0.08, 0.06, 0.06, px(43.2), ft(4.0), pz(45.62), mats.ledWarm, { castShadow: false });
+  addBox(compWall, ft(3.4), cwH + ft(0.8), ft(1.2), px(44.3), (cwH + ft(0.8)) / 2, pz(45), mats.charcoalStone, { collide: true });
+  addBox(compWall, 0.1, 0.22, 0.08, px(43.2), ft(4.2), pz(45.62), mats.blackMetal);
+  addBox(compWall, 0.08, 0.06, 0.06, px(43.2), ft(4.0), pz(45.62), mats.ledWarm, { castShadow: false });
 
   // Interactive Walnut & Steel Sliding Driveway Gate (xFt: 29.8..42.6, zFt=45)
   const gateGroup = new THREE.Group();
   gateGroup.position.set(px(36.2), 0, pz(45));
-  exteriorGroup.add(gateGroup);
+  compWall.add(gateGroup);
   const gateLeaf = new THREE.Group();
   gateGroup.add(gateLeaf);
   const gateW = ft(12.8);

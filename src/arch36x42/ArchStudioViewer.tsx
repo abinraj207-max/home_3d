@@ -700,6 +700,12 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
           <button className={`hud-btn ${showRoof ? 'active' : 'hud-btn-icon'}`} onClick={() => setShowRoof(!showRoof)}>
             {showRoof ? 'Roof: ON' : 'Roof: OFF'}
           </button>
+          <button
+            className={`hud-btn ${wallVisibility.wall_compound ? 'active' : 'hud-btn-icon'}`}
+            onClick={() => setWallVisibility((prev) => ({ ...prev, wall_compound: !prev.wall_compound }))}
+          >
+            {wallVisibility.wall_compound ? 'Compound: ON' : 'Compound: OFF'}
+          </button>
           <button className={`hud-btn ${showMarkers ? 'active' : 'hud-btn-icon'}`} onClick={() => setShowMarkers(!showMarkers)}>
             4-Side Guides
           </button>
