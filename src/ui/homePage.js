@@ -1,4 +1,46 @@
 function getModelIllustration(modelId) {
+  if (modelId === 'arch-36x42') {
+    return `
+      <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#172033"/><stop offset="100%" stop-color="#2c3d59"/>
+          </linearGradient>
+        </defs>
+        <rect width="360" height="180" fill="url(#skyA)"/>
+        <rect x="0" y="142" width="360" height="38" fill="#141923"/>
+        <!-- Front-Left Stone Tower + Double Crown -->
+        <rect x="44" y="24" width="24" height="118" fill="#4f5258"/>
+        <line x1="56" y1="26" x2="56" y2="140" stroke="#ffc77d" stroke-width="2"/>
+        <rect x="40" y="20" width="96" height="6" fill="#f4efe7"/>
+        <rect x="68" y="26" width="64" height="8" fill="#6b3e1f"/>
+        <!-- Main Connected White Villa Frame -->
+        <rect x="68" y="34" width="248" height="108" fill="#f2ede4"/>
+        <!-- 1F Left Bedroom Window + Chajja + Fin -->
+        <rect x="78" y="44" width="44" height="32" fill="#2a3548" stroke="#1b1e23" stroke-width="2"/>
+        <rect x="74" y="41" width="52" height="4" fill="#1b1e23"/>
+        <!-- 1F Open Balcony Pergola + Glass Railing -->
+        <rect x="142" y="42" width="166" height="42" fill="#1b2434"/>
+        <rect x="142" y="36" width="174" height="6" fill="#f4efe7"/>
+        <rect x="148" y="42" width="154" height="5" fill="#7c4722"/>
+        <rect x="142" y="72" width="166" height="14" fill="#9bc6db" fill-opacity="0.34" stroke="#1b1e23" stroke-width="1.2"/>
+        <!-- Extended Carport & Sitout Canopy -->
+        <rect x="140" y="88" width="178" height="6" fill="#f4efe7"/>
+        <rect x="142" y="94" width="172" height="3" fill="#ffca7a"/>
+        <!-- GF Master Window, Teak Screen, Sitout & Carport SUV -->
+        <rect x="76" y="98" width="44" height="32" fill="#2a3548" stroke="#1b1e23" stroke-width="2"/>
+        <rect x="122" y="94" width="18" height="46" fill="#6b3e1f"/>
+        <rect x="146" y="98" width="84" height="42" fill="#202530"/>
+        <rect x="178" y="106" width="22" height="32" fill="#8b552e"/>
+        <rect x="234" y="98" width="76" height="42" fill="#1c2028"/>
+        <rect x="248" y="118" width="48" height="18" rx="4" fill="#141820"/>
+        <!-- Front Compound Wall + Plaque "36" + Sliding Gate -->
+        <rect x="24" y="132" width="130" height="14" fill="#4f5258"/>
+        <rect x="154" y="128" width="18" height="18" fill="#3a3d42"/>
+        <rect x="158" y="133" width="10" height="6" fill="#ffc77d"/>
+        <rect x="174" y="132" width="144" height="14" fill="#6e4223" stroke="#1b1e23" stroke-width="1.2"/>
+      </svg>`;
+  }
   if (modelId === 'model-1') {
     return `
       <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
@@ -166,15 +208,15 @@ export function mountHomePage(container, { models, onSelectModel }) {
         </div>
       </div>
       <div class="catalog-filters" id="catalog-filters">
-        <button class="filter-pill active" data-filter="all">All Models (${models.length})</button>
+        <button class="filter-pill active" data-filter="all">Model Catalog (${models.length})</button>
       </div>
     </header>
 
     <section class="catalog-hero">
       <div class="hero-copy">
         <span class="hero-eyebrow">INTERACTIVE ARCHITECTURAL 3D GALLERY</span>
-        <h2>Select a House Model to Walk Inside</h2>
-        <p>Click any home plan below to launch the interactive 3D digital twin. Orbit around the 6-cent compound wall & gate, slice floor plans, switch between Dusk/Day/Night lighting, or enter <b>FPS Walk Mode</b> to open doors and climb stairs.</p>
+        <h2>Explore Your Custom 3D House Model</h2>
+        <p>Click Model 1 below to launch the interactive 3D studio. Inspect exterior Tamil Nadu sun-shading &amp; rooftop water tank, slice 2D/3D floors, switch <b>Day / Dusk / Night</b> lighting, toggle the compound wall, or climb the <b>3-step + 90° left L-staircase</b> in FPS Walkthrough mode.</p>
       </div>
       <div class="hero-badges">
         <div class="feature-chip"><span>360°</span> Orbit & Cutaway Plans</div>
