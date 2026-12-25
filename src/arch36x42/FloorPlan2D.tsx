@@ -61,36 +61,26 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ floor, selectedRoomId,
         {/* Rooms */}
         {floor === 1 && (
           <g>
-            <rect
-              x={pad}
-              y={pad}
-              width={16 * scale}
-              height={19 * scale}
-              fill="rgba(255, 255, 255, 0.04)"
-              stroke="rgba(255, 255, 255, 0.2)"
-              strokeDasharray="3 3"
-              strokeWidth="1"
-            />
-            {/* Compact enclosed staircase head vestibule (xFt: 12.2..30.0, zFt: 0..5.8) */}
-            <rect
-              x={pad + 12.2 * scale}
-              y={pad}
-              width={17.8 * scale}
-              height={5.8 * scale}
-              fill="rgba(255, 255, 255, 0.08)"
+            {/* Connected Upper Stair Hall & Staircase Enclosure (xFt: 0..16 x 0..19 + xFt: 16..31 x 0..5.8) */}
+            <polygon
+              points={`${pad},${pad} ${pad + 31 * scale},${pad} ${pad + 31 * scale},${pad + 5.8 * scale} ${pad + 16 * scale},${pad + 5.8 * scale} ${pad + 16 * scale},${pad + 19 * scale} ${pad},${pad + 19 * scale}`}
+              fill="rgba(255, 255, 255, 0.07)"
               stroke="#ffffff"
-              strokeWidth="1.6"
+              strokeWidth="1.5"
             />
             <line
-              x1={pad + 12.6 * scale}
-              y1={pad + 5.8 * scale}
-              x2={pad + 16.0 * scale}
-              y2={pad + 5.8 * scale}
+              x1={pad + 16 * scale}
+              y1={pad + 9.6 * scale}
+              x2={pad + 16 * scale}
+              y2={pad + 13.4 * scale}
               stroke="#f2b76b"
-              strokeWidth="2.5"
+              strokeWidth="2.6"
             />
-            <text x={pad + 14.3 * scale} y={pad + 4.3 * scale} textAnchor="middle" fill="#ffdba8" fontSize="5.6" fontWeight="700">
-              LANDING
+            <text x={pad + 8 * scale} y={pad + 11.2 * scale} textAnchor="middle" fill="#f5f3ef" fontSize="7.4" fontWeight="700">
+              UPPER STAIR HALL
+            </text>
+            <text x={pad + 8 * scale} y={pad + 12.6 * scale} textAnchor="middle" fill="#ffdba8" fontSize="6.2">
+              16&apos;-0&quot; × 19&apos;-0&quot; (Connected)
             </text>
           </g>
         )}

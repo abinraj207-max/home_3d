@@ -753,6 +753,9 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(groundFloorGroup, 0.06, ft(3.1), ft(5.6), px(16.52), ft(5.2), pz(15.0), mats.tvScreen);
   addPlant(groundFloorGroup, px(17.4), 0, pz(10.2), 0.9);
 
+  // Structural transfer beam in GF Hall along xFt=16 (zFt: 0..11) supporting Upper Stair Hall East wall directly to Bed 2/Bath corner column
+  addBox(groundFloorGroup, WALL_T, ft(0.75), ft(11.0), px(16.0), ft(GF_H_FT - 0.375), pz(5.5), mats.whiteWall);
+
   buildStraightHallStaircase();
 
   // CAR PARKING (xFt: 31..42, zFt: 24..36 — Front-Right GREEN-RED corner!)
@@ -785,7 +788,7 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(groundFloorGroup, ft(1.5), ft(7.5), ft(8.0), px(40.9), ft(3.75), pz(4.5), mats.charcoalMatte);
 
   // ========================
-  // 5. FIRST FLOOR (CONTINUOUS STRUCTURAL SLAB + INTEGRATED 1F BEDROOM + STAIR VESTIBULE + OPEN TERRACE)
+  // 5. FIRST FLOOR (ONE UNIFIED CONNECTED BUILDING: 1F BEDROOM + UPPER STAIR HALL + STAIR ENCLOSURE + OPEN TERRACE)
   // ========================
   // A) Unified First-Floor Structural Slab (mats.whiteWall, flush with GF walls: -0.325..42.325 x -0.325..36.325)
   //    Strictly leaves ONLY the staircase opening (xFt: 16.5..29.5, zFt: 0.3..5.6) cut out!
@@ -798,65 +801,94 @@ export function buildHouse36x42(): House36x42BuildResult {
   // B) Finished Top Floor Surfaces laid continuously at FF_Y (0.06ft wear layer, zero gaps or Z-fighting)
   const ffTopH = ft(0.06);
   const ffTopY = FF_Y - ffTopH / 2;
-  // Open Terrace dark patterned stone tile across Front/Right Balcony, Middle Terrace & Rear-Left Landing Terrace
-  addBox(firstFloorGroup, ft(26.0), ffTopH, ft(30.4), px(29.0), ffTopY, pz(20.8), mats.terraceTile, { castShadow: false });
-  addBox(firstFloorGroup, ft(16.0), ffTopH, ft(13.4), px(8.0), ffTopY, pz(12.3), mats.terraceTile, { castShadow: false });
-  addBox(firstFloorGroup, ft(16.5), ffTopH, ft(5.6), px(8.25), ffTopY, pz(2.8), mats.terraceTile, { castShadow: false });
-  addBox(firstFloorGroup, ft(12.5), ffTopH, ft(5.6), px(35.75), ffTopY, pz(2.8), mats.terraceTile, { castShadow: false });
-  // 1F Bedroom warm interior marble floor (directly integrated on the continuous structural slab)
-  addBox(firstFloorGroup, ft(16.0), ffTopH, ft(17.0), px(8.0), ffTopY, pz(27.5), mats.marbleFloor, { castShadow: false });
+  // Open Terrace dark patterned stone tile across Front/Right Balcony (xFt: 16..42, zFt: 5.8..36) & Back-Right Terrace (xFt: 31..42, zFt: 0..5.8)
+  addBox(firstFloorGroup, ft(26.0), ffTopH, ft(30.2), px(29.0), ffTopY, pz(20.9), mats.terraceTile, { castShadow: false });
+  addBox(firstFloorGroup, ft(11.0), ffTopH, ft(5.8), px(36.5), ffTopY, pz(2.9), mats.terraceTile, { castShadow: false });
+  // Connected Indoor Marble Floor spanning UNINTERRUPTED through both 1F Bedroom (zFt: 19..36) AND Upper Stair Hall (zFt: 0..19)
+  addBox(firstFloorGroup, ft(16.0), ffTopH, ft(36.0), px(8.0), ffTopY, pz(18.0), mats.marbleFloor, { castShadow: false });
+  // Floor edge trim inside enclosed stair shaft around xFt: 29.5..31.0 (zFt: 0..5.8)
+  addBox(firstFloorGroup, ft(1.5), ffTopH, ft(5.8), px(30.25), ffTopY, pz(2.9), mats.marbleFloor, { castShadow: false });
 
-  // First Floor Bedroom (xFt: 0..16, zFt: 19..36 — aligned directly over GF Master Bedroom walls!)
+  // C) UNIFIED FIRST FLOOR ARCHITECTURAL WALLS (ONE CONNECTED L-SHAPED TWO-STOREY BUILDING!)
+  //    Aligned 100% directly above GF load-bearing walls: YELLOW xFt=0, BLUE zFt=0, GREEN zFt=36, Div zFt=19, East xFt=16, StairEnd xFt=31.0
   const ffWalls = wallGroups.wall_ff_walls;
-  addWallFt(ffWalls, 0, 19, 0, 36, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 8.5, widthFt: 6.0, bottomFt: 1.5, topFt: 8.5 }]);
+  // 1) Continuous 36'-0" Left Exterior Wall (YELLOW, xFt=0, zFt: 0..36) — ZERO gap between Upper Stair Hall & 1F Bedroom!
+  addWallFt(ffWalls, 0, 0, 0, 36, FF_Y, FF_H_FT, mats.whiteWall, [
+    { offsetFt: 7.5, widthFt: 5.5, bottomFt: 2.0, topFt: 8.5 },
+    { offsetFt: 27.5, widthFt: 6.0, bottomFt: 1.5, topFt: 8.5 }
+  ]);
+  addWindowFt(ffWalls, 0, 7.5, FF_Y, 2.0, 8.5, 5.5, 'z');
   addWindowFt(ffWalls, 0, 27.5, FF_Y, 1.5, 8.5, 6.0, 'z');
+
+  // 2) Front Wall of 1F Bedroom (GREEN, zFt=36, xFt: 0..16)
   addWallFt(ffWalls, 0, 36, 16, 36, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 8.0, widthFt: 6.0, bottomFt: 1.5, topFt: 8.5 }]);
   addWindowFt(ffWalls, 8.0, 36, FF_Y, 1.5, 8.5, 6.0, 'x');
-  // Back wall of 1F Bedroom (zFt=19) with direct wooden entrance door opening onto the Open Terrace
-  addWallFt(ffWalls, 0, 19, 16, 19, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 12.0, widthFt: 3.5, bottomFt: 0, topFt: 7.5 }]);
+
+  // 3) Interior Partition between 1F Bedroom & Connected Upper Stair Hall (zFt=19, xFt: 0..16, aligned over GF Master/Bath wall)
+  addWallFt(ffWalls, 0, 19, 16, 19, FF_Y, FF_H_FT, mats.beigeWall, [{ offsetFt: 12.0, widthFt: 3.5, bottomFt: 0, topFt: 7.5 }]);
   addDoorFt(ffWalls, 'ff_bed_door', '1F Bedroom Door', 12.0, 19, FF_Y, 3.5, 'x', 1);
-  // Right wall of 1F Bedroom (xFt=16, zFt: 19..36) with wide Sliding Glass Door connecting straight to Front Terrace Lounge
-  addWallFt(ffWalls, 16, 19, 16, 36, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 8.5, widthFt: 9.0, bottomFt: 0, topFt: 8.0 }]);
+
+  // 4) Continuous 30'-2" East Terrace Wall (xFt=16, zFt: 5.8..36) — connects Staircase Enclosure corner seamlessly to 1F Bedroom!
+  //    Contains BOTH the Upper Stair Hall Entrance Door (zFt=11.5 -> offset 5.7) AND Bedroom Terrace Slider (zFt=27.5 -> offset 21.7)
+  addWallFt(ffWalls, 16, 5.8, 16, 36, FF_Y, FF_H_FT, mats.whiteWall, [
+    { offsetFt: 5.7, widthFt: 3.8, bottomFt: 0, topFt: 8.0 },
+    { offsetFt: 21.7, widthFt: 9.0, bottomFt: 0, topFt: 8.0 }
+  ]);
+  addDoorFt(ffWalls, 'ff_stair_door', 'Upper Hall Terrace Door', 16, 11.5, FF_Y, 3.8, 'z', 1);
   addSliderFt(ffWalls, 'ff_terrace_slider', '1F Bedroom Terrace Slider', 16, 27.5, FF_Y, 9.0, 'z');
-  // Dark aluminium threshold sills linking 1F Bedroom floor cleanly to Open Terrace
-  addBox(firstFloorGroup, ft(3.6), 0.02, ft(0.75), px(12.0), FF_Y + 0.01, pz(19.0), mats.blackMetal);
+  // Dark aluminium threshold sills linking Bedroom & Upper Hall doors cleanly onto Open Terrace
+  addBox(firstFloorGroup, ft(0.75), 0.02, ft(4.0), px(16.0), FF_Y + 0.01, pz(11.5), mats.blackMetal);
   addBox(firstFloorGroup, ft(0.75), 0.02, ft(9.1), px(16.0), FF_Y + 0.01, pz(27.5), mats.blackMetal);
 
-  // Structural Front-Right Balcony Portal Pier (xFt: 42.0, zFt: 33.8..36.325)
-  // Physically connects the Continuous FF Slab + Red Terrace Parapet directly up to the Unified Front Roof Canopy!
+  // 5) Continuous 31'-0" Back Exterior Wall (BLUE, zFt=0, xFt: 0..31.0) spanning Upper Hall + Staircase Enclosure solidly!
+  addWallFt(ffWalls, 0, 0, 31.0, 0, FF_Y, FF_H_FT, mats.whiteWall, [
+    { offsetFt: 6.5, widthFt: 5.0, bottomFt: 2.0, topFt: 8.5 },
+    { offsetFt: 23.0, widthFt: 5.5, bottomFt: 1.8, topFt: 8.5 }
+  ]);
+  addWindowFt(ffWalls, 6.5, 0, FF_Y, 2.0, 8.5, 5.0, 'x');
+  addWindowFt(ffWalls, 23.0, 0, FF_Y, 1.8, 8.5, 5.5, 'x');
+
+  // 6) Staircase Enclosure East End Wall (RED side, xFt=31.0, zFt: 0..5.8) aligned strictly over GF Hall/Dining partition wall (xFt=31)!
+  addWallFt(ffWalls, 31.0, 0, 31.0, 5.8, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 2.9, widthFt: 3.2, bottomFt: 5.5, topFt: 8.8 }]);
+  addWindowFt(ffWalls, 31.0, 2.9, FF_Y, 5.5, 8.8, 3.2, 'z');
+
+  // 7) Staircase Enclosure Front Terrace Wall (zFt=5.8, xFt: 16.0..31.0) meeting East Terrace Wall seamlessly at (16.0, 5.8)!
+  addWallFt(ffWalls, 16.0, 5.8, 31.0, 5.8, FF_Y, FF_H_FT, mats.whiteWall, [
+    { offsetFt: 7.5, widthFt: 9.0, bottomFt: 2.8, topFt: 8.5 }
+  ]);
+  addWindowFt(ffWalls, 23.5, 5.8, FF_Y, 2.8, 8.5, 9.0, 'x');
+
+  // Bridge return handrail between Stair Top Landing Post (16.5, 5.20) & Enclosure Wall Corner (16.0, 5.80)
+  addBox(firstFloorGroup, ft(0.55), ft(3.2), 0.03, px(16.25), FF_Y + ft(1.6), pz(5.2), mats.glass, { castShadow: false });
+  addBox(firstFloorGroup, ft(0.58), 0.05, 0.05, px(16.25), FF_Y + ft(3.25), pz(5.2), mats.blackMetal);
+  addBox(firstFloorGroup, 0.04, ft(3.2), ft(0.6), px(16.0), FF_Y + ft(1.6), pz(5.5), mats.glass, { castShadow: false });
+  addBox(firstFloorGroup, 0.05, 0.05, ft(0.62), px(16.0), FF_Y + ft(3.25), pz(5.5), mats.blackMetal);
+
+  // Structural Front-Right Balcony Portal Pier (xFt: 41.72, zFt: 33.8..36.325)
+  // Physically connects Continuous FF Slab + RED Terrace Parapet up to Unified Front Roof Canopy!
   addBox(ffWalls, ft(1.2), ft(FF_H_FT), ft(2.5), px(41.72), FF_Y + ft(FF_H_FT / 2), pz(35.075), mats.whiteWall, { collide: true });
 
-  // Compact Staircase Head Enclosure & Top Landing Vestibule (xFt: 12.2..30.0, zFt: 0..5.8, aligned to FF_H_FT = 11' roof datum)
-  const stairHeadH = FF_H_FT;
-  // Back wall (BLUE exterior, zFt=0) with daylight stairwell window aligned over GF Hall stair window
-  addWallFt(ffWalls, 12.2, 0, 30.0, 0, FF_Y, stairHeadH, mats.whiteWall, [{ offsetFt: 10.8, widthFt: 5.5, bottomFt: 1.8, topFt: 8.5 }]);
-  addWindowFt(ffWalls, 23.0, 0, FF_Y, 1.8, 8.5, 5.5, 'x');
-  // Left landing wall (YELLOW side, xFt=12.2) with narrow architectural daylight slot window
-  addWallFt(ffWalls, 12.2, 0, 12.2, 5.8, FF_Y, stairHeadH, mats.whiteWall, [{ offsetFt: 2.9, widthFt: 2.2, bottomFt: 2.2, topFt: 8.5 }]);
-  addWindowFt(ffWalls, 12.2, 2.9, FF_Y, 2.2, 8.5, 2.2, 'z');
-  // Right end wall (RED side, xFt=30.0) with high clerestory window
-  addWallFt(ffWalls, 30.0, 0, 30.0, 5.8, FF_Y, stairHeadH, mats.whiteWall, [{ offsetFt: 2.9, widthFt: 3.2, bottomFt: 5.5, topFt: 8.8 }]);
-  addWindowFt(ffWalls, 30.0, 2.9, FF_Y, 5.5, 8.8, 3.2, 'z');
-  // Front Terrace-facing enclosure wall (zFt=5.8) with Dedicated Walnut Staircase Door (xFt=14.3) & Stair Flight Window (xFt=23.0)
-  addWallFt(ffWalls, 12.2, 5.8, 30.0, 5.8, FF_Y, stairHeadH, mats.whiteWall, [
-    { offsetFt: 2.1, widthFt: 3.4, bottomFt: 0, topFt: 8.0 },
-    { offsetFt: 10.8, widthFt: 8.5, bottomFt: 2.8, topFt: 8.5 }
-  ]);
-  addDoorFt(ffWalls, 'ff_stair_door', 'Staircase Terrace Door', 14.3, 5.8, FF_Y, 3.4, 'x', 1);
-  addWindowFt(ffWalls, 23.0, 5.8, FF_Y, 2.8, 8.5, 8.5, 'x');
+  // Modern Exterior Cladding & Warm Lighting on Stair Wing & Terrace Wall (white + charcoal stone + walnut fins)
+  addBox(ffWalls, ft(1.4), ft(FF_H_FT), ft(1.2), px(30.8), FF_Y + ft(FF_H_FT / 2), pz(5.7), mats.charcoalStone);
+  addBox(ffWalls, ft(2.2), ft(FF_H_FT - 0.3), 0.1, px(17.5), FF_Y + ft(FF_H_FT / 2), pz(6.22), mats.walnutSlat);
+  addBox(ffWalls, 0.1, ft(FF_H_FT - 0.3), ft(2.4), px(16.38), FF_Y + ft(FF_H_FT / 2), pz(15.2), mats.walnutSlat);
+  addBox(ffWalls, ft(2.4), ft(FF_H_FT - 0.3), 0.1, px(13.0), FF_Y + ft(FF_H_FT / 2), pz(-0.36), mats.walnutSlat);
+  addBox(ffWalls, 0.04, 0.04, ft(4.2), px(16.4), FF_Y + 0.03, pz(11.5), mats.ledWarm, { castShadow: false });
+  addBox(ffWalls, 0.12, 0.28, 0.1, px(16.38), FF_Y + ft(5.4), pz(9.0), mats.blackMetal);
+  addBox(ffWalls, 0.08, 0.08, 0.08, px(16.38), FF_Y + ft(5.6), pz(9.0), mats.ledWarm, { castShadow: false });
+  addBox(ffWalls, 0.12, 0.28, 0.1, px(16.38), FF_Y + ft(5.4), pz(13.8), mats.blackMetal);
+  addBox(ffWalls, 0.08, 0.08, 0.08, px(16.38), FF_Y + ft(5.6), pz(13.8), mats.ledWarm, { castShadow: false });
 
-  // Integrated Modern Exterior Cladding & Warm Lighting on Staircase Enclosure
-  addBox(ffWalls, ft(1.4), ft(stairHeadH), ft(1.2), px(29.8), FF_Y + ft(stairHeadH / 2), pz(5.7), mats.charcoalStone);
-  addBox(ffWalls, ft(2.2), ft(stairHeadH - 0.3), 0.1, px(17.3), FF_Y + ft(stairHeadH / 2), pz(6.22), mats.walnutSlat);
-  addBox(ffWalls, ft(2.4), ft(stairHeadH - 0.3), 0.1, px(14.5), FF_Y + ft(stairHeadH / 2), pz(-0.36), mats.walnutSlat);
-  addBox(ffWalls, ft(3.8), 0.04, 0.04, px(14.3), FF_Y + 0.03, pz(6.25), mats.ledWarm, { castShadow: false });
-  addLight(firstFloorGroup, px(14.3), FF_Y + ft(9.5), pz(2.9), 1.4, 7.5);
-  addLight(firstFloorGroup, px(22.5), FF_Y + ft(9.5), pz(2.9), 1.4, 8.5);
-  // Warm exterior sconces flanking the Staircase Terrace Door
-  addBox(ffWalls, 0.12, 0.28, 0.1, px(12.3), FF_Y + ft(5.2), pz(6.2), mats.blackMetal);
-  addBox(ffWalls, 0.1, 0.08, 0.08, px(12.3), FF_Y + ft(5.4), pz(6.2), mats.ledWarm, { castShadow: false });
-  addBox(ffWalls, 0.12, 0.28, 0.1, px(16.2), FF_Y + ft(5.2), pz(6.2), mats.blackMetal);
-  addBox(ffWalls, 0.1, 0.08, 0.08, px(16.2), FF_Y + ft(5.4), pz(6.2), mats.ledWarm, { castShadow: false });
+  // Upper Stair Hall / Gallery Interior Furnishings & Lighting
+  addLight(firstFloorGroup, px(8.5), FF_Y + ft(9.6), pz(11.5), 1.8, 9.5);
+  addLight(firstFloorGroup, px(22.5), FF_Y + ft(9.6), pz(2.9), 1.5, 8.5);
+  addBox(firstFloorGroup, ft(8.5), 0.02, ft(6.5), px(8.5), FF_Y + 0.015, pz(11.5), mats.rug, { castShadow: false });
+  addBox(firstFloorGroup, ft(5.5), ft(2.6), ft(1.4), px(7.0), FF_Y + ft(1.3), pz(18.0), mats.walnutWood, { collide: true });
+  addBox(firstFloorGroup, ft(3.2), ft(2.2), 0.03, px(7.0), FF_Y + ft(5.8), pz(18.62), mats.artMountain);
+  addBox(firstFloorGroup, ft(2.6), ft(1.5), ft(2.6), px(2.5), FF_Y + ft(0.75), pz(16.2), mats.creamFabric, { rounded: true, collide: true });
+  addBox(firstFloorGroup, ft(8.0), 0.03, 0.04, px(8.5), FF_Y + ft(10.75), pz(6.0), mats.ledWarm, { castShadow: false });
+  addBox(firstFloorGroup, ft(8.0), 0.03, 0.04, px(8.5), FF_Y + ft(10.75), pz(17.0), mats.ledWarm, { castShadow: false });
+  addPlant(firstFloorGroup, px(14.5), FF_Y, pz(17.4), 0.85);
 
   // 1F Bedroom Furnishings
   addLight(firstFloorGroup, px(8), FF_Y + ft(9.5), pz(27.5), 1.8, 9.5);
@@ -864,38 +896,36 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(firstFloorGroup, ft(7.0), ft(1.4), ft(6.8), px(4.2), FF_Y + ft(0.7), pz(27.5), mats.creamFabric, { rounded: true, collide: true });
   addBox(firstFloorGroup, ft(8.5), ft(9.0), ft(2.0), px(8.0), FF_Y + ft(4.5), pz(34.6), mats.smokedGlass);
 
-  // Open Terrace Parapet & Frameless Glass Balustrade aligned strictly FLUSH with Ground Floor & 1F Bedroom Wall Planes
+  // Open Terrace Parapet & Frameless Glass Balustrade aligned strictly FLUSH with Ground Floor & Upper Building Wall Planes
   addBox(ffWalls, ft(25.2), ft(1.2), WALL_T, px(28.6), FF_Y + ft(0.6), pz(36.0), mats.whiteWall, { collide: true });
   addBox(ffWalls, ft(25.2), ft(2.2), 0.03, px(28.6), FF_Y + ft(2.3), pz(36.0), mats.glass, { castShadow: false });
   addBox(ffWalls, ft(25.2), 0.05, 0.06, px(28.6), FF_Y + ft(3.4), pz(36.0), mats.blackMetal);
   addBox(ffWalls, WALL_T, ft(3.3), ft(34.125), px(42.0), FF_Y + ft(1.65), pz(16.7375), mats.whiteWall, { collide: true }); // RED Right parapet flush into Portal Pier
-  addBox(ffWalls, ft(12.525), ft(3.3), WALL_T, px(5.9375), FF_Y + ft(1.65), pz(0.0), mats.whiteWall, { collide: true }); // BLUE Back parapet Left
-  addBox(ffWalls, ft(12.325), ft(3.3), WALL_T, px(36.1625), FF_Y + ft(1.65), pz(0.0), mats.whiteWall, { collide: true }); // BLUE Back parapet Right
-  addBox(ffWalls, WALL_T, ft(3.3), ft(19.325), px(0.0), FF_Y + ft(1.65), pz(9.3375), mats.whiteWall, { collide: true }); // YELLOW Left parapet flush into 1F Bedroom wall!
+  addBox(ffWalls, ft(11.325), ft(3.3), WALL_T, px(36.6625), FF_Y + ft(1.65), pz(0.0), mats.whiteWall, { collide: true }); // BLUE Back parapet Right (xFt: 31..42)
 
   // Open Terrace Outdoor Lounge Sofa + Coffee Table + Planters
   addBox(firstFloorGroup, ft(2.8), ft(1.3), ft(8.5), px(26.5), FF_Y + ft(0.65), pz(27.0), mats.creamFabric, { rounded: true, collide: true });
   addBox(firstFloorGroup, ft(6.5), ft(1.3), ft(2.8), px(29.8), FF_Y + ft(0.65), pz(24.2), mats.creamFabric, { rounded: true, collide: true });
   addBox(firstFloorGroup, ft(3.2), ft(1.1), ft(3.2), px(30.2), FF_Y + ft(0.55), pz(28.2), mats.walnutWood, { rounded: true });
   [18, 24, 30, 39].forEach((fx) => addPlant(firstFloorGroup, px(fx), FF_Y, pz(34.2), 0.9));
-  addPlant(firstFloorGroup, px(2.5), FF_Y, pz(2.5), 0.85);
-  addPlant(firstFloorGroup, px(2.5), FF_Y, pz(16.5), 0.85);
+  addPlant(firstFloorGroup, px(39.8), FF_Y, pz(2.5), 0.9);
+  addPlant(firstFloorGroup, px(18.0), FF_Y, pz(16.5), 0.85);
 
   // ========================
-  // 6. ROOF GROUP (ONE UNIFIED ROOF DATUM AT ROOF_Y TYING 1F BEDROOM + FRONT PORTAL + STAIR HEAD)
+  // 6. ROOF GROUP (ONE MONOLITHIC ROOF AT ROOF_Y OVER LEFT WING + STAIR BAY + FRONT BALCONY PORTAL!)
   // ========================
-  // 1F Bedroom + Continuous Front Balcony Canopy share exact ROOF_Y (no vertical step, no floating canopy!)
-  addBox(roofGroup, ft(16.675), ft(0.8), ft(17.75), px(8.0), ROOF_Y + ft(0.4), pz(27.525), mats.whiteWall);
+  // 1) Continuous Left Wing Roof Slab spanning FULL depth from BLUE Back (-0.35) to GREEN Front (36.35) — ZERO courtyard notch!
+  addBox(roofGroup, ft(16.7), ft(0.8), ft(36.7), px(8.0), ROOF_Y + ft(0.4), pz(18.0), mats.whiteWall);
+  // 2) Connected Front Balcony Canopy (xFt: 16.0..42.35, zFt: 22.0..36.35) anchored flush into Left Wing Roof & Front-Right Portal Pier
   addBox(roofGroup, ft(26.05), ft(0.8), ft(14.4), px(29.3), ROOF_Y + ft(0.4), pz(29.2), mats.whiteWall);
-  // Continuous seamless Front Roof Fascia Band across xFt: -0.35..42.35 unifying Bedroom + Balcony Portal
-  addBox(roofGroup, ft(42.7), ft(0.82), ft(0.6), px(21.0), ROOF_Y + ft(0.41), pz(36.25), mats.whiteWall);
+  addBox(roofGroup, ft(42.7), ft(0.82), ft(0.6), px(21.0), ROOF_Y + ft(0.41), pz(36.25), mats.whiteWall); // Continuous Front Fascia Beam
   addBox(roofGroup, ft(25.2), 0.04, ft(13.6), px(28.9), ROOF_Y - 0.02, pz(29.1), mats.walnutSlat, { castShadow: false });
   addBox(roofGroup, ft(25.2), 0.03, 0.04, px(28.9), ROOF_Y - 0.02, pz(35.95), mats.ledWarm, { castShadow: false });
   addLight(roofGroup, px(29), ROOF_Y - 0.45, pz(30), 1.4, 9.0);
-  // Staircase Enclosure Architectural Roof Slab aligned cleanly to the exact same ROOF_Y datum!
-  addBox(roofGroup, ft(18.8), ft(0.8), ft(7.4), px(21.1), ROOF_Y + ft(0.4), pz(3.3), mats.whiteWall);
-  addBox(roofGroup, ft(17.8), 0.04, ft(6.6), px(21.1), ROOF_Y - 0.02, pz(3.5), mats.walnutSlat, { castShadow: false });
-  addBox(roofGroup, ft(17.8), 0.03, 0.04, px(21.1), ROOF_Y - 0.02, pz(6.85), mats.ledWarm, { castShadow: false });
+  // 3) Connected Staircase Enclosure Roof Slab (xFt: 16.0..31.4, zFt: -0.35..6.8) welded seamlessly onto Left Wing Roof at xFt=16.0!
+  addBox(roofGroup, ft(15.4), ft(0.8), ft(7.15), px(23.7), ROOF_Y + ft(0.4), pz(3.225), mats.whiteWall);
+  addBox(roofGroup, ft(14.8), 0.04, ft(6.4), px(23.4), ROOF_Y - 0.02, pz(3.4), mats.walnutSlat, { castShadow: false });
+  addBox(roofGroup, ft(14.8), 0.03, 0.04, px(23.4), ROOF_Y - 0.02, pz(6.6), mats.ledWarm, { castShadow: false });
 
   // ========================
   // 7. 3D ORIENTATION STRIPS (GREEN=FRONT, RED=RIGHT, YELLOW=LEFT, BLUE=BACK)

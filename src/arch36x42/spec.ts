@@ -218,11 +218,11 @@ export const ROOMS_36X42: RoomSpec[] = [
     floor: 1,
     x1Ft: 16,
     x2Ft: 42,
-    z1Ft: 0,
+    z1Ft: 6,
     z2Ft: 36,
-    dimLabel: `26'-0" × 36'-0" + 16'-0" × 19'-0" landing`,
-    areaSqFt: 1044,
-    notes: 'Full L-shaped Open Terrace around the 1F Bedroom (over Stair Landing, Hall, Kitchen, Dining & Carport) with covered walnut-soffit front balcony.',
+    dimLabel: `26'-0" × 30'-2" + 11'-0" × 5'-8" rear`,
+    areaSqFt: 846,
+    notes: 'Continuous Open Terrace wrapped directly around the connected L-shaped 1F Building (1F Bedroom + Upper Stair Hall), with covered walnut-soffit front balcony.',
     camOrbit: [px(32.0), FF_Y + ft(8.5), pz(42.0)],
     camTarget: [px(26.0), FF_Y + ft(3.0), pz(20.0)],
     fpsPos: [px(28.0), FF_Y, pz(30.0)],
@@ -254,7 +254,7 @@ export const QC_AUDIT_ITEMS = [
   {
     category: 'Staircase Clearances',
     status: 'pass',
-    detail: 'Straight-flight staircase along BLUE (Back) wall (X: 29.5\'→16.5\', Z: 0.65\'..5.15\', 16 risers) enclosed inside a modern 11\'-0" high stairwell vestibule (X: 12.2\'..30.0\', Z: 0\'..5.8\') aligned to the unified ROOF_Y datum with 4\'-0" covered landing, walnut-slat cantilevered roof, warm LED step lighting, glass/black metal handrail & premium terrace door.'
+    detail: 'Straight-flight staircase along BLUE (Back) wall (X: 29.5\'→16.5\', Z: 0.65\'..5.15\', 16 risers) rises directly into the connected Upper Stair Hall (X: 0..16\', Z: 0..19\') linking the 1F Bedroom and Open Terrace inside one unified 11\'-0" roofed two-storey wing.'
   },
   {
     category: 'Conflicting / Reconciled Dimensions (Flagged)',

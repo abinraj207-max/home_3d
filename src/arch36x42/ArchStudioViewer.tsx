@@ -216,7 +216,10 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         }
       }
       if (fl === 1 && pos.x >= px(0) && pos.x <= px(42) && pos.z >= pz(0) && pos.z <= pz(36)) {
-        return `Open Terrace & Stair Landing (26'-0" × 36'-0" + 16'-0" × 19'-0" landing)`;
+        if (pos.x <= px(16) || pos.z <= pz(5.8)) {
+          return `Upper Stair Hall & Landing (16'-0" × 19'-0" Connected)`;
+        }
+        return `Open Terrace & Balcony (26'-0" × 30'-2")`;
       }
       return pos.z > pz(36) ? 'Exterior Front (GREEN)' : 'Compound Setback';
     }
