@@ -52,8 +52,9 @@ export interface StairRamp {
   maxX: number;
   minZ: number;
   maxZ: number;
-  xStart: number;
-  xEnd: number;
+  axis: 'x' | 'z' | 'flat';
+  start: number;
+  end: number;
   yStart: number;
   yEnd: number;
 }
@@ -144,6 +145,7 @@ export function buildHouse36x42(): House36x42BuildResult {
     darkWood: new THREE.MeshStandardMaterial({ map: createWoodGrainTexture({ base: '#462916', dark: '#241207' }), roughness: 0.46, metalness: 0.08 }),
     marbleFloor: new THREE.MeshPhysicalMaterial({ map: lightMarbleTex, roughness: 0.16, metalness: 0.04, clearcoat: 0.55, clearcoatRoughness: 0.14 }),
     darkMarble: new THREE.MeshPhysicalMaterial({ map: darkMarbleTex, roughness: 0.18, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.12 }),
+    darkGranite: new THREE.MeshPhysicalMaterial({ map: darkMarbleTex, color: 0x3b3e44, roughness: 0.14, metalness: 0.08, clearcoat: 0.72, clearcoatRoughness: 0.1 }),
     featureMarble: new THREE.MeshPhysicalMaterial({ map: featureMarbleTex, roughness: 0.18, metalness: 0.05, clearcoat: 0.55, clearcoatRoughness: 0.14 }),
     terraceTile: new THREE.MeshStandardMaterial({ map: createMarbleTexture({ base: '#4d4c49', vein: '#696661', vein2: '#393836', tiles: 4, repeat: 4 }), roughness: 0.62, metalness: 0.05 }),
     charcoalMatte: new THREE.MeshPhysicalMaterial({ color: 0x323438, roughness: 0.36, metalness: 0.08, clearcoat: 0.25 }),
@@ -1149,12 +1151,12 @@ export function buildHouse36x42(): House36x42BuildResult {
   // 5. FIRST FLOOR (ONE UNIFIED CONNECTED BUILDING: 1F BEDROOM + UPPER STAIR HALL + STAIR ENCLOSURE + OPEN TERRACE)
   // ========================
   // A) Unified First-Floor Structural Slab (mats.whiteWall, flush with GF walls: -0.325..42.325 x -0.325..36.325)
-  //    Strictly leaves ONLY the staircase opening (xFt: 16.5..29.5, zFt: 0.3..5.6) cut out!
+  //    Strictly leaves ONLY the L-stairwell upper opening (xFt: 16.5..30.8, zFt: 0.3..5.6) cut out!
   const ffSlabCoreH = ft(SLAB_T_FT - 0.06);
   const ffSlabCoreY = ft(GF_H_FT) + ffSlabCoreH / 2;
   addBox(firstFloorGroup, ft(42.65), ffSlabCoreH, ft(30.725), px(21.0), ffSlabCoreY, pz(20.9625), mats.whiteWall, { collide: true, castShadow: false });
   addBox(firstFloorGroup, ft(16.825), ffSlabCoreH, ft(5.925), px(8.0875), ffSlabCoreY, pz(2.6375), mats.whiteWall, { collide: true, castShadow: false });
-  addBox(firstFloorGroup, ft(12.825), ffSlabCoreH, ft(5.925), px(35.9125), ffSlabCoreY, pz(2.6375), mats.whiteWall, { collide: true, castShadow: false });
+  addBox(firstFloorGroup, ft(11.525), ffSlabCoreH, ft(5.925), px(36.5625), ffSlabCoreY, pz(2.6375), mats.whiteWall, { collide: true, castShadow: false });
 
   // B) Finished Top Floor Surfaces laid continuously at FF_Y (0.06ft wear layer, zero gaps or Z-fighting)
   const ffTopH = ft(0.06);
@@ -1164,8 +1166,6 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(firstFloorGroup, ft(11.0), ffTopH, ft(5.8), px(36.5), ffTopY, pz(2.9), mats.terraceTile, { castShadow: false });
   // Connected Indoor Marble Floor spanning UNINTERRUPTED through both 1F Bedroom (zFt: 19..36) AND Upper Stair Hall (zFt: 0..19)
   addBox(firstFloorGroup, ft(16.0), ffTopH, ft(36.0), px(8.0), ffTopY, pz(18.0), mats.marbleFloor, { castShadow: false });
-  // Floor edge trim inside enclosed stair shaft around xFt: 29.5..31.0 (zFt: 0..5.8)
-  addBox(firstFloorGroup, ft(1.5), ffTopH, ft(5.8), px(30.25), ffTopY, pz(2.9), mats.marbleFloor, { castShadow: false });
 
   // C) UNIFIED FIRST FLOOR ARCHITECTURAL WALLS (ONE CONNECTED L-SHAPED TWO-STOREY BUILDING!)
   //    Aligned 100% directly above GF load-bearing walls: YELLOW xFt=0, BLUE zFt=0, GREEN zFt=36, Div zFt=19, East xFt=16, StairEnd xFt=31.0
@@ -1223,11 +1223,28 @@ export function buildHouse36x42(): House36x42BuildResult {
   addWindowFt(ffWalls, 23.5, 5.8, FF_Y, 2.8, 8.5, 9.0, 'x');
   addWindowSunshade(ffWalls, 23.5, 5.8, FF_Y, 9.0, 2.8, 8.5, 'x', 1, 2.5, 2);
 
-  // Bridge return handrail between Stair Top Landing Post (16.5, 5.20) & Enclosure Wall Corner (16.0, 5.80)
-  addBox(firstFloorGroup, ft(0.55), ft(3.2), 0.03, px(16.25), FF_Y + ft(1.6), pz(5.2), mats.glass, { castShadow: false });
-  addBox(firstFloorGroup, ft(0.58), 0.05, 0.05, px(16.25), FF_Y + ft(3.25), pz(5.2), mats.blackMetal);
-  addBox(firstFloorGroup, 0.04, ft(3.2), ft(0.6), px(16.0), FF_Y + ft(1.6), pz(5.5), mats.glass, { castShadow: false });
-  addBox(firstFloorGroup, 0.05, 0.05, ft(0.62), px(16.0), FF_Y + ft(3.25), pz(5.5), mats.blackMetal);
+  // Bridge return handrail between Flight 2 Top Post (16.5, 4.75) & Enclosure Wall Corner (16.0, 5.45)
+  addBox(firstFloorGroup, ft(0.55), ft(3.2), 0.03, px(16.25), FF_Y + ft(1.6), pz(4.75), mats.glass, { castShadow: false });
+  addBox(firstFloorGroup, ft(0.58), 0.055, 0.065, px(16.25), FF_Y + ft(3.25), pz(4.75), mats.darkTeak);
+  addBox(firstFloorGroup, 0.04, ft(3.2), ft(0.75), px(16.0), FF_Y + ft(1.6), pz(5.12), mats.glass, { castShadow: false });
+  addBox(firstFloorGroup, 0.065, 0.055, ft(0.78), px(16.0), FF_Y + ft(3.25), pz(5.12), mats.darkTeak);
+  // Stylish False Ceiling, Concealed 3000K LEDs, Coffered Wooden Trim & Cascading Chandelier over L-Stairwell Shaft
+  addFalseCeilingCove(firstFloorGroup, 23.5, 2.9, 13.6, 4.8, FF_H_FT, FF_Y);
+  addBox(firstFloorGroup, ft(10.0), 0.04, ft(2.6), px(23.5), ROOF_Y - ft(0.08), pz(2.9), mats.darkTeak, { castShadow: false });
+  [18.5, 22.0, 25.5, 28.8].forEach((lx) => {
+    addBox(firstFloorGroup, 0.16, 0.03, 0.16, px(lx), ROOF_Y - ft(0.1), pz(2.9), mats.ledBright, { castShadow: false });
+  });
+  // Cascading 3-globe chandelier hanging cleanly into the Quarter-Turn Landing stairwell void
+  [
+    { dx: -0.45, dz: -0.35, drop: 4.5 },
+    { dx: 0.35, dz: 0.25, drop: 6.2 },
+    { dx: -0.1, dz: 0.5, drop: 7.8 }
+  ].forEach((g) => {
+    addBox(firstFloorGroup, 0.015, ft(g.drop), 0.015, px(28.5) + g.dx, ROOF_Y - ft(g.drop / 2), pz(2.65) + g.dz, mats.blackMetal);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), mats.ledBright);
+    orb.position.set(px(28.5) + g.dx, ROOF_Y - ft(g.drop), pz(2.65) + g.dz);
+    firstFloorGroup.add(orb);
+  });
 
   // Structural Front-Right Balcony Portal Pier (xFt: 41.72, zFt: 33.8..36.325)
   // Physically connects Continuous FF Slab + RED Terrace Parapet up to Unified Front Roof Canopy!
@@ -1486,67 +1503,149 @@ export function buildHouse36x42(): House36x42BuildResult {
   buildOrientationStripes();
 
   function buildStraightHallStaircase() {
-    // Straight flight inside BLUE (Back) stairwell bay (zFt: 0.65..5.15), rising Leftward from xFt=29.5 (GF) to flush landing at xFt=16.5 (FF_Y)
-    const steps = 16;
-    const xStart = px(29.5);
-    const xEnd = px(16.5);
-    const run = Math.abs(xEnd - xStart);
-    const stepW = run / steps;
+    // EXACT L-SHAPED QUARTER-TURN STAIRCASE (17 Equal 8.29" Risers Total):
+    // 1) Flight 1: Exactly 3 straight granite steps going North/Back (-Z: zFt=7.15 -> 4.75 along xFt: 26.5..30.5)
+    // 2) Quarter-Turn Landing: 4'-1" x 4'-2" platform at Back-Right corner (xFt: 26.5..30.6, zFt: 0.55..4.75) at 4/17*FF_Y
+    // 3) 90° LEFT Turn -> Flight 2: All 12 remaining steps climb Leftward (-X: xFt=26.5 -> 16.5 along zFt: 0.58..4.72) to FF_Y!
+    const totalRisers = 17;
+    const f1W = ft(4.0);
+    const f1Cx = px(28.5);
+    const f1Depth = ft(0.8);
 
-    for (let i = 0; i < steps; i++) {
-      const sx = xStart - (i + 0.5) * stepW;
-      const sy = ((i + 1) / steps) * FF_Y;
-      addBox(groundFloorGroup, stepW + 0.02, 0.08, ft(4.5), sx, sy - 0.04, pz(2.9), mats.featureMarble, { rounded: true });
-      addBox(groundFloorGroup, 0.025, 0.022, ft(4.3), sx + stepW / 2, sy - 0.085, pz(2.9), mats.ledWarm, { castShadow: false });
+    // Flight 1 — Exactly 3 Straight Granite Steps + Warm 3000K Step LEDs
+    for (let i = 0; i < 3; i++) {
+      const sz = pz(7.15 - (i + 0.5) * 0.8);
+      const sy = ((i + 1) / totalRisers) * FF_Y;
+      addBox(groundFloorGroup, f1W, 0.085, f1Depth + 0.03, f1Cx, sy - 0.042, sz, mats.darkGranite, { rounded: true });
+      addBox(groundFloorGroup, f1W - 0.06, 0.024, 0.026, f1Cx, sy - 0.09, sz + f1Depth / 2, mats.ledWarm, { castShadow: false });
+      // Solid riser skirt under each step
+      addBox(groundFloorGroup, f1W - 0.04, FF_Y / totalRisers - 0.02, 0.04, f1Cx, sy - FF_Y / (totalRisers * 2), sz + f1Depth / 2 - 0.04, mats.beigeWall);
     }
 
-    // Sloped tempered glass + dark teak wooden top handrail over black metal posts along open stair edge (zFt = 5.20)
-    const slopeLen = Math.hypot(run, FF_Y);
-    const slopeAng = Math.atan2(FF_Y, run);
-    const railGroup = new THREE.Group();
-    railGroup.position.set((xStart + xEnd) / 2, FF_Y / 2, pz(5.2));
-    railGroup.rotation.z = -slopeAng;
-    groundFloorGroup.add(railGroup);
-    addBox(railGroup, slopeLen, 0.95, 0.03, 0, 0.52, 0, mats.glass, { castShadow: false });
-    addBox(railGroup, slopeLen, 0.055, 0.065, 0, 1.0, 0, mats.darkTeak); // Luxury natural teak top handrail
-    addBox(railGroup, slopeLen, 0.03, 0.04, 0, 0.08, 0, mats.blackMetal);
-    addBox(groundFloorGroup, 0.06, ft(3.3), 0.06, xStart, ft(1.65), pz(5.2), mats.blackMetal);
-    addBox(groundFloorGroup, 0.06, ft(3.3), 0.06, xEnd, FF_Y + ft(1.65), pz(5.2), mats.blackMetal);
+    // Quarter-Turn Corner Landing (xFt: 26.5..30.6, zFt: 0.55..4.75, elevation 4/17 * FF_Y)
+    const landY = (4 / totalRisers) * FF_Y;
+    addBox(groundFloorGroup, ft(4.15), 0.14, ft(4.2), px(28.55), landY - 0.07, pz(2.65), mats.darkGranite, { rounded: true });
+    addBox(groundFloorGroup, 0.026, 0.024, ft(4.0), px(26.52), landY - 0.14, pz(2.65), mats.ledWarm, { castShadow: false });
+    addBox(groundFloorGroup, ft(4.05), landY - 0.14, ft(4.1), px(28.55), (landY - 0.14) / 2, pz(2.65), mats.beigeWall, { collide: true });
 
-    // Matching wooden grab handrail along BLUE back wall inside staircase + stepped sconces + family photo gallery wall!
-    const wallRail = new THREE.Group();
-    wallRail.position.set((xStart + xEnd) / 2, FF_Y / 2, pz(0.5));
-    wallRail.rotation.z = -slopeAng;
-    groundFloorGroup.add(wallRail);
-    addBox(wallRail, slopeLen, 0.05, 0.05, 0, 0.95, 0, mats.darkTeak);
-    for (let p = 0; p < 6; p++) {
-      const fx = xStart - (p + 1) * (run / 7);
-      const fy = ((p + 1) / 7) * FF_Y + ft(4.5);
-      addFramedArt(groundFloorGroup, fx, fy, pz(0.42), 1.4, 1.75, 'x', photoMats[p % photoMats.length]);
-    }
-    for (let l = 0; l < 4; l++) {
-      const lx = xStart - (l + 0.8) * (run / 4.2);
-      const ly = ((l + 0.8) / 4.2) * FF_Y + ft(2.8);
-      addWallSconce(groundFloorGroup, lx, ly, pz(0.44));
+    // Flight 2 — 90° LEFT Turn: 12 Steps continuing Leftward (-X from xFt=26.5 to flush top at xFt=16.5)
+    const f2Steps = 12;
+    const f2XStart = px(26.5);
+    const f2XEnd = px(16.5);
+    const f2Run = Math.abs(f2XStart - f2XEnd);
+    const f2StepW = f2Run / f2Steps;
+    for (let j = 0; j < f2Steps; j++) {
+      const sx = f2XStart - (j + 0.5) * f2StepW;
+      const sy = ((j + 5) / totalRisers) * FF_Y;
+      addBox(groundFloorGroup, f2StepW + 0.03, 0.085, ft(4.15), sx, sy - 0.042, pz(2.65), mats.darkGranite, { rounded: true });
+      addBox(groundFloorGroup, 0.026, 0.024, ft(3.95), sx + f2StepW / 2, sy - 0.09, pz(2.65), mats.ledWarm, { castShadow: false });
     }
 
-    // Walnut slat framing & under-stair illuminated pebble planter bed
-    addBox(groundFloorGroup, ft(1.4), ft(10.5), 0.05, px(17.0), ft(5.25), pz(5.3), mats.walnutSlat);
-    addBox(groundFloorGroup, ft(6.2), ft(0.75), ft(4.4), px(20.0), ft(0.375), pz(2.9), mats.charcoalMatte, { collide: true });
-    addBox(groundFloorGroup, ft(5.9), 0.04, ft(4.1), px(20.0), ft(0.76), pz(2.9), mats.quartz, { castShadow: false });
-    addBox(groundFloorGroup, 0.03, 0.02, ft(4.3), px(23.1), 0.04, pz(2.9), mats.ledWarm, { castShadow: false });
-    [18.2, 20.0, 21.8].forEach((pxFt) => addPlant(groundFloorGroup, px(pxFt), ft(0.78), pz(2.9), 0.72));
+    // Premium Glass Railings + Black Metal Supports + Natural Teak Wooden Handrails
+    // A) Flight 1 Left Glass Balustrade (xFt = 26.5, zFt: 4.75 -> 7.15) + Entry Posts
+    const f1Run = pz(7.15) - pz(4.75);
+    const f1Rise = landY;
+    const f1Len = Math.hypot(f1Run, f1Rise);
+    const f1Ang = Math.atan2(f1Rise, f1Run);
+    const railF1 = new THREE.Group();
+    railF1.position.set(px(26.5), f1Rise / 2, (pz(7.15) + pz(4.75)) / 2);
+    railF1.rotation.x = f1Ang;
+    groundFloorGroup.add(railF1);
+    addBox(railF1, 0.03, 0.92, f1Len, 0, 0.5, 0, mats.glass, { castShadow: false });
+    addBox(railF1, 0.065, 0.055, f1Len + 0.04, 0, 0.98, 0, mats.darkTeak);
+    addBox(groundFloorGroup, 0.06, ft(3.2), 0.06, px(26.5), ft(1.6), pz(7.15), mats.blackMetal);
+    addBox(groundFloorGroup, 0.06, ft(3.2), 0.06, px(30.52), ft(1.6), pz(7.15), mats.blackMetal);
+    addBox(groundFloorGroup, 0.06, ft(3.2), 0.06, px(26.5), landY + ft(1.6), pz(4.75), mats.blackMetal);
 
-    stairRamps.push({
-      minX: px(16.3),
-      maxX: px(29.8),
-      minZ: pz(0.4),
-      maxZ: pz(5.3),
-      xStart: px(29.5),
-      xEnd: px(16.5),
-      yStart: GF_Y,
-      yEnd: FF_Y
+    // B) Flight 2 Inner Hall Glass Balustrade (zFt = 4.75, xFt: 26.5 -> 16.5) + Top Post
+    const f2Rise = FF_Y - landY;
+    const f2Len = Math.hypot(f2Run, f2Rise);
+    const f2Ang = Math.atan2(f2Rise, f2Run);
+    const railF2 = new THREE.Group();
+    railF2.position.set((f2XStart + f2XEnd) / 2, (landY + FF_Y) / 2, pz(4.75));
+    railF2.rotation.z = -f2Ang;
+    groundFloorGroup.add(railF2);
+    addBox(railF2, f2Len, 0.94, 0.03, 0, 0.52, 0, mats.glass, { castShadow: false });
+    addBox(railF2, f2Len, 0.055, 0.065, 0, 1.0, 0, mats.darkTeak);
+    addBox(railF2, f2Len, 0.03, 0.04, 0, 0.08, 0, mats.blackMetal);
+    addBox(groundFloorGroup, 0.06, ft(3.3), 0.06, f2XEnd, FF_Y + ft(1.65), pz(4.75), mats.blackMetal);
+
+    // C) Wall-Mounted Natural Wooden Grab Handrails (BLUE Back wall + RED Landing side)
+    const wallRailF2 = new THREE.Group();
+    wallRailF2.position.set((f2XStart + f2XEnd) / 2, (landY + FF_Y) / 2, pz(0.5));
+    wallRailF2.rotation.z = -f2Ang;
+    groundFloorGroup.add(wallRailF2);
+    addBox(wallRailF2, f2Len, 0.05, 0.05, 0, 0.95, 0, mats.darkTeak);
+    addBox(groundFloorGroup, 0.05, 0.05, ft(4.1), px(30.52), landY + ft(3.0), pz(2.65), mats.darkTeak);
+
+    // D) Cream Walls, Wooden Vertical Slat Panels, Illuminated Decorative Niches, Photo Frames, Sconces & Plants!
+    // Tall vertical teak wood slat accents at Landing Corner & Top Flight arrival
+    addBox(groundFloorGroup, ft(4.0), ft(10.5), 0.05, px(28.5), ft(5.25), pz(0.42), mats.walnutSlat);
+    addBox(groundFloorGroup, ft(1.4), ft(10.5), 0.05, px(16.8), ft(5.25), pz(4.9), mats.walnutSlat);
+    // Recessed Illuminated Decorative Wall Niche 1 (Landing East Wall xFt=30.58) with golden vase
+    addBox(groundFloorGroup, 0.14, ft(2.8), ft(2.4), px(30.56), landY + ft(4.8), pz(2.65), mats.charcoalMatte);
+    addBox(groundFloorGroup, 0.04, 0.025, ft(2.2), px(30.54), landY + ft(6.15), pz(2.65), mats.ledWarm, { castShadow: false });
+    const nVase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 0.36, 14), mats.brass);
+    nVase.position.set(px(30.52), landY + ft(3.9), pz(2.65));
+    groundFloorGroup.add(nVase);
+    // Recessed Illuminated Decorative Wall Niche 2 (Mid-Flight North BLUE Wall xFt=21.0)
+    addBox(groundFloorGroup, ft(2.8), ft(2.2), 0.14, px(21.0), ft(10.2), pz(0.44), mats.charcoalMatte);
+    addBox(groundFloorGroup, ft(2.6), 0.025, 0.04, px(21.0), ft(11.25), pz(0.48), mats.ledWarm, { castShadow: false });
+    // Staggered Family Photo Frames & Modern Warm Wall Sconces along staircase wall
+    for (let p = 0; p < 5; p++) {
+      const fx = f2XStart - (p + 0.7) * (f2Run / 5.5);
+      const fy = landY + ((p + 0.7) / 5.5) * f2Rise + ft(4.2);
+      addFramedArt(groundFloorGroup, fx, fy, pz(0.42), 1.35, 1.7, 'x', photoMats[p % photoMats.length]);
+    }
+    addFramedArt(groundFloorGroup, px(28.5), landY + ft(5.4), pz(0.46), 2.2, 2.8, 'x', mats.artMountain);
+    [29.5, 25.2, 21.5, 18.0].forEach((sx, idx) => {
+      const ly = idx === 0 ? landY + ft(5.4) : landY + (idx / 3) * f2Rise + ft(3.0);
+      addWallSconce(groundFloorGroup, px(sx), ly, pz(0.46));
     });
+
+    // Under-Stair Illuminated Marble Pebble Garden + Indoor Plants (under Flight 2, clear of Flight 1 & Dining!)
+    addBox(groundFloorGroup, ft(7.6), ft(0.75), ft(3.9), px(21.0), ft(0.375), pz(2.65), mats.charcoalMatte, { collide: true });
+    addBox(groundFloorGroup, ft(7.3), 0.04, ft(3.6), px(21.0), ft(0.76), pz(2.65), mats.quartz, { castShadow: false });
+    addBox(groundFloorGroup, 0.03, 0.02, ft(3.8), px(24.85), 0.04, pz(2.65), mats.ledWarm, { castShadow: false });
+    [18.2, 21.0, 23.8].forEach((pxFt) => addPlant(groundFloorGroup, px(pxFt), ft(0.78), pz(2.65), 0.72));
+    addPlant(groundFloorGroup, px(25.4), 0, pz(7.0), 0.92, mats.brass); // Entry accent indoor palm beside Step 1
+
+    // Register 2-flight + Quarter-Turn Landing FPS traversal ramps!
+    stairRamps.push(
+      {
+        minX: px(26.5),
+        maxX: px(30.8),
+        minZ: pz(4.75),
+        maxZ: pz(7.35),
+        axis: 'z',
+        start: pz(7.15),
+        end: pz(4.75),
+        yStart: GF_Y,
+        yEnd: (3 / totalRisers) * FF_Y
+      },
+      {
+        minX: px(26.5),
+        maxX: px(30.8),
+        minZ: pz(0.4),
+        maxZ: pz(4.75),
+        axis: 'flat',
+        start: 0,
+        end: 1,
+        yStart: landY,
+        yEnd: landY
+      },
+      {
+        minX: px(16.3),
+        maxX: px(26.5),
+        minZ: pz(0.4),
+        maxZ: pz(4.85),
+        axis: 'x',
+        start: f2XStart,
+        end: f2XEnd,
+        yStart: landY,
+        yEnd: FF_Y
+      }
+    );
   }
 
   function buildOrientationStripes() {

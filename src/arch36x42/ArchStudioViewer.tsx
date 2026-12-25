@@ -162,11 +162,13 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     function getFloorY(x: number, z: number, curY: number): number {
       for (const ramp of house.stairRamps) {
         if (x >= ramp.minX && x <= ramp.maxX && z >= ramp.minZ && z <= ramp.maxZ) {
-          const t = THREE.MathUtils.clamp((x - ramp.xStart) / (ramp.xEnd - ramp.xStart), 0, 1);
+          if (ramp.axis === 'flat') return ramp.yStart;
+          const coord = ramp.axis === 'x' ? x : z;
+          const t = THREE.MathUtils.clamp((coord - ramp.start) / (ramp.end - ramp.start), 0, 1);
           return ramp.yStart + (ramp.yEnd - ramp.yStart) * t;
         }
       }
-      const inStairHole = x >= px(16.5) && x <= px(29.5) && z >= pz(0.0) && z <= pz(5.6);
+      const inStairHole = x >= px(16.5) && x <= px(30.8) && z >= pz(0.2) && z <= pz(5.6);
       const onFF = x >= px(0) && x <= px(42) && z >= pz(0) && z <= pz(36) && !inStairHole;
       if (curY >= FF_Y - 0.9 && onFF) return FF_Y;
       if (x >= px(0) && x <= px(42) && z >= pz(0) && z <= pz(36)) return GF_Y;
@@ -449,11 +451,11 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
       house.roofGroup.visible = true;
       setShowRoof(true);
       setActiveFloor2D(0);
-      fpsFeetPos.set(px(30.4), GF_Y, pz(2.9));
+      fpsFeetPos.set(px(28.5), GF_Y, pz(9.5));
       velY = 0;
       grounded = true;
-      yaw = Math.PI * 0.5;
-      pitch = 0.14;
+      yaw = 0;
+      pitch = 0.08;
       setNavModeInternal('fps');
     }
 

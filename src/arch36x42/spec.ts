@@ -299,24 +299,24 @@ export const ROOMS_36X42: RoomSpec[] = [
 
 export const STAIRCASE_SPEC: RoomSpec = {
   id: 'gf_staircase',
-  name: 'Staircase & Family Gallery',
+  name: 'L-Shaped Quarter-Turn Staircase',
   floor: 0,
   x1Ft: 16.5,
-  x2Ft: 30.5,
+  x2Ft: 30.8,
   z1Ft: 0,
-  z2Ft: 5.8,
-  dimLabel: `13'-0" run × 4'-6" wide (16 risers)`,
-  areaSqFt: 72,
-  notes: 'Marble steps with 3000K step LEDs, dark teak wooden top handrail over tempered glass, warm wall sconces & staggered family photo gallery wall.',
-  camOrbit: [px(29.8), ft(5.2), pz(8.5)],
-  camTarget: [px(21.0), ft(5.8), pz(2.8)],
-  fpsPos: [px(30.2), GF_Y, pz(2.9)],
-  fpsYaw: Math.PI * 0.5,
+  z2Ft: 7.4,
+  dimLabel: `3 straight + landing + 90° LEFT (12 steps)`,
+  areaSqFt: 84,
+  notes: '3 straight dark-granite entry steps (-Z) to 4\'-1"×4\'-2" corner landing, turning 90° LEFT (-X) up 12 steps to FF_Y. Step LEDs, glass railing, wooden handrails, illuminated niches, photo gallery, chandelier & pebble garden.',
+  camOrbit: [px(26.5), ft(5.8), pz(13.5)],
+  camTarget: [px(23.5), ft(5.0), pz(3.5)],
+  fpsPos: [px(28.5), GF_Y, pz(9.5)],
+  fpsYaw: 0,
   interiorViews: [
-    { label: 'View 1 · Bottom Climb', pos: [px(29.8), ft(4.8), pz(2.9)], target: [px(17.0), ft(9.5), pz(2.9)] },
-    { label: 'View 2 · Photo Gallery Wall', pos: [px(23.5), ft(6.5), pz(4.8)], target: [px(23.0), ft(6.8), pz(0.4)] },
-    { label: 'View 3 · Top Down Landing', pos: [px(14.2), FF_Y + ft(5.2), pz(2.9)], target: [px(28.5), ft(2.5), pz(2.9)] },
-    { label: 'View 4 · Pebble Planter Base', pos: [px(23.5), ft(4.2), pz(10.5)], target: [px(21.0), ft(3.8), pz(2.8)] }
+    { label: 'View 1 · Front (3-Step & Turn)', pos: [px(28.5), ft(4.8), pz(12.2)], target: [px(28.5), ft(4.0), pz(2.6)] },
+    { label: 'View 2 · Side (Gallery & Niches)', pos: [px(21.5), ft(6.2), pz(11.0)], target: [px(23.5), ft(6.2), pz(1.5)] },
+    { label: 'View 3 · Top (Stairwell Plan)', pos: [px(23.5), ROOF_Y - ft(0.8), pz(3.2)], target: [px(24.0), ft(2.5), pz(3.2)] },
+    { label: 'View 4 · Upper Arrival (1F)', pos: [px(13.0), FF_Y + ft(5.0), pz(2.9)], target: [px(28.0), ft(4.0), pz(2.6)] }
   ]
 };
 
@@ -344,7 +344,7 @@ export const QC_AUDIT_ITEMS = [
   {
     category: 'Staircase Clearances',
     status: 'pass',
-    detail: 'Straight-flight staircase along BLUE (Back) wall (X: 29.5\'→16.5\', Z: 0.65\'..5.15\', 16 risers) rises directly into the connected Upper Stair Hall (X: 0..16\', Z: 0..19\') linking the 1F Bedroom and Open Terrace inside one unified 11\'-0" roofed two-storey wing.'
+    detail: 'L-shaped quarter-turn staircase: 3 straight dark-granite entry steps (-Z, Z: 7.15\'→4.75\') rising to a 4\'-1"×4\'-2" corner landing (4/17*FF_Y), turning 90° LEFT (-X) across 12 treads (10.0" tread, 8.29" rise) directly onto Upper Stair Hall (X: 16.5\', FF_Y). Clear of Dining Arch (4\'-10" clear), Bed 2, Kitchen & Hall.'
   },
   {
     category: 'Conflicting / Reconciled Dimensions (Flagged)',

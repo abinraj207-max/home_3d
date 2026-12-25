@@ -118,30 +118,62 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ floor, selectedRoomId,
           );
         })}
 
-        {/* Straight Staircase along BLUE (Back) edge inside Hall (xFt: 16.5..29.5, zFt: 0.65..5.15) */}
+        {/* L-Shaped Quarter-Turn Staircase: 3 straight steps UP (-Z), Landing, then 90° LEFT (-X) */}
         <g>
+          {/* Flight 1: 3 straight steps */}
           <rect
-            x={pad + 16.5 * scale}
-            y={pad + 0.65 * scale}
-            width={13.0 * scale}
-            height={4.5 * scale}
-            fill="rgba(242, 183, 107, 0.16)"
+            x={pad + 26.5 * scale}
+            y={pad + 4.75 * scale}
+            width={4.1 * scale}
+            height={2.4 * scale}
+            fill="rgba(242, 183, 107, 0.18)"
             stroke="#f2b76b"
             strokeWidth="1.2"
           />
-          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (
+          {[5.55, 6.35].map((zLine) => (
             <line
-              key={i}
-              x1={pad + (17.2 + i * 1.0) * scale}
-              y1={pad + 0.65 * scale}
-              x2={pad + (17.2 + i * 1.0) * scale}
-              y2={pad + 5.15 * scale}
+              key={zLine}
+              x1={pad + 26.5 * scale}
+              y1={pad + zLine * scale}
+              x2={pad + 30.6 * scale}
+              y2={pad + zLine * scale}
               stroke="#ffdba8"
               strokeWidth="0.9"
             />
           ))}
-          <text x={pad + 23.0 * scale} y={pad + 3.2 * scale} textAnchor="middle" fill="#ffdba8" fontSize="6.5" fontWeight="700">
-            STAIRS {floor === 0 ? 'UP ←' : 'DN →'}
+          {/* Quarter-Turn Corner Landing */}
+          <rect
+            x={pad + 26.5 * scale}
+            y={pad + 0.55 * scale}
+            width={4.1 * scale}
+            height={4.2 * scale}
+            fill="rgba(242, 183, 107, 0.25)"
+            stroke="#f2b76b"
+            strokeWidth="1.2"
+          />
+          {/* Flight 2: Remaining 12 steps turning 90° LEFT (-X) */}
+          <rect
+            x={pad + 16.5 * scale}
+            y={pad + 0.58 * scale}
+            width={10.0 * scale}
+            height={4.15 * scale}
+            fill="rgba(242, 183, 107, 0.16)"
+            stroke="#f2b76b"
+            strokeWidth="1.2"
+          />
+          {Array.from({ length: 11 }, (_, i) => (
+            <line
+              key={i}
+              x1={pad + (17.33 + i * (10.0 / 12)) * scale}
+              y1={pad + 0.58 * scale}
+              x2={pad + (17.33 + i * (10.0 / 12)) * scale}
+              y2={pad + 4.73 * scale}
+              stroke="#ffdba8"
+              strokeWidth="0.9"
+            />
+          ))}
+          <text x={pad + 21.5 * scale} y={pad + 3.0 * scale} textAnchor="middle" fill="#ffdba8" fontSize="6.0" fontWeight="700">
+            {floor === 0 ? 'L-TURN UP ←' : 'DN → L-TURN'}
           </text>
         </g>
       </svg>
