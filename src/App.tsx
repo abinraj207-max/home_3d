@@ -67,9 +67,9 @@ export const App: React.FC = () => {
         featured.className = 'featured-arch-banner';
         featured.innerHTML = `
           <div>
-            <span class="hero-eyebrow">NEW · REACT + TYPESCRIPT ARCHITECTURAL STUDIO</span>
-            <h3>36&apos;-0&quot; × 42&apos;-0&quot; Premium Modern Residence (Strict 4-Side Orientation)</h3>
-            <p>Verified floor plan with Master 17&apos;×16&apos;, Private Attached Bath 8&apos;×16&apos;, Room 11&apos;×13&apos;, Open Sitout 7&apos;×18&apos;, Hall 28&apos;×15&apos;, Dog-Leg Staircase, 1F Bedroom + Open Terrace, Cutaway, Exploded View &amp; QC Audit.</p>
+            <span class="hero-eyebrow">FEATURED · ARCHITECTURAL 3D STUDIO</span>
+            <h3>36&apos;-0&quot; × 42&apos;-0&quot; Premium Modern Residence (G + 1 Connected Villa)</h3>
+            <p>Full two-storey interactive model with Tamil Nadu sun-shading pergola, elevated rooftop water tank &amp; 3ft parapet, complete 3000K luxury interiors (36 room views), enclosed staircase, compound wall toggle, Cutaway &amp; FPS Walkthrough.</p>
           </div>
           <button class="launch-3d-btn featured-launch-btn">Open 36&apos; × 42&apos; Architectural Studio →</button>
         `;

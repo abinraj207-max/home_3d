@@ -167,8 +167,6 @@ export function mountHomePage(container, { models, onSelectModel }) {
       </div>
       <div class="catalog-filters" id="catalog-filters">
         <button class="filter-pill active" data-filter="all">All Models (${models.length})</button>
-        <button class="filter-pill" data-filter="duplex">G+1 Villas</button>
-        <button class="filter-pill" data-filter="single">Single Floor / Room</button>
       </div>
     </header>
 
