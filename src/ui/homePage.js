@@ -1,280 +1,393 @@
-function getModelIllustration(modelId) {
-  if (modelId === 'arch-36x42') {
-    return `
-      <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#172033"/><stop offset="100%" stop-color="#2c3d59"/>
-          </linearGradient>
-        </defs>
-        <rect width="360" height="180" fill="url(#skyA)"/>
-        <rect x="0" y="142" width="360" height="38" fill="#141923"/>
-        <!-- Front-Left Stone Tower + Double Crown -->
-        <rect x="44" y="24" width="24" height="118" fill="#4f5258"/>
-        <line x1="56" y1="26" x2="56" y2="140" stroke="#ffc77d" stroke-width="2"/>
-        <rect x="40" y="20" width="96" height="6" fill="#f4efe7"/>
-        <rect x="68" y="26" width="64" height="8" fill="#6b3e1f"/>
-        <!-- Main Connected White Villa Frame -->
-        <rect x="68" y="34" width="248" height="108" fill="#f2ede4"/>
-        <!-- 1F Left Bedroom Window + Chajja + Fin -->
-        <rect x="78" y="44" width="44" height="32" fill="#2a3548" stroke="#1b1e23" stroke-width="2"/>
-        <rect x="74" y="41" width="52" height="4" fill="#1b1e23"/>
-        <!-- 1F Open Balcony Pergola + Glass Railing -->
-        <rect x="142" y="42" width="166" height="42" fill="#1b2434"/>
-        <rect x="142" y="36" width="174" height="6" fill="#f4efe7"/>
-        <rect x="148" y="42" width="154" height="5" fill="#7c4722"/>
-        <rect x="142" y="72" width="166" height="14" fill="#9bc6db" fill-opacity="0.34" stroke="#1b1e23" stroke-width="1.2"/>
-        <!-- Extended Carport & Sitout Canopy -->
-        <rect x="140" y="88" width="178" height="6" fill="#f4efe7"/>
-        <rect x="142" y="94" width="172" height="3" fill="#ffca7a"/>
-        <!-- GF Master Window, Teak Screen, Sitout & Carport SUV -->
-        <rect x="76" y="98" width="44" height="32" fill="#2a3548" stroke="#1b1e23" stroke-width="2"/>
-        <rect x="122" y="94" width="18" height="46" fill="#6b3e1f"/>
-        <rect x="146" y="98" width="84" height="42" fill="#202530"/>
-        <rect x="178" y="106" width="22" height="32" fill="#8b552e"/>
-        <rect x="234" y="98" width="76" height="42" fill="#1c2028"/>
-        <rect x="248" y="118" width="48" height="18" rx="4" fill="#141820"/>
-        <!-- Front Compound Wall + Plaque "36" + Sliding Gate -->
-        <rect x="24" y="132" width="130" height="14" fill="#4f5258"/>
-        <rect x="154" y="128" width="18" height="18" fill="#3a3d42"/>
-        <rect x="158" y="133" width="10" height="6" fill="#ffc77d"/>
-        <rect x="174" y="132" width="144" height="14" fill="#6e4223" stroke="#1b1e23" stroke-width="1.2"/>
-      </svg>`;
-  }
-  if (modelId === 'model-1') {
-    return `
-      <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#1e273d"/><stop offset="100%" stop-color="#35415e"/>
-          </linearGradient>
-          <linearGradient id="glow1" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#f2b76b" stop-opacity="0.95"/><stop offset="100%" stop-color="#ffdba8" stop-opacity="0.5"/>
-          </linearGradient>
-        </defs>
-        <rect width="360" height="180" fill="url(#sky1)"/>
-        <rect x="0" y="142" width="360" height="38" fill="#18202c"/>
-        <!-- Villa G+1 silhouette -->
-        <rect x="52" y="92" width="110" height="50" fill="#e9e2d6"/>
-        <rect x="162" y="88" width="128" height="54" fill="#f3ede3"/>
-        <rect x="266" y="42" width="36" height="100" fill="#6f6e6a"/>
-        <!-- Upper Balcony & Wood Soffit -->
-        <rect x="56" y="42" width="210" height="46" fill="#ebe4d8"/>
-        <rect x="64" y="48" width="140" height="8" fill="#8f5b34"/>
-        <rect x="60" y="72" width="196" height="14" fill="#9bc3d9" fill-opacity="0.32" stroke="#1e2024" stroke-width="1.5"/>
-        <!-- Warm LED glows -->
-        <rect x="66" y="94" width="88" height="3" fill="url(#glow1)"/>
-        <rect x="174" y="98" width="44" height="44" fill="#8b5933" stroke="#1e2024" stroke-width="1.5"/>
-        <rect x="224" y="98" width="32" height="44" fill="#f2b76b" fill-opacity="0.35" stroke="#1e2024" stroke-width="1.5"/>
-        <!-- Carport SUV -->
-        <rect x="78" y="122" width="60" height="18" rx="5" fill="#232a35"/>
-        <circle cx="92" cy="141" r="5" fill="#111"/><circle cx="124" cy="141" r="5" fill="#111"/>
-        <!-- Compound wall & gate -->
-        <rect x="24" y="132" width="312" height="14" fill="#dcd5c9" fill-opacity="0.85"/>
-        <rect x="72" y="130" width="86" height="16" fill="#8f5b34" stroke="#1e2024" stroke-width="1.5"/>
-      </svg>`;
-  }
-  if (modelId === 'model-2') {
-    return `
-      <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="sky2d" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#13161e"/><stop offset="100%" stop-color="#262b38"/>
-          </linearGradient>
-        </defs>
-        <rect width="360" height="180" fill="url(#sky2d)"/>
-        <rect x="0" y="142" width="360" height="38" fill="#101218"/>
-        <!-- Obsidian Dark Villa G+1 -->
-        <rect x="46" y="42" width="268" height="100" fill="#2d3037"/>
-        <!-- Dark Stone Towers -->
-        <rect x="116" y="42" width="26" height="100" fill="#1f2024"/>
-        <rect x="280" y="42" width="34" height="100" fill="#1f2024"/>
-        <!-- Upper Walnut Louver Wings -->
-        <rect x="52" y="46" width="58" height="36" fill="#6f3e1d"/>
-        <rect x="242" y="46" width="36" height="36" fill="#6f3e1d"/>
-        <!-- Balcony Glass & LED Fascia -->
-        <rect x="142" y="54" width="96" height="28" fill="#f2b76b" fill-opacity="0.24" stroke="#14161a" stroke-width="1.5"/>
-        <rect x="42" y="84" width="276" height="3" fill="#f2b76b"/>
-        <rect x="56" y="38" width="248" height="3" fill="#f2b76b"/>
-        <!-- Walnut Main Door & Living Showcase Window -->
-        <rect x="150" y="96" width="40" height="44" fill="#7c4722" stroke="#f2b76b" stroke-width="1"/>
-        <rect x="206" y="94" width="66" height="42" fill="#f2b76b" fill-opacity="0.22" stroke="#14161a" stroke-width="1.5"/>
-        <ellipse cx="239" cy="110" rx="14" ry="5" fill="none" stroke="#ffd89c" stroke-width="1.5"/>
-        <!-- Dark SUV in Carport -->
-        <rect x="64" y="120" width="48" height="18" rx="4" fill="#14171d"/>
-        <rect x="140" y="140" width="60" height="3" fill="#f2b76b"/>
-      </svg>`;
-  }
-  if (modelId === 'model-5') {
-    return `
-      <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="sky5" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#27242c"/><stop offset="100%" stop-color="#3e3942"/>
-          </linearGradient>
-        </defs>
-        <rect width="360" height="180" fill="url(#sky5)"/>
-        <!-- Room Interior Perspective SVG -->
-        <polygon points="0,180 65,132 295,132 360,180" fill="#8b9096"/>
-        <rect x="65" y="28" width="230" height="104" fill="#8a6c70"/>
-        <polygon points="0,0 65,28 65,132 0,180" fill="#e6ded6"/>
-        <polygon points="360,0 295,28 295,132 360,180" fill="#dcd3ca"/>
-        <!-- Wash Alcove Doorway & Sink -->
-        <rect x="218" y="48" width="54" height="84" fill="#6d5357"/>
-        <rect x="234" y="88" width="22" height="12" rx="2" fill="#f7f5f0"/>
-        <!-- Grilled Window on East Wall -->
-        <rect x="306" y="46" width="38" height="62" fill="#9bd1db" fill-opacity="0.55" stroke="#fff" stroke-width="1.5"/>
-        <rect x="306" y="46" width="14" height="72" fill="#2a7a8c" fill-opacity="0.82"/>
-        <!-- Ceiling Fan & Tube Light -->
-        <rect x="135" y="42" width="70" height="4" rx="2" fill="#fff3dc"/>
-        <line x1="180" y1="0" x2="180" y2="16" stroke="#3a2419" stroke-width="3"/>
-        <line x1="145" y1="16" x2="215" y2="16" stroke="#4a2e20" stroke-width="4"/>
-        <!-- Color Swatches Strip (Paint Studio Indicator) -->
-        <circle cx="88" cy="152" r="9" fill="#ece4dc" stroke="#fff" stroke-width="1.5"/>
-        <circle cx="112" cy="152" r="9" fill="#8fa38e" stroke="#fff" stroke-width="1.5"/>
-        <circle cx="136" cy="152" r="9" fill="#4e7c86" stroke="#fff" stroke-width="1.5"/>
-        <circle cx="160" cy="152" r="9" fill="#8a6c70" stroke="#fff" stroke-width="1.5"/>
-        <circle cx="184" cy="152" r="9" fill="#b86b52" stroke="#fff" stroke-width="1.5"/>
-      </svg>`;
-  }
-  if (modelId === 'model-4') {
-    return `
-      <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#192a36"/><stop offset="100%" stop-color="#2c4654"/>
-          </linearGradient>
-        </defs>
-        <rect width="360" height="180" fill="url(#sky2)"/>
-        <rect x="0" y="142" width="360" height="38" fill="#17222b"/>
-        <!-- Sprawling Single Floor Pavilion -->
-        <rect x="34" y="76" width="292" height="10" fill="#f4efe7"/>
-        <rect x="42" y="86" width="276" height="5" fill="#8f5b34"/>
-        <rect x="46" y="91" width="95" height="51" fill="#eae2d6"/>
-        <!-- Central Courtyard Glass & Palm -->
-        <rect x="141" y="91" width="76" height="51" fill="#7fc8d6" fill-opacity="0.28" stroke="#1e2024" stroke-width="1.5"/>
-        <rect x="176" y="102" width="6" height="40" fill="#5a361b"/>
-        <circle cx="179" cy="96" r="14" fill="#4f833b" fill-opacity="0.85"/>
-        <rect x="217" y="91" width="98" height="51" fill="#f2ece1"/>
-        <rect x="234" y="98" width="44" height="44" fill="#8b5933"/>
-        <rect x="284" y="98" width="24" height="32" fill="#f2b76b" fill-opacity="0.4"/>
-        <rect x="46" y="138" width="268" height="4" fill="#f2b76b" fill-opacity="0.7"/>
-      </svg>`;
-  }
-  return `
-    <svg viewBox="0 0 360 180" class="card-svg" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1b2234"/><stop offset="100%" stop-color="#3a4966"/>
-        </linearGradient>
-      </defs>
-      <rect width="360" height="180" fill="url(#sky3)"/>
-      <rect x="0" y="142" width="360" height="38" fill="#182026"/>
-      <!-- Pitched Gable Roof & Wood Soffit -->
-      <polygon points="150,40 245,14 330,48 324,56 245,24 154,48" fill="#23262d"/>
-      <polygon points="156,48 245,24 320,54 320,142 156,142" fill="#ece3d5"/>
-      <!-- Tall Center Stone Tower -->
-      <rect x="226" y="28" width="24" height="114" fill="#5e5d59"/>
-      <!-- Sloped Double-Height Glass Curtain Wall + 3-Ring Chandelier -->
-      <polygon points="252,32 314,56 314,140 252,140" fill="#f2b76b" fill-opacity="0.32" stroke="#1e2024" stroke-width="2"/>
-      <ellipse cx="283" cy="64" rx="14" ry="4" fill="none" stroke="#ffe1ae" stroke-width="1.5"/>
-      <ellipse cx="283" cy="76" rx="10" ry="3.5" fill="none" stroke="#ffe1ae" stroke-width="1.5"/>
-      <!-- Iconic Curved White Balcony Ribbon -->
-      <path d="M52 94 L52 54 Q52 38 72 38 L226 38 L226 48 L74 48 Q64 48 64 56 L64 84 L226 84 L226 94 Z" fill="#f4efe7"/>
-      <rect x="64" y="68" width="160" height="16" fill="#9bc6db" fill-opacity="0.34" stroke="#1e2024" stroke-width="1.2"/>
-      <!-- Carport + SUV + Staggered LED Steps + Bonsai -->
-      <rect x="52" y="94" width="84" height="48" fill="#20242c"/>
-      <rect x="66" y="118" width="52" height="20" rx="5" fill="#13161c"/>
-      <rect x="148" y="96" width="38" height="40" fill="#8b5933"/>
-      <rect x="190" y="96" width="28" height="42" fill="#6f4120"/>
-      <rect x="144" y="136" width="48" height="3" fill="#f2b76b"/>
-      <rect x="140" y="140" width="56" height="3" fill="#f2b76b"/>
-      <circle cx="212" cy="118" r="11" fill="#5b7a3c"/>
-    </svg>`;
-}
-
 export function mountHomePage(container, { models, onSelectModel }) {
   container.innerHTML = '';
 
+  const model = models[0];
   const page = document.createElement('div');
-  page.className = 'catalog-page';
+  page.className = 'jn-site';
+
   page.innerHTML = `
-    <header class="catalog-header">
-      <div class="catalog-brand">
-        <div class="brand-mark">3D</div>
-        <div>
-          <h1>ArchVista 3D Home Studio</h1>
-          <p>Interactive Real-Time House Walkthroughs · Rotate, Open Doors & Walk in FPS</p>
+    <!-- TOP NAVBAR -->
+    <header class="jn-navbar">
+      <div class="jn-container jn-nav-inner">
+        <a href="#top" class="jn-brand">
+          <svg class="jn-logo-svg" viewBox="0 0 44 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 22L18 9L26 16L34 8L40 14" stroke="#9be642" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 17V30H35V14" stroke="#f4f7fb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="15" y="19" width="7" height="11" stroke="#9be642" stroke-width="1.8"/>
+          </svg>
+          <span class="jn-brand-text"><strong>JN</strong>Builders</span>
+        </a>
+
+        <nav class="jn-nav-links" aria-label="Main Navigation">
+          <a href="#top" class="jn-nav-link active">Home</a>
+          <a href="#jn-models" class="jn-nav-link">House Models</a>
+          <a href="#jn-services" class="jn-nav-link">Our Services</a>
+          <a href="#jn-models" class="jn-nav-link">Projects</a>
+          <a href="#jn-about" class="jn-nav-link">About</a>
+          <a href="#jn-contact" class="jn-nav-link">Contact</a>
+        </nav>
+
+        <div class="jn-nav-actions">
+          <a href="tel:+919876543210" class="jn-phone-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            +91 98765 43210
+          </a>
+          <button type="button" class="jn-lime-btn" data-open-quote>Get a Quote →</button>
         </div>
-      </div>
-      <div class="catalog-filters" id="catalog-filters">
-        <button class="filter-pill active" data-filter="all">Model Catalog (${models.length})</button>
       </div>
     </header>
 
-    <section class="catalog-hero">
-      <div class="hero-copy">
-        <span class="hero-eyebrow">INTERACTIVE ARCHITECTURAL 3D GALLERY</span>
-        <h2>Explore Your Custom 3D House Model</h2>
-        <p>Click Model 1 below to launch the interactive 3D studio. Inspect exterior Tamil Nadu sun-shading &amp; rooftop water tank, slice 2D/3D floors, switch <b>Day / Dusk / Night</b> lighting, toggle the compound wall, or climb the <b>3-step + 90° left L-staircase</b> in FPS Walkthrough mode.</p>
+    <!-- HERO SHOWCASE SECTION -->
+    <section class="jn-hero" id="top">
+      <div class="jn-hero-bg">
+        <img src="./images/hero-villa.jpg" alt="Modern Tropical Home Exterior" class="jn-hero-img" />
+        <div class="jn-hero-scrim"></div>
       </div>
-      <div class="hero-badges">
-        <div class="feature-chip"><span>360°</span> Orbit & Cutaway Plans</div>
-        <div class="feature-chip"><span>FPS</span> WASD + Mouse Look</div>
-        <div class="feature-chip"><span>E</span> Open Doors & Gates</div>
-        <div class="feature-chip"><span>CGI</span> Bloom & Reflections</div>
+
+      <div class="jn-container jn-hero-content">
+        <div class="jn-eyebrow-row">
+          <span>BUILD</span><span class="jn-pipe">|</span><span>DESIGN</span><span class="jn-pipe">|</span><span>DELIVER</span>
+          <span class="jn-eyebrow-line"></span>
+        </div>
+
+        <h1 class="jn-hero-title">
+          Build Your<br />
+          Dream Home<br />
+          with <span class="jn-lime-text">JN Builders</span>
+        </h1>
+
+        <p class="jn-hero-desc">
+          Modern, durable and customized homes. Explore our ready-to-build house models, view 3D designs and choose the one that fits your land and lifestyle.
+        </p>
+
+        <div class="jn-hero-btns">
+          <a href="#jn-models" class="jn-lime-btn jn-lime-btn-lg">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
+            </svg>
+            Explore House Models →
+          </a>
+          <button type="button" class="jn-ghost-btn jn-ghost-btn-lg" data-launch-3d>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>
+            </svg>
+            3D Walkthrough
+          </button>
+        </div>
       </div>
     </section>
 
-    <main class="catalog-grid" id="catalog-grid"></main>
+    <!-- 4-COLUMN FEATURE STRIP -->
+    <section class="jn-feature-strip" id="jn-about">
+      <div class="jn-container jn-strip-grid">
+        <div class="jn-strip-item" data-launch-3d>
+          <div class="jn-strip-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <div>
+            <strong>3D House Models</strong>
+            <span>Explore in Detail</span>
+          </div>
+        </div>
+
+        <div class="jn-strip-item" data-open-details>
+          <div class="jn-strip-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 11h11v10"/><path d="M14 3v8h7"/>
+            </svg>
+          </div>
+          <div>
+            <strong>Floor Plans</strong>
+            <span>2D &amp; 3D Layouts</span>
+          </div>
+        </div>
+
+        <div class="jn-strip-item" data-open-quote>
+          <div class="jn-strip-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+              <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+              <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+            </svg>
+          </div>
+          <div>
+            <strong>Customizable Designs</strong>
+            <span>Modify as You Need</span>
+          </div>
+        </div>
+
+        <div class="jn-strip-item" data-open-quote>
+          <div class="jn-strip-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+            </svg>
+          </div>
+          <div>
+            <strong>Quality Construction</strong>
+            <span>On-Time Delivery</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOUSE MODELS SECTION -->
+    <section class="jn-section" id="jn-models">
+      <div class="jn-container">
+        <div class="jn-section-head">
+          <div>
+            <span class="jn-section-eyebrow">OUR HOUSE MODELS</span>
+            <h2>Explore Ready House Designs</h2>
+          </div>
+          <button type="button" class="jn-link-arrow" data-launch-3d>Launch 3D Studio →</button>
+        </div>
+
+        <div class="jn-models-grid">
+          <!-- ACTIVE MODEL 01 -->
+          <article class="jn-model-card">
+            <div class="jn-model-media" data-launch-3d>
+              <img src="./images/hero-villa.jpg" alt="${model.name}" />
+              <span class="jn-model-pill">${model.code}</span>
+            </div>
+            <div class="jn-model-body">
+              <div class="jn-model-title-row">
+                <h3>${model.name}</h3>
+                <button type="button" class="jn-fav-btn" aria-label="Favorite model" title="Save to favorites">♡</button>
+              </div>
+              <div class="jn-model-specs">
+                <span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7v11m0-4h18m0 4v-8a2 2 0 0 0-2-2H7"/></svg>
+                  ${model.bedsBaths}
+                </span>
+                <span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                  ${model.plotSize}
+                </span>
+                <span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                  ${model.builtUp}
+                </span>
+              </div>
+              <div class="jn-model-actions">
+                <button type="button" class="jn-lime-btn jn-flex-1" data-open-details>View Details →</button>
+                <button type="button" class="jn-ghost-btn jn-flex-1" data-launch-3d>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                  View in 3D
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- CUSTOM PLOT CARD -->
+          <article class="jn-model-card jn-custom-card">
+            <div class="jn-model-media jn-custom-media" data-open-quote>
+              <img src="./images/cta-sketch.jpg" alt="Custom House Plan Architecture" />
+              <span class="jn-model-pill jn-pill-dark">Custom Plot</span>
+            </div>
+            <div class="jn-model-body">
+              <div class="jn-model-title-row">
+                <h3>Need a Custom Plan?</h3>
+              </div>
+              <p class="jn-custom-copy">
+                Share your plot dimensions, setback orientation, and room preferences — we tailor 2D architectural drawings, 3D sun-shading, and turnkey estimates to match your exact site.
+              </p>
+              <div class="jn-model-actions">
+                <button type="button" class="jn-lime-btn jn-flex-1" data-open-quote>Request Custom Quote →</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES SECTION -->
+    <section class="jn-section" id="jn-services">
+      <div class="jn-container">
+        <div class="jn-services-panel">
+          <div class="jn-services-intro">
+            <span class="jn-section-eyebrow">OUR SERVICES</span>
+            <h2>From Design to<br />Handover</h2>
+            <span class="jn-services-bar"></span>
+          </div>
+
+          <div class="jn-services-grid">
+            <div class="jn-service-tile" data-service="Architectural Design (2D / 3D)">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9be642" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+              <span>Architectural Design<br />(2D / 3D)</span>
+            </div>
+            <div class="jn-service-tile" data-service="Structural & Construction">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9be642" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <span>Structural &amp;<br />Construction</span>
+            </div>
+            <div class="jn-service-tile" data-service="Interior Design">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9be642" stroke-width="1.8"><path d="M5 10V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 10h18v7H3z"/><path d="M6 17v3M18 17v3"/></svg>
+              <span>Interior<br />Design</span>
+            </div>
+            <div class="jn-service-tile" data-service="Landscape & Elevation">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9be642" stroke-width="1.8"><path d="M12 22v-7"/><path d="M12 15a5 5 0 1 0-4.9-6A4 4 0 1 0 7 15h10a3.5 3.5 0 1 0-.4-6.97A5 5 0 0 0 12 15z"/></svg>
+              <span>Landscape &amp;<br />Elevation</span>
+            </div>
+            <div class="jn-service-tile" data-service="Turnkey Projects">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9be642" stroke-width="1.8"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>
+              <span>Turnkey<br />Projects</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONSULTATION CTA BANNER -->
+    <section class="jn-section jn-cta-wrap" id="jn-contact">
+      <div class="jn-container">
+        <div class="jn-cta-card">
+          <div class="jn-cta-sketch">
+            <img src="./images/cta-sketch.jpg" alt="Architectural Consultation Sketch" />
+            <div class="jn-cta-fade"></div>
+          </div>
+          <div class="jn-cta-body">
+            <span class="jn-cta-rule"></span>
+            <div>
+              <h2>Plan Your Dream Home Today</h2>
+              <p>Tell us your land size, requirements and budget. Our team will help you choose the best model and provide a custom quote.</p>
+            </div>
+          </div>
+          <button type="button" class="jn-lime-btn jn-lime-btn-lg jn-cta-btn" data-open-quote>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Book a Consultation →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETAILS MODAL & QUOTE MODAL (Hidden by default) -->
+    <div class="jn-modal-backdrop" id="jn-modal-backdrop" style="display:none;"></div>
   `;
+
   container.appendChild(page);
 
-  const gridEl = page.querySelector('#catalog-grid');
-  let activeFilter = 'all';
+  const backdrop = page.querySelector('#jn-modal-backdrop');
 
-  function renderCards() {
-    const filtered = activeFilter === 'all' ? models : models.filter((m) => m.category === activeFilter);
-    gridEl.innerHTML = '';
+  function closeModal() {
+    backdrop.style.display = 'none';
+    backdrop.innerHTML = '';
+  }
 
-    filtered.forEach((model) => {
-      const card = document.createElement('article');
-      card.className = 'model-card';
-      card.innerHTML = `
-        <div class="model-thumb">
-          ${getModelIllustration(model.id)}
-          <span class="model-code-badge">${model.code}</span>
-          <span class="model-floor-badge">${model.floorsLabel}</span>
-        </div>
-        <div class="model-body">
-          <h3>${model.name}</h3>
-          <p class="model-tagline">${model.tagline}</p>
-          <div class="model-specs">
-            <div class="spec-item"><span class="spec-label">Plot</span><span class="spec-val">${model.plotSize}</span></div>
-            <div class="spec-item"><span class="spec-label">Built-up</span><span class="spec-val">${model.builtUp}</span></div>
-            <div class="spec-item"><span class="spec-label">Layout</span><span class="spec-val">${model.bedsBaths}</span></div>
+  function openDetailsModal() {
+    backdrop.style.display = 'flex';
+    backdrop.innerHTML = `
+      <div class="jn-modal">
+        <div class="jn-modal-head">
+          <div>
+            <span class="jn-section-eyebrow">${model.code} · ARCHITECTURAL SPECIFICATION</span>
+            <h3>${model.name} (${model.plotSize})</h3>
           </div>
-          <ul class="model-highlights">
-            ${model.highlights.map((h) => `<li>${h}</li>`).join('')}
-          </ul>
-          <button class="launch-3d-btn">Explore ${model.code} in 3D →</button>
+          <button type="button" class="jn-ghost-btn" id="jn-close-modal">Close ✕</button>
         </div>
-      `;
-      card.addEventListener('click', () => onSelectModel?.(model.id));
-      gridEl.appendChild(card);
+        <p class="jn-modal-sub">${model.tagline}</p>
+        <div class="jn-spec-grid">
+          <div class="jn-spec-box"><strong>Ground Floor</strong><span>Master 17'×16' · Att. Bath 8'×16' (Private) · Room 11'×13' · Hall 28'×15' · Sitout 7'×18' · Kitchen · Dining · Carport</span></div>
+          <div class="jn-spec-box"><strong>First Floor &amp; Staircase</strong><span>Connected Upper Stair Hall · 1F Bedroom 17'×16' · 18-Blade Pergola Balcony · 3-step + 90° LEFT Granite L-Staircase</span></div>
+          <div class="jn-spec-box"><strong>Climate &amp; Rooftop</strong><span>Tamil Nadu Chajjas &amp; Teak Fins · 3000K Warm LEDs · 3'-0" Coping Parapet · Concealed RCC Overhead Water Tank</span></div>
+          <div class="jn-spec-box"><strong>4-Side Orientation</strong><span>GREEN = Front · RED = Right · YELLOW = Left · BLUE = Back · Compound Wall &amp; Sliding Gate "36"</span></div>
+        </div>
+        <ul class="jn-highlights-list">
+          ${model.highlights.map((h) => `<li>${h}</li>`).join('')}
+        </ul>
+        <div class="jn-modal-footer">
+          <button type="button" class="jn-ghost-btn" id="jn-quote-from-details">Request Custom Quote</button>
+          <button type="button" class="jn-lime-btn" id="jn-launch-from-details">Open Interactive 3D Studio →</button>
+        </div>
+      </div>
+    `;
+    backdrop.querySelector('#jn-close-modal').addEventListener('click', closeModal);
+    backdrop.querySelector('#jn-quote-from-details').addEventListener('click', () => openQuoteModal(model.name));
+    backdrop.querySelector('#jn-launch-from-details').addEventListener('click', () => {
+      closeModal();
+      onSelectModel?.(model.id);
     });
   }
 
-  page.querySelectorAll('.filter-pill').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      page.querySelectorAll('.filter-pill').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeFilter = btn.dataset.filter;
-      renderCards();
+  function openQuoteModal(preselectedService = 'Modern Tropical Home (36\' × 42\')') {
+    backdrop.style.display = 'flex';
+    backdrop.innerHTML = `
+      <div class="jn-modal">
+        <div class="jn-modal-head">
+          <div>
+            <span class="jn-section-eyebrow">JN BUILDERS · CONSULTATION</span>
+            <h3>Book a Consultation &amp; Quote</h3>
+          </div>
+          <button type="button" class="jn-ghost-btn" id="jn-close-modal">Close ✕</button>
+        </div>
+        <form id="jn-quote-form" class="jn-quote-form">
+          <div class="jn-form-row">
+            <label>Your Name<input type="text" required placeholder="e.g. Karthik / Abin" /></label>
+            <label>Phone / WhatsApp<input type="tel" required placeholder="+91 98765 43210" /></label>
+          </div>
+          <div class="jn-form-row">
+            <label>Plot Dimensions<input type="text" value="36' × 42' (Approx. 5.5–6 Cents)" /></label>
+            <label>Requirement / Service<input type="text" value="${preselectedService}" /></label>
+          </div>
+          <label>Project Notes &amp; Budget<textarea rows="3" placeholder="Tell us about your site location, preferred rooms, or timeline..."></textarea></label>
+          <div class="jn-modal-footer">
+            <button type="button" class="jn-ghost-btn" id="jn-cancel-quote">Cancel</button>
+            <button type="submit" class="jn-lime-btn">Submit Consultation Request →</button>
+          </div>
+        </form>
+      </div>
+    `;
+    backdrop.querySelector('#jn-close-modal').addEventListener('click', closeModal);
+    backdrop.querySelector('#jn-cancel-quote').addEventListener('click', closeModal);
+    backdrop.querySelector('#jn-quote-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      backdrop.querySelector('.jn-modal').innerHTML = `
+        <div class="jn-modal-head">
+          <div>
+            <span class="jn-section-eyebrow">REQUEST RECEIVED</span>
+            <h3>Thank You — JN Builders</h3>
+          </div>
+          <button type="button" class="jn-ghost-btn" id="jn-done-modal">Done</button>
+        </div>
+        <p class="jn-modal-sub">Your consultation request for <b>${preselectedService}</b> has been noted. You can explore the complete 3D model and floor plans anytime using <b>View in 3D</b>.</p>
+        <div class="jn-modal-footer">
+          <button type="button" class="jn-lime-btn" id="jn-open3d-after">Explore Model 01 in 3D →</button>
+        </div>
+      `;
+      backdrop.querySelector('#jn-done-modal').addEventListener('click', closeModal);
+      backdrop.querySelector('#jn-open3d-after').addEventListener('click', () => {
+        closeModal();
+        onSelectModel?.(model.id);
+      });
     });
+  }
+
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeModal();
   });
 
-  renderCards();
+  page.querySelectorAll('[data-launch-3d]').forEach((el) => {
+    el.addEventListener('click', () => onSelectModel?.(model.id));
+  });
+  page.querySelectorAll('[data-open-details]').forEach((el) => {
+    el.addEventListener('click', openDetailsModal);
+  });
+  page.querySelectorAll('[data-open-quote]').forEach((el) => {
+    el.addEventListener('click', () => openQuoteModal());
+  });
+  page.querySelectorAll('[data-service]').forEach((el) => {
+    el.addEventListener('click', () => openQuoteModal(el.getAttribute('data-service')));
+  });
+
+  const favBtn = page.querySelector('.jn-fav-btn');
+  favBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const active = favBtn.classList.toggle('active');
+    favBtn.textContent = active ? '♥' : '♡';
+  });
 
   return {
     dispose() {
