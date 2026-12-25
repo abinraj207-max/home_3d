@@ -137,6 +137,7 @@ export function buildHouse36x42(): House36x42BuildResult {
     ceiling: new THREE.MeshStandardMaterial({ color: 0xf6f2eb, roughness: 0.88 }),
     charcoalStone: new THREE.MeshStandardMaterial({ map: stonePair.map, bumpMap: stonePair.bumpMap, bumpScale: 0.045, color: 0x525458, roughness: 0.88, metalness: 0.06 }),
     walnutSlat: new THREE.MeshStandardMaterial({ map: walnutPair.map, bumpMap: walnutPair.bumpMap, bumpScale: 0.035, roughness: 0.48, metalness: 0.05 }),
+    darkTeak: new THREE.MeshStandardMaterial({ map: createWoodGrainTexture({ base: '#57331a', dark: '#2a1507' }), roughness: 0.42, metalness: 0.08 }),
     walnutWood: new THREE.MeshStandardMaterial({ map: createWoodGrainTexture({ base: '#6e4223', dark: '#3d220e' }), roughness: 0.44, metalness: 0.06 }),
     darkWood: new THREE.MeshStandardMaterial({ map: createWoodGrainTexture({ base: '#462916', dark: '#241207' }), roughness: 0.46, metalness: 0.08 }),
     marbleFloor: new THREE.MeshPhysicalMaterial({ map: lightMarbleTex, roughness: 0.16, metalness: 0.04, clearcoat: 0.55, clearcoatRoughness: 0.14 }),
@@ -611,7 +612,57 @@ export function buildHouse36x42(): House36x42BuildResult {
   };
   addWindowHood(wallGroups.wall_green_front, 8.0, GF_Y, 6.5, 1.5, 8.5, 0.65);
   addWindowHood(wallGroups.wall_ff_walls, 8.0, FF_Y, 6.0, 1.5, 8.5, 0.68);
-  addBox(wallGroups.wall_green_front, ft(4.0), ft(GF_H_FT), 0.14, px(13.8), ft(GF_H_FT / 2), pz(36.42), mats.walnutSlat); // GF Walnut Feature Panel
+  addBox(wallGroups.wall_green_front, ft(4.0), ft(GF_H_FT), 0.14, px(13.8), ft(GF_H_FT / 2), pz(36.42), mats.darkTeak); // GF Dark Teak Feature Louver Panel
+
+  // Reusable Tropical Sun-Shading Builder: Floating Off-White/Black-Alu Chajja + Concealed 3000K LED + Angled Dark Teak Vertical Fins
+  const addWindowSunshade = (
+    parent: THREE.Object3D,
+    centerFt: number,
+    wallFt: number,
+    baseY: number,
+    wFt: number,
+    bFt: number,
+    tFt: number,
+    axis: 'x' | 'z',
+    sideSign: 1 | -1,
+    projFt = 2.4,
+    finCount = 2
+  ) => {
+    const chajjaY = baseY + ft(tFt + 0.55);
+    const finH = ft(tFt - bFt + 0.85);
+    const finMidY = baseY + ft((bFt + tFt) / 2);
+    const chOff = wallFt + sideSign * (0.36 + projFt / 2);
+    const finPosFt = wallFt + sideSign * 0.85;
+
+    if (axis === 'x') {
+      // Floating horizontal chajja + matte black aluminium trim + teak soffit louvers + concealed 3000K LED
+      addBox(parent, ft(wFt + 1.5), ft(0.18), ft(projFt), px(centerFt), chajjaY, pz(chOff), mats.whiteWall);
+      addBox(parent, ft(wFt + 1.54), ft(0.2), 0.04, px(centerFt), chajjaY, pz(wallFt + sideSign * (0.36 + projFt)), mats.blackMetal);
+      addBox(parent, ft(wFt + 1.2), 0.04, ft(projFt * 0.72), px(centerFt), chajjaY - ft(0.1), pz(chOff), mats.darkTeak);
+      addBox(parent, ft(wFt + 1.1), 0.025, 0.03, px(centerFt), chajjaY - ft(0.11), pz(wallFt + sideSign * 0.48), mats.ledWarm, { castShadow: false });
+      for (const dir of [-1, 1] as const) {
+        for (let k = 0; k < finCount; k++) {
+          const fx = px(centerFt + dir * (wFt / 2 + 0.52 + k * 0.42));
+          const fin = addBox(parent, 0.07, finH, ft(1.05), fx, finMidY, pz(finPosFt), mats.darkTeak);
+          fin.rotation.y = sideSign * dir * 0.48;
+          addBox(parent, 0.08, 0.03, ft(1.06), fx, finMidY + finH / 2, pz(finPosFt), mats.blackMetal);
+        }
+      }
+    } else {
+      addBox(parent, ft(projFt), ft(0.18), ft(wFt + 1.5), px(chOff), chajjaY, pz(centerFt), mats.whiteWall);
+      addBox(parent, 0.04, ft(0.2), ft(wFt + 1.54), px(wallFt + sideSign * (0.36 + projFt)), chajjaY, pz(centerFt), mats.blackMetal);
+      addBox(parent, ft(projFt * 0.72), 0.04, ft(wFt + 1.2), px(chOff), chajjaY - ft(0.1), pz(centerFt), mats.darkTeak);
+      addBox(parent, 0.03, 0.025, ft(wFt + 1.1), px(wallFt + sideSign * 0.48), chajjaY - ft(0.11), pz(centerFt), mats.ledWarm, { castShadow: false });
+      for (const dir of [-1, 1] as const) {
+        for (let k = 0; k < finCount; k++) {
+          const fz = pz(centerFt + dir * (wFt / 2 + 0.52 + k * 0.42));
+          const fin = addBox(parent, ft(1.05), finH, 0.07, px(finPosFt), finMidY, fz, mats.darkTeak);
+          fin.rotation.y = -sideSign * dir * 0.48;
+          addBox(parent, ft(1.06), 0.03, 0.08, px(finPosFt), finMidY + finH / 2, fz, mats.blackMetal);
+        }
+      }
+    }
+  };
   // Front Raised White Lawn Planter Box in front of Master Bedroom (GREEN Front xFt: 3.8..15.8, zFt=37.4)
   addBox(exteriorGroup, ft(12.2), ft(1.1), ft(2.0), px(9.8), ft(0.55), pz(37.5), mats.whiteWall, { collide: true });
   addBox(exteriorGroup, ft(11.6), 0.04, 0.04, px(9.8), ft(1.12), pz(38.5), mats.ledWarm, { castShadow: false });
@@ -653,6 +704,7 @@ export function buildHouse36x42(): House36x42BuildResult {
     { offsetFt: 8.0, widthFt: 6.5, bottomFt: 1.5, topFt: 8.5 }
   ]);
   addWindowFt(wallGroups.wall_green_front, 8.0, 36, GF_Y, 1.5, 8.5, 6.5, 'x');
+  addWindowSunshade(wallGroups.wall_green_front, 8.0, 36, GF_Y, 6.5, 1.5, 8.5, 'x', 1, 2.8, 2);
   // Carport front-right structural pier aligned flush with RED & GREEN outer walls (supports 1F portal column above!)
   addBox(wallGroups.wall_green_front, ft(1.2), ft(GF_H_FT), ft(1.4), px(41.72), ft(GF_H_FT / 2), pz(35.62), mats.charcoalStone, { collide: true });
 
@@ -666,6 +718,9 @@ export function buildHouse36x42(): House36x42BuildResult {
   addWindowFt(wallGroups.wall_yellow_left, 0, 5.5, GF_Y, 2.0, 8.5, 5.5, 'z');
   addWindowFt(wallGroups.wall_yellow_left, 0, 15.0, GF_Y, 5.5, 8.5, 4.0, 'z');
   addWindowFt(wallGroups.wall_yellow_left, 0, 27.5, GF_Y, 1.5, 8.5, 6.5, 'z');
+  addWindowSunshade(wallGroups.wall_yellow_left, 5.5, 0, GF_Y, 5.5, 2.0, 8.5, 'z', -1, 2.3, 2);
+  addWindowSunshade(wallGroups.wall_yellow_left, 15.0, 0, GF_Y, 4.0, 5.5, 8.5, 'z', -1, 2.0, 1);
+  addWindowSunshade(wallGroups.wall_yellow_left, 27.5, 0, GF_Y, 6.5, 1.5, 8.5, 'z', -1, 2.5, 2);
 
   // C. BACK WALL (BLUE, zFt = 0, xFt: 0..42):
   //    Room 2 Window (xFt=6.5), Hall Stair Window (xFt=23), Dining Window (xFt=36.5)
@@ -677,6 +732,9 @@ export function buildHouse36x42(): House36x42BuildResult {
   addWindowFt(wallGroups.wall_blue_back, 6.5, 0, GF_Y, 2.0, 8.5, 5.0, 'x');
   addWindowFt(wallGroups.wall_blue_back, 23.0, 0, GF_Y, 2.5, 9.0, 5.0, 'x');
   addWindowFt(wallGroups.wall_blue_back, 36.5, 0, GF_Y, 2.5, 8.5, 5.5, 'x');
+  addWindowSunshade(wallGroups.wall_blue_back, 6.5, 0, GF_Y, 5.0, 2.0, 8.5, 'x', -1, 2.3, 2);
+  addWindowSunshade(wallGroups.wall_blue_back, 23.0, 0, GF_Y, 5.0, 2.5, 9.0, 'x', -1, 2.4, 2);
+  addWindowSunshade(wallGroups.wall_blue_back, 36.5, 0, GF_Y, 5.5, 2.5, 8.5, 'x', -1, 2.3, 2);
 
   // D. RIGHT WALL (RED, xFt = 42, zFt: 0..36):
   //    Dining Window (zFt=6), Kitchen Sink Window (zFt=18), Car Parking OPEN (zFt: 24..36)
@@ -686,6 +744,8 @@ export function buildHouse36x42(): House36x42BuildResult {
   ]);
   addWindowFt(wallGroups.wall_red_right, 42, 6.0, GF_Y, 2.0, 8.5, 6.0, 'z');
   addWindowFt(wallGroups.wall_red_right, 42, 18.0, GF_Y, 3.5, 8.0, 6.0, 'z');
+  addWindowSunshade(wallGroups.wall_red_right, 6.0, 42, GF_Y, 6.0, 2.0, 8.5, 'z', 1, 2.4, 2);
+  addWindowSunshade(wallGroups.wall_red_right, 18.0, 42, GF_Y, 6.0, 3.5, 8.0, 'z', 1, 2.4, 2);
 
   // E. GROUND FLOOR INTERIOR PARTITIONS
   const gfInt = wallGroups.wall_gf_interior;
@@ -831,13 +891,24 @@ export function buildHouse36x42(): House36x42BuildResult {
 
   buildStraightHallStaircase();
 
-  // CAR PARKING (xFt: 31..42, zFt: 24..36 — Front-Right GREEN-RED corner!)
+  // CAR PARKING + EXTENDED ENTRANCE CANOPY (xFt: 16..42.35, zFt: 24..40.5 — full vehicle + sitout sun & rain protection!)
   addLight(groundFloorGroup, px(36.5), ft(9.8), pz(30.0), 1.6, 8.5);
-  addBox(groundFloorGroup, ft(11), ft(0.25), ft(12), px(36.5), ft(10.8), pz(30.0), mats.ceiling);
-  addBox(groundFloorGroup, ft(6), 0.03, 0.05, px(36.5), ft(10.65), pz(26.0), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, ft(6), 0.03, 0.05, px(36.5), ft(10.65), pz(34.0), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.05, 0.03, ft(8), px(33.5), ft(10.65), pz(30.0), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.05, 0.03, ft(8), px(39.5), ft(10.65), pz(30.0), mats.ledWarm, { castShadow: false });
+  addLight(groundFloorGroup, px(36.5), ft(9.8), pz(37.5), 1.3, 7.0);
+  // Premium dark teak wooden ceiling inside Car Parking (zFt: 24..36) & cantilevered front hood (xFt: 16..42.35, zFt: 36..40.5)
+  addBox(groundFloorGroup, ft(11), ft(0.18), ft(12), px(36.5), ft(10.85), pz(30.0), mats.darkTeak, { castShadow: false });
+  addBox(groundFloorGroup, ft(26.35), ft(0.65), ft(4.5), px(29.175), FF_Y - ft(0.35), pz(38.25), mats.whiteWall); // Extended Sitout + Carport Canopy
+  addBox(groundFloorGroup, ft(25.8), ft(0.08), ft(4.1), px(29.175), FF_Y - ft(0.71), pz(38.25), mats.darkTeak, { castShadow: false });
+  addBox(groundFloorGroup, ft(26.4), ft(0.68), 0.05, px(29.175), FF_Y - ft(0.35), pz(40.52), mats.blackMetal); // Matte black aluminium fascia trim
+  addBox(groundFloorGroup, ft(25.6), 0.03, 0.04, px(29.175), FF_Y - ft(0.72), pz(40.38), mats.ledWarm, { castShadow: false }); // Concealed 3000K canopy strip
+  // Extended recessed 3000K LED ceiling loop & recessed downlight spots for Carport
+  addBox(groundFloorGroup, ft(6.6), 0.03, 0.05, px(36.5), ft(10.74), pz(25.8), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, ft(6.6), 0.03, 0.05, px(36.5), ft(10.74), pz(38.8), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.05, 0.03, ft(13.0), px(33.2), ft(10.74), pz(32.3), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.05, 0.03, ft(13.0), px(39.8), ft(10.74), pz(32.3), mats.ledWarm, { castShadow: false });
+  [33.8, 36.5, 39.2].forEach((cx) => {
+    addBox(groundFloorGroup, 0.16, 0.03, 0.16, px(cx), ft(10.74), pz(32.3), mats.ledBright, { castShadow: false });
+    addBox(groundFloorGroup, 0.16, 0.03, 0.16, px(cx), FF_Y - ft(0.73), pz(38.2), mats.ledBright, { castShadow: false });
+  });
   // SUV parked facing Front GREEN road
   addBox(groundFloorGroup, ft(6.2), ft(1.9), ft(13.8), px(36.5), ft(1.65), pz(30.8), mats.carPaint, { rounded: true, radius: 0.16 });
   addBox(groundFloorGroup, ft(5.3), ft(1.5), ft(7.2), px(36.5), ft(3.2), pz(30.1), mats.smokedGlass, { rounded: true, radius: 0.12 });
@@ -892,10 +963,13 @@ export function buildHouse36x42(): House36x42BuildResult {
   ]);
   addWindowFt(ffWalls, 0, 7.5, FF_Y, 2.0, 8.5, 5.5, 'z');
   addWindowFt(ffWalls, 0, 27.5, FF_Y, 1.5, 8.5, 6.0, 'z');
+  addWindowSunshade(ffWalls, 7.5, 0, FF_Y, 5.5, 2.0, 8.5, 'z', -1, 2.4, 2);
+  addWindowSunshade(ffWalls, 27.5, 0, FF_Y, 6.0, 1.5, 8.5, 'z', -1, 2.6, 2);
 
   // 2) Front Wall of 1F Bedroom (GREEN, zFt=36, xFt: 0..16)
   addWallFt(ffWalls, 0, 36, 16, 36, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 8.0, widthFt: 6.0, bottomFt: 1.5, topFt: 8.5 }]);
   addWindowFt(ffWalls, 8.0, 36, FF_Y, 1.5, 8.5, 6.0, 'x');
+  addWindowSunshade(ffWalls, 8.0, 36, FF_Y, 6.0, 1.5, 8.5, 'x', 1, 2.8, 2);
 
   // 3) Interior Partition between 1F Bedroom & Connected Upper Stair Hall (zFt=19, xFt: 0..16, aligned over GF Master/Bath wall)
   addWallFt(ffWalls, 0, 19, 16, 19, FF_Y, FF_H_FT, mats.beigeWall, [{ offsetFt: 12.0, widthFt: 3.5, bottomFt: 0, topFt: 7.5 }]);
@@ -920,16 +994,20 @@ export function buildHouse36x42(): House36x42BuildResult {
   ]);
   addWindowFt(ffWalls, 6.5, 0, FF_Y, 2.0, 8.5, 5.0, 'x');
   addWindowFt(ffWalls, 23.0, 0, FF_Y, 1.8, 8.5, 5.5, 'x');
+  addWindowSunshade(ffWalls, 6.5, 0, FF_Y, 5.0, 2.0, 8.5, 'x', -1, 2.3, 2);
+  addWindowSunshade(ffWalls, 23.0, 0, FF_Y, 5.5, 1.8, 8.5, 'x', -1, 2.4, 2);
 
   // 6) Staircase Enclosure East End Wall (RED side, xFt=31.0, zFt: 0..5.8) aligned strictly over GF Hall/Dining partition wall (xFt=31)!
   addWallFt(ffWalls, 31.0, 0, 31.0, 5.8, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 2.9, widthFt: 3.2, bottomFt: 5.5, topFt: 8.8 }]);
   addWindowFt(ffWalls, 31.0, 2.9, FF_Y, 5.5, 8.8, 3.2, 'z');
+  addWindowSunshade(ffWalls, 2.9, 31.0, FF_Y, 3.2, 5.5, 8.8, 'z', 1, 2.0, 1);
 
   // 7) Staircase Enclosure Front Terrace Wall (zFt=5.8, xFt: 16.0..31.0) meeting East Terrace Wall seamlessly at (16.0, 5.8)!
   addWallFt(ffWalls, 16.0, 5.8, 31.0, 5.8, FF_Y, FF_H_FT, mats.whiteWall, [
     { offsetFt: 7.5, widthFt: 9.0, bottomFt: 2.8, topFt: 8.5 }
   ]);
   addWindowFt(ffWalls, 23.5, 5.8, FF_Y, 2.8, 8.5, 9.0, 'x');
+  addWindowSunshade(ffWalls, 23.5, 5.8, FF_Y, 9.0, 2.8, 8.5, 'x', 1, 2.5, 2);
 
   // Bridge return handrail between Stair Top Landing Post (16.5, 5.20) & Enclosure Wall Corner (16.0, 5.80)
   addBox(firstFloorGroup, ft(0.55), ft(3.2), 0.03, px(16.25), FF_Y + ft(1.6), pz(5.2), mats.glass, { castShadow: false });
@@ -976,11 +1054,17 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(ffWalls, WALL_T, ft(3.3), ft(34.125), px(42.0), FF_Y + ft(1.65), pz(16.7375), mats.whiteWall, { collide: true }); // RED Right parapet flush into Portal Pier
   addBox(ffWalls, ft(11.325), ft(3.3), WALL_T, px(36.6625), FF_Y + ft(1.65), pz(0.0), mats.whiteWall, { collide: true }); // BLUE Back parapet Right (xFt: 31..42)
 
-  // Front Balcony Portal Outer Trim, Privacy Walnut Louvers & Front Facade Accent Lighting
+  // Front Balcony Portal Outer Trim, Privacy Adjustable-Look Louver Screens & Front Facade Accent Lighting
   addBox(ffWalls, ft(25.2), 0.04, 0.04, px(28.6), FF_Y - 0.06, pz(36.36), mats.ledWarm, { castShadow: false }); // Front slab under-glow
   addBox(ffWalls, ft(25.4), ft(0.18), 0.14, px(28.7), ROOF_Y - ft(0.09), pz(36.12), mats.charcoalMatte); // Upper dark portal reveal trim
-  addBox(ffWalls, ft(1.4), ft(FF_H_FT), 0.12, px(17.4), FF_Y + ft(FF_H_FT / 2), pz(35.85), mats.walnutSlat); // Front Balcony Left Privacy Fin
-  addBox(ffWalls, ft(1.4), ft(FF_H_FT), 0.12, px(39.8), FF_Y + ft(FF_H_FT / 2), pz(35.85), mats.walnutSlat); // Front Balcony Right Privacy Fin
+  // Adjustable-look horizontal WPC dark teak louvered sliding shutter frames at Balcony ends (preserving glass railing!)
+  [17.8, 39.2].forEach((bxFt) => {
+    addBox(ffWalls, ft(2.6), ft(FF_H_FT - 0.3), 0.06, px(bxFt), FF_Y + ft(FF_H_FT / 2), pz(35.5), mats.blackMetal);
+    for (let s = 0; s < 13; s++) {
+      const slat = addBox(ffWalls, ft(2.4), 0.04, 0.16, px(bxFt), FF_Y + ft(1.4 + s * 0.7), pz(35.5), mats.darkTeak);
+      slat.rotation.x = 0.42;
+    }
+  });
   // Open Terrace Outdoor Lounge Sofa + Coffee Table + Planters
   addBox(firstFloorGroup, ft(2.8), ft(1.3), ft(8.5), px(26.5), FF_Y + ft(0.65), pz(27.0), mats.creamFabric, { rounded: true, collide: true });
   addBox(firstFloorGroup, ft(6.5), ft(1.3), ft(2.8), px(29.8), FF_Y + ft(0.65), pz(24.2), mats.creamFabric, { rounded: true, collide: true });
@@ -990,24 +1074,50 @@ export function buildHouse36x42(): House36x42BuildResult {
   addPlant(firstFloorGroup, px(18.0), FF_Y, pz(16.5), 0.85);
 
   // ========================
-  // 6. ROOF GROUP (ONE MONOLITHIC ROOF AT ROOF_Y OVER LEFT WING + STAIR BAY + FRONT BALCONY PORTAL!)
+  // 6. ROOF GROUP (MONOLITHIC ROOF DATUM + TAMIL NADU DEEP CHAJJAS & ADJUSTABLE BALCONY PERGOLA!)
   // ========================
-  // 1) Continuous Left Wing Roof Slab spanning FULL depth from BLUE Back (-0.35) to GREEN Front (36.35) — ZERO courtyard notch!
-  addBox(roofGroup, ft(16.7), ft(0.8), ft(36.7), px(8.0), ROOF_Y + ft(0.4), pz(18.0), mats.whiteWall);
-  // 2) Connected Front Balcony Canopy (xFt: 16.0..42.35, zFt: 22.0..36.35) anchored flush into Left Wing Roof & Front-Right Portal Pier
-  addBox(roofGroup, ft(26.05), ft(0.8), ft(14.4), px(29.3), ROOF_Y + ft(0.4), pz(29.2), mats.whiteWall);
-  addBox(roofGroup, ft(42.7), ft(0.82), ft(0.6), px(21.0), ROOF_Y + ft(0.41), pz(36.25), mats.whiteWall); // Continuous Front Fascia Beam
-  addBox(roofGroup, ft(25.2), 0.04, ft(13.6), px(28.9), ROOF_Y - 0.02, pz(29.1), mats.walnutSlat, { castShadow: false });
-  addBox(roofGroup, ft(25.2), 0.03, 0.04, px(28.9), ROOF_Y - 0.02, pz(35.95), mats.ledWarm, { castShadow: false });
-  // Recessed warm LED downlights across Balcony Walnut Soffit
-  [19, 23, 27, 31, 35, 39].forEach((fx) => {
-    addBox(roofGroup, 0.18, 0.03, 0.18, px(fx), ROOF_Y - 0.02, pz(32.5), mats.ledBright, { castShadow: false });
+  // 1) Continuous Left Wing Roof Slab spanning FULL depth from BLUE Back (-0.35) to extended GREEN Front Chajja (39.5)
+  addBox(roofGroup, ft(16.7), ft(0.8), ft(39.85), px(8.0), ROOF_Y + ft(0.4), pz(19.575), mats.whiteWall);
+  addBox(roofGroup, ft(16.4), 0.04, ft(3.0), px(8.0), ROOF_Y - 0.02, pz(37.9), mats.darkTeak, { castShadow: false });
+  addBox(roofGroup, ft(16.2), 0.035, 0.04, px(8.0), ROOF_Y - 0.02, pz(39.3), mats.ledWarm, { castShadow: false }); // Concealed 3000K Front Roof Chajja LED
+
+  // 2) Connected Front Balcony Portal Roof & Open Adjustable Pergola Bay (xFt: 16.0..42.35, zFt: 22.0..39.5)
+  // Perimeter framing around Pergola Opening (xFt: 18.2..39.0, zFt: 25.2..35.4)
+  addBox(roofGroup, ft(2.4), ft(0.8), ft(17.5), px(17.0), ROOF_Y + ft(0.4), pz(30.75), mats.whiteWall); // Left edge link to Bedroom
+  addBox(roofGroup, ft(3.4), ft(0.8), ft(17.5), px(40.65), ROOF_Y + ft(0.4), pz(30.75), mats.whiteWall); // Right Portal Pier Roof
+  addBox(roofGroup, ft(21.0), ft(0.8), ft(3.2), px(28.6), ROOF_Y + ft(0.4), pz(23.6), mats.whiteWall); // Rear Balcony Roof Beam
+  addBox(roofGroup, ft(26.4), ft(0.82), ft(4.1), px(29.15), ROOF_Y + ft(0.41), pz(37.45), mats.whiteWall); // Large 3'-2" Cantilevered Front Balcony Chajja!
+  addBox(roofGroup, ft(25.6), 0.04, ft(3.6), px(29.15), ROOF_Y - 0.02, pz(37.3), mats.darkTeak, { castShadow: false });
+  addBox(roofGroup, ft(25.4), 0.03, 0.04, px(29.15), ROOF_Y - 0.02, pz(39.35), mats.ledWarm, { castShadow: false }); // Concealed 3000K Front Chajja Strip
+  // 4-sided Matte Black Aluminium Pergola Inner Frame (keeps sky opening transparent between angled louvers!)
+  addBox(roofGroup, ft(20.9), ft(0.32), ft(0.18), px(28.6), ROOF_Y + ft(0.28), pz(25.28), mats.blackMetal);
+  addBox(roofGroup, ft(20.9), ft(0.32), ft(0.18), px(28.6), ROOF_Y + ft(0.28), pz(35.32), mats.blackMetal);
+  addBox(roofGroup, ft(0.18), ft(0.32), ft(10.1), px(18.25), ROOF_Y + ft(0.28), pz(30.3), mats.blackMetal);
+  addBox(roofGroup, ft(0.18), ft(0.32), ft(10.1), px(38.95), ROOF_Y + ft(0.28), pz(30.3), mats.blackMetal);
+  // Concealed 3000K Warm LED Strips tucked inside Pergola Front & Back Beams
+  addBox(roofGroup, ft(20.4), 0.025, 0.03, px(28.6), ROOF_Y + ft(0.14), pz(25.4), mats.ledWarm, { castShadow: false });
+  addBox(roofGroup, ft(20.4), 0.025, 0.03, px(28.6), ROOF_Y + ft(0.14), pz(35.2), mats.ledWarm, { castShadow: false });
+  // Cross runner ribs & adjustable-looking pivot actuator linkage bar
+  addBox(roofGroup, ft(20.6), ft(0.16), 0.07, px(28.6), ROOF_Y + ft(0.45), pz(28.2), mats.blackMetal);
+  addBox(roofGroup, ft(20.6), ft(0.16), 0.07, px(28.6), ROOF_Y + ft(0.45), pz(32.4), mats.blackMetal);
+  addBox(roofGroup, ft(20.2), 0.035, 0.035, px(28.6), ROOF_Y + ft(0.56), pz(30.3), mats.steel); // Motorized actuator link rod
+  // 18 Horizontal Adjustable-Look Dark Teak WPC / Aluminium Louver Blades (28° tropical tilt)
+  for (let b = 0; b < 18; b++) {
+    const bx = px(18.8 + b * 1.15);
+    const blade = addBox(roofGroup, ft(0.55), 0.035, ft(9.9), bx, ROOF_Y + ft(0.3), pz(30.3), mats.darkTeak);
+    blade.rotation.z = 0.48; // Tilted 28 deg to block harsh Tamil Nadu overhead sun & shed rain!
+    addBox(roofGroup, 0.03, ft(0.18), 0.03, bx, ROOF_Y + ft(0.42), pz(30.3), mats.blackMetal); // Pivot bracket stem
+  }
+  // Recessed 3000K downlight spots around Balcony Soffit Border
+  [17.0, 22.5, 28.5, 34.5, 40.5].forEach((fx) => {
+    addBox(roofGroup, 0.16, 0.03, 0.16, px(fx), ROOF_Y - 0.02, pz(37.4), mats.ledBright, { castShadow: false });
   });
   addLight(roofGroup, px(29), ROOF_Y - 0.45, pz(30), 1.4, 9.0);
-  // Signature Front-Left Double Crown Overhang (Walnut Louver Cladding Band + Floating White Crown Slab + Warm Cove LED)
-  addBox(roofGroup, ft(12.6), ft(1.4), ft(2.8), px(9.9), ROOF_Y + ft(1.5), pz(34.7), mats.walnutSlat);
-  addBox(roofGroup, ft(17.2), ft(0.48), ft(4.2), px(8.2), ROOF_Y + ft(2.4), pz(35.2), mats.whiteWall);
-  addBox(roofGroup, ft(16.6), 0.035, 0.045, px(8.2), ROOF_Y + ft(2.14), pz(37.22), mats.ledWarm, { castShadow: false });
+  // Signature Front-Left Double Crown Overhang (Dark Teak Louver Parapet + Floating Extended White Crown Chajja + 3000K Cove)
+  addBox(roofGroup, ft(12.6), ft(1.4), ft(3.8), px(9.9), ROOF_Y + ft(1.5), pz(35.3), mats.darkTeak);
+  addBox(roofGroup, ft(17.4), ft(0.48), ft(5.8), px(8.2), ROOF_Y + ft(2.4), pz(36.3), mats.whiteWall);
+  addBox(roofGroup, ft(17.44), ft(0.5), 0.05, px(8.2), ROOF_Y + ft(2.4), pz(39.22), mats.blackMetal);
+  addBox(roofGroup, ft(16.6), 0.035, 0.045, px(8.2), ROOF_Y + ft(2.14), pz(39.05), mats.ledWarm, { castShadow: false });
   // 3) Connected Staircase Enclosure Roof Slab (xFt: 16.0..31.4, zFt: -0.35..6.8) welded seamlessly onto Left Wing Roof at xFt=16.0!
   addBox(roofGroup, ft(15.4), ft(0.8), ft(7.15), px(23.7), ROOF_Y + ft(0.4), pz(3.225), mats.whiteWall);
   addBox(roofGroup, ft(14.8), 0.04, ft(6.4), px(23.4), ROOF_Y - 0.02, pz(3.4), mats.walnutSlat, { castShadow: false });

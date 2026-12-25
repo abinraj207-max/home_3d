@@ -262,6 +262,11 @@ export const QC_AUDIT_ITEMS = [
     detail: '1) Bedroom 2 is labeled 11\' × 13\' while adjacent Master/Bath are 16\' deep (modeled as 11\' × 13\' with 3\' entry alcove so exterior YELLOW wall aligns). 2) Sitout is labeled 7\' × 18\' beside a 15\' Hall (modeled as 15\' covered bay + 3\' forward porch step). 3) Car Parking notes 11\' × 15\' while right bay is 11\' deep (modeled with 11\' covered bay + 4\' front paved apron). 4) 1F Plan shows 17\' × 16\' Bedroom over Master while 1F highlight card says 15\' × 15\' (aligned to 17\' × 16\' Master walls below).'
   },
   {
+    category: 'Tamil Nadu Sun-Shading & Ventilation',
+    status: 'pass',
+    detail: 'Added 2\'-4" to 3\'-2" deep horizontal chajjas, angled dark-teak aluminium vertical window fins across all 4 elevations, 18 tilted adjustable-look balcony pergola louver blades, extended 4\'-4" dark-teak Carport & Sitout canopy, and concealed 3000K warm white LEDs while leaving all rooms and openings unchanged.'
+  },
+  {
     category: 'Engineering Disclaimer',
     status: 'info',
     detail: 'This 3D interactive model is an architectural visualization only — NOT an approved construction or structural drawing. All structural members, slab thickness, stair headroom, and setbacks must be verified on-site by a licensed architect and structural engineer.'

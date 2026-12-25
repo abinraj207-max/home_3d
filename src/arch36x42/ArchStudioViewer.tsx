@@ -25,6 +25,7 @@ import { FloorPlan2D } from './FloorPlan2D';
 type ViewMode =
   | 'full'
   | 'top'
+  | 'pergola'
   | 'gf'
   | 'ff'
   | 'front'
@@ -318,8 +319,15 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         house.roofGroup.visible = true;
         setShowRoof(true);
         setActiveFloor2D(1);
-        camera.position.set(0, 23.5, 2.2);
+        camera.position.set(0, 26.5, 2.5);
         orbit.target.set(0, FF_Y, 0);
+      } else if (v === 'pergola') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        setActiveFloor2D(1);
+        camera.position.set(px(33.5), FF_Y + ft(9.2), pz(48.5));
+        orbit.target.set(px(22.5), FF_Y + ft(6.8), pz(33.0));
       } else if (v === 'exploded') {
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
@@ -658,6 +666,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
               {[
                 ['full', 'Full House'],
                 ['top', 'Top View'],
+                ['pergola', 'Balcony Pergola'],
                 ['gf', 'Ground Floor'],
                 ['ff', 'First Floor'],
                 ['cutaway', 'Cutaway'],
