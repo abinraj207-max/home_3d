@@ -982,3 +982,254 @@ body:not(.viewer-active) #app {
     max-height: 44vh;
   }
 }
+
+/* ========================
+   REACT + TS ARCHITECTURAL STUDIO (36' x 42')
+   ======================== */
+.legacy-host,
+.arch-studio-root,
+.arch-canvas-mount {
+  width: 100%;
+  height: 100%;
+}
+
+.featured-arch-banner {
+  margin: 22px 0 6px;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(242, 183, 107, 0.16), rgba(32, 39, 58, 0.92));
+  border: 1px solid rgba(242, 183, 107, 0.52);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+}
+
+.featured-arch-banner h3 {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 4px 0 6px;
+}
+
+.featured-arch-banner p {
+  font-size: 13px;
+  color: #dcd6cb;
+  max-width: 720px;
+  line-height: 1.5;
+}
+
+.featured-launch-btn {
+  width: auto;
+  padding: 12px 20px;
+  flex-shrink: 0;
+}
+
+.arch-inspector {
+  position: fixed;
+  top: 94px;
+  right: 16px;
+  width: 325px;
+  max-height: calc(100vh - 172px);
+  overflow-y: auto;
+  z-index: 23;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inspector-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.inspector-section:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.inspector-section h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-warm);
+}
+
+.section-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.view-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.plan2d-box {
+  background: rgba(10, 13, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 8px;
+}
+
+.plan2d-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.plan2d-dims {
+  color: #ffdba8;
+}
+
+.plan2d-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.selected-room-card {
+  background: rgba(242, 183, 107, 0.08);
+  border: 1px solid rgba(242, 183, 107, 0.35);
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+.selected-room-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.selected-room-title span {
+  font-size: 11px;
+  color: #ffdba8;
+  font-weight: 600;
+}
+
+.selected-room-dims {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-warm);
+}
+
+.selected-room-notes {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.wall-toggles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wall-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.wall-toggle-row input {
+  accent-color: var(--accent-warm);
+  cursor: pointer;
+}
+
+.active-room-btn {
+  background: rgba(242, 183, 107, 0.25);
+  border-color: var(--accent-warm);
+  color: #fff;
+}
+
+.qc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 7, 12, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.qc-modal {
+  max-width: 640px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qc-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.qc-item p {
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.qc-badge {
+  height: fit-content;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.qc-pass .qc-badge {
+  background: rgba(47, 214, 98, 0.2);
+  color: #6df095;
+}
+
+.qc-warn .qc-badge {
+  background: rgba(242, 183, 107, 0.24);
+  color: #ffdba8;
+}
+
+.qc-info .qc-badge {
+  background: rgba(95, 162, 255, 0.22);
+  color: #9ec8ff;
+}
+
+@media (max-width: 768px) {
+  .arch-inspector {
+    top: auto;
+    bottom: 62px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: 44vh;
+  }
+}

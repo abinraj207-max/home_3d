@@ -1,0 +1,739 @@
+import React, { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+
+import {
+  ROOMS_36X42,
+  RoomSpec,
+  WALL_TOGGLE_GROUPS,
+  QC_AUDIT_ITEMS,
+  FF_Y,
+  GF_Y,
+  ft,
+  px,
+  pz,
+  formatFtIn
+} from './spec';
+import { buildHouse36x42, House36x42BuildResult, InteractiveDoor } from './buildHouse36x42';
+import { FloorPlan2D } from './FloorPlan2D';
+
+type ViewMode =
+  | 'full'
+  | 'gf'
+  | 'ff'
+  | 'front'
+  | 'rear'
+  | 'left'
+  | 'right'
+  | 'roof'
+  | 'cutaway'
+  | 'exploded';
+
+interface ArchStudioViewerProps {
+  onBackToCatalog?: () => void;
+}
+
+export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCatalog }) => {
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const houseRef = useRef<House36x42BuildResult | null>(null);
+
+  const [navMode, setNavMode] = useState<'orbit' | 'fps'>('orbit');
+  const [viewMode, setViewMode] = useState<ViewMode>('full');
+  const [lighting, setLighting] = useState<'dusk' | 'day' | 'night'>('dusk');
+  const [showRoof, setShowRoof] = useState(true);
+  const [showMarkers, setShowMarkers] = useState(true);
+  const [wallVisibility, setWallVisibility] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(WALL_TOGGLE_GROUPS.map((w) => [w.id, true]))
+  );
+  const [selectedRoom, setSelectedRoom] = useState<RoomSpec | null>(ROOMS_36X42[4]); // Default Hall/Living
+  const [activeFloor2D, setActiveFloor2D] = useState<0 | 1>(0);
+  const [hoveredDoor, setHoveredDoor] = useState<InteractiveDoor | null>(null);
+  const [currentRoomLabel, setCurrentRoomLabel] = useState('Exterior Front (RED)');
+  const [showSidebar, setShowSidebar] = useState(true);
+  const [showQCModal, setShowQCModal] = useState(false);
+  const [cameraElevationFt, setCameraElevationFt] = useState("6'-6\"");
+
+  const apiRef = useRef<{
+    setNavMode: (m: 'orbit' | 'fps') => void;
+    applyViewMode: (v: ViewMode) => void;
+    applyLighting: (l: 'dusk' | 'day' | 'night') => void;
+    focusRoom: (r: RoomSpec) => void;
+    setTouchMove: (x: number, y: number) => void;
+    toggleDoor: () => void;
+  } | null>(null);
+
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x273044);
+    scene.fog = new THREE.FogExp2(0x273044, 0.008);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.48;
+
+    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(10.5, 6.8, 16.5);
+
+    const orbit = new OrbitControls(camera, renderer.domElement);
+    orbit.enableDamping = true;
+    orbit.dampingFactor = 0.07;
+    orbit.maxPolarAngle = Math.PI * 0.495;
+    orbit.minDistance = 1.0;
+    orbit.maxDistance = 42;
+    orbit.target.set(0, 2.3, 0.5);
+    orbit.update();
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.4, 0.88);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    const hemi = new THREE.HemisphereLight(0xb2ccff, 0x3b2f24, 0.65);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xffcf99, 1.45);
+    sun.position.set(14, 17, 15);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.near = 2;
+    sun.shadow.camera.far = 52;
+    sun.shadow.camera.left = -18;
+    sun.shadow.camera.right = 18;
+    sun.shadow.camera.top = 18;
+    sun.shadow.camera.bottom = -18;
+    sun.shadow.bias = -0.0004;
+    scene.add(sun);
+
+    const house = buildHouse36x42();
+    houseRef.current = house;
+    scene.add(house.rootGroup);
+
+    // FPS State
+    let curNavMode: 'orbit' | 'fps' = 'orbit';
+    let explodedTarget = 0;
+    let explodedProgress = 0;
+    const eyeHeight = 1.65;
+    const playerRadius = 0.26;
+    const fpsFeetPos = new THREE.Vector3(px(6), GF_Y, pz(47));
+    let yaw = 0;
+    let pitch = 0;
+    let velY = 0;
+    let grounded = true;
+    const keys = new Set<string>();
+    const touchMove = { x: 0, y: 0 };
+    const raycaster = new THREE.Raycaster();
+    const doorMeshes = house.doors.flatMap((d) => d.meshes);
+    const roomHighlightMeshes = Object.values(house.roomMeshes);
+    let localHoveredDoor: InteractiveDoor | null = null;
+    let dragLook = false;
+    let downPos = { x: 0, y: 0 };
+
+    function getFloorY(x: number, z: number, curY: number): number {
+      for (const ramp of house.stairRamps) {
+        if (x >= ramp.minX && x <= ramp.maxX && z >= ramp.minZ && z <= ramp.maxZ) {
+          const t = THREE.MathUtils.clamp((z - ramp.zStart) / (ramp.zEnd - ramp.zStart), 0, 1);
+          return ramp.yStart + (ramp.yEnd - ramp.yStart) * t;
+        }
+      }
+      const inStairHole = x >= px(29.4) && x <= px(35.8) && z >= pz(17.0) && z <= pz(28.0);
+      const onFF = x >= px(0) && x <= px(36) && z >= pz(0) && z <= pz(42) && !inStairHole;
+      if (curY >= FF_Y - 0.9 && onFF) return FF_Y;
+      if (x >= px(0) && x <= px(36) && z >= pz(0) && z <= pz(42)) return GF_Y;
+      return -0.02;
+    }
+
+    function collides(nx: number, ny: number, nz: number): boolean {
+      const pMinY = ny + 0.38;
+      const pMaxY = ny + 1.72;
+      for (const c of house.colliders) {
+        if (!c.enabled) continue;
+        if (pMaxY <= c.minY || pMinY >= c.maxY) continue;
+        if (nx + playerRadius > c.minX && nx - playerRadius < c.maxX && nz + playerRadius > c.minZ && nz - playerRadius < c.maxZ) {
+          return true;
+        }
+      }
+      return nx < -15 || nx > 15 || nz < -15 || nz > 18;
+    }
+
+    function applyFpsCam() {
+      camera.position.set(fpsFeetPos.x, fpsFeetPos.y + eyeHeight, fpsFeetPos.z);
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = yaw;
+      camera.rotation.x = pitch;
+      camera.rotation.z = 0;
+    }
+
+    function updateDoorRay(ndc = { x: 0, y: 0 }) {
+      raycaster.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), camera);
+      const hits = raycaster.intersectObjects(doorMeshes, false);
+      const maxDist = curNavMode === 'fps' ? 4.2 : 34;
+      if (hits.length > 0 && hits[0].distance <= maxDist) {
+        const d = hits[0].object.userData.door as InteractiveDoor;
+        if (d !== localHoveredDoor) {
+          localHoveredDoor = d;
+          setHoveredDoor(d);
+        }
+      } else if (localHoveredDoor) {
+        localHoveredDoor = null;
+        setHoveredDoor(null);
+      }
+    }
+
+    function toggleDoor() {
+      if (localHoveredDoor) {
+        localHoveredDoor.toggle();
+        setHoveredDoor({ ...localHoveredDoor });
+      }
+    }
+
+    function detectRoomLabel(pos: THREE.Vector3) {
+      const fl = pos.y >= FF_Y - 0.5 ? 1 : 0;
+      for (const r of ROOMS_36X42) {
+        if (r.floor === fl && pos.x >= px(r.x1Ft) && pos.x <= px(r.x2Ft) && pos.z >= pz(r.z1Ft) && pos.z <= pz(r.z2Ft)) {
+          return `${r.name} (${r.dimLabel})`;
+        }
+      }
+      return pos.z > pz(42) ? 'Exterior Front (RED)' : 'Compound Setback';
+    }
+
+    function applyLighting(mode: 'dusk' | 'day' | 'night') {
+      setLighting(mode);
+      const scale = mode === 'day' ? 0.5 : mode === 'night' ? 1.35 : 1.0;
+      house.lights.forEach((l) => (l.intensity = l.userData.baseIntensity * scale));
+      house.ledMaterials.forEach((m) => (m.emissiveIntensity = m.userData.baseIntensity * Math.max(0.55, scale)));
+      if (mode === 'day') {
+        scene.background = new THREE.Color(0xa9cde8);
+        scene.fog = new THREE.FogExp2(0xa9cde8, 0.005);
+        scene.environmentIntensity = 0.72;
+        hemi.intensity = 1.0;
+        sun.color.setHex(0xfff6e5);
+        sun.intensity = 2.15;
+        sun.position.set(13, 22, 11);
+        bloomPass.strength = 0.12;
+      } else if (mode === 'night') {
+        scene.background = new THREE.Color(0x0a0d16);
+        scene.fog = new THREE.FogExp2(0x0a0d16, 0.012);
+        scene.environmentIntensity = 0.25;
+        hemi.intensity = 0.3;
+        sun.color.setHex(0x6985b5);
+        sun.intensity = 0.38;
+        bloomPass.strength = 0.3;
+      } else {
+        scene.background = new THREE.Color(0x273044);
+        scene.fog = new THREE.FogExp2(0x273044, 0.008);
+        scene.environmentIntensity = 0.48;
+        hemi.intensity = 0.65;
+        sun.color.setHex(0xffbe7b);
+        sun.intensity = 1.45;
+        sun.position.set(14, 15, 14);
+        bloomPass.strength = 0.22;
+      }
+    }
+
+    function applyViewMode(v: ViewMode) {
+      setViewMode(v);
+      explodedTarget = v === 'exploded' ? 1 : 0;
+
+      if (v === 'gf') {
+        house.firstFloorGroup.visible = false;
+        house.roofGroup.visible = false;
+        setShowRoof(false);
+        setActiveFloor2D(0);
+        camera.position.set(0, 15.5, 11.5);
+        orbit.target.set(0, 0.8, 0.5);
+      } else if (v === 'ff') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = false;
+        setShowRoof(false);
+        setActiveFloor2D(1);
+        camera.position.set(0, 16.5, 11.5);
+        orbit.target.set(0, FF_Y + 0.8, 0.5);
+      } else if (v === 'cutaway') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = false;
+        setShowRoof(false);
+        camera.position.set(10.5, 12.0, 13.5);
+        orbit.target.set(0, 2.0, 0);
+      } else if (v === 'front') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        camera.position.set(0, 3.8, 17.5);
+        orbit.target.set(0, 2.8, 0);
+      } else if (v === 'rear') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        camera.position.set(0, 3.8, -17.5);
+        orbit.target.set(0, 2.8, 0);
+      } else if (v === 'left') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        camera.position.set(-17.5, 3.8, 0);
+        orbit.target.set(0, 2.8, 0);
+      } else if (v === 'right') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        camera.position.set(17.5, 3.8, 0);
+        orbit.target.set(0, 2.8, 0);
+      } else if (v === 'roof') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        setActiveFloor2D(1);
+        camera.position.set(8.5, 14.0, 13.5);
+        orbit.target.set(0, FF_Y + 1.0, 1.5);
+      } else if (v === 'exploded') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        camera.position.set(13.5, 11.5, 18.5);
+        orbit.target.set(0, 4.5, 0);
+      } else {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        camera.position.set(10.5, 6.8, 16.5);
+        orbit.target.set(0, 2.3, 0.5);
+      }
+      if (curNavMode === 'fps') {
+        setNavModeInternal('orbit');
+      }
+      orbit.update();
+    }
+
+    function setNavModeInternal(m: 'orbit' | 'fps') {
+      curNavMode = m;
+      setNavMode(m);
+      if (m === 'fps') {
+        orbit.enabled = false;
+        applyFpsCam();
+        renderer.domElement.requestPointerLock?.();
+      } else {
+        if (document.pointerLockElement === renderer.domElement) document.exitPointerLock?.();
+        orbit.enabled = true;
+        const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
+        orbit.target.copy(camera.position).addScaledVector(fwd, 3.0);
+        orbit.update();
+      }
+    }
+
+    function focusRoom(r: RoomSpec) {
+      setSelectedRoom(r);
+      setActiveFloor2D(r.floor);
+      Object.entries(house.roomMeshes).forEach(([id, mesh]) => {
+        (mesh.material as THREE.MeshBasicMaterial).opacity = id === r.id ? 0.34 : 0.0;
+      });
+      if (r.floor === 0 && viewMode === 'full') {
+        house.firstFloorGroup.visible = false;
+        house.roofGroup.visible = false;
+        setShowRoof(false);
+      } else if (r.floor === 1) {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = false;
+        setShowRoof(false);
+      }
+      if (curNavMode === 'orbit') {
+        camera.position.set(...r.camOrbit);
+        orbit.target.set(...r.camTarget);
+        orbit.update();
+      } else {
+        fpsFeetPos.set(...r.fpsPos);
+        yaw = r.fpsYaw;
+        pitch = 0;
+        applyFpsCam();
+      }
+    }
+
+    apiRef.current = {
+      setNavMode: setNavModeInternal,
+      applyViewMode,
+      applyLighting,
+      focusRoom,
+      setTouchMove: (x, y) => {
+        touchMove.x = x;
+        touchMove.y = y;
+      },
+      toggleDoor
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      keys.add(e.code);
+      if (e.code === 'KeyE') toggleDoor();
+    };
+    const onKeyUp = (e: KeyboardEvent) => keys.delete(e.code);
+
+    const onMouseDown = (e: MouseEvent) => {
+      downPos = { x: e.clientX, y: e.clientY };
+      if (curNavMode === 'fps') {
+        if (document.pointerLockElement !== renderer.domElement) {
+          renderer.domElement.requestPointerLock?.();
+          dragLook = true;
+        } else if (e.button === 0) {
+          toggleDoor();
+        }
+      }
+    };
+
+    const onMouseUp = (e: MouseEvent) => {
+      dragLook = false;
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      if (curNavMode === 'orbit' && dist < 5 && e.button === 0) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        const ndc = {
+          x: ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          y: -((e.clientY - rect.top) / rect.height) * 2 + 1
+        };
+        updateDoorRay(ndc);
+        if (localHoveredDoor) {
+          toggleDoor();
+        } else {
+          raycaster.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), camera);
+          const roomHits = raycaster.intersectObjects(roomHighlightMeshes, false);
+          if (roomHits.length > 0) {
+            const rid = roomHits[0].object.userData.roomId as string;
+            const found = ROOMS_36X42.find((rm) => rm.id === rid);
+            if (found) {
+              setSelectedRoom(found);
+              Object.entries(house.roomMeshes).forEach(([id, mesh]) => {
+                (mesh.material as THREE.MeshBasicMaterial).opacity = id === found.id ? 0.32 : 0.0;
+              });
+            }
+          }
+        }
+      }
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      if (curNavMode === 'fps') {
+        if (document.pointerLockElement === renderer.domElement || dragLook) {
+          yaw -= e.movementX * 0.0022;
+          pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0022, -Math.PI * 0.46, Math.PI * 0.46);
+        }
+      } else {
+        const rect = renderer.domElement.getBoundingClientRect();
+        updateDoorRay({
+          x: ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          y: -((e.clientY - rect.top) / rect.height) * 2 + 1
+        });
+      }
+    };
+
+    const onResize = () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    renderer.domElement.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('resize', onResize);
+
+    const clock = new THREE.Clock();
+    let rafId = 0;
+
+    const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      house.doors.forEach((d) => d.update(dt));
+      explodedProgress += (explodedTarget - explodedProgress) * Math.min(1, dt * 6);
+      house.firstFloorGroup.position.y = explodedProgress * 3.4;
+      house.roofGroup.position.y = explodedProgress * 6.8;
+
+      if (curNavMode === 'orbit') {
+        orbit.update();
+      } else {
+        let mf = touchMove.y;
+        let mr = touchMove.x;
+        if (keys.has('KeyW') || keys.has('ArrowUp')) mf += 1;
+        if (keys.has('KeyS') || keys.has('ArrowDown')) mf -= 1;
+        if (keys.has('KeyD') || keys.has('ArrowRight')) mr += 1;
+        if (keys.has('KeyA') || keys.has('ArrowLeft')) mr -= 1;
+
+        const speed = keys.has('ShiftLeft') ? 5.6 : 3.4;
+        if (Math.abs(mf) > 0.02 || Math.abs(mr) > 0.02) {
+          const mag = Math.min(1, Math.hypot(mf, mr));
+          const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+          const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+          const mv = new THREE.Vector3().addScaledVector(fwd, mf).addScaledVector(right, mr).normalize().multiplyScalar(speed * mag * dt);
+          if (!collides(fpsFeetPos.x + mv.x, fpsFeetPos.y, fpsFeetPos.z)) fpsFeetPos.x += mv.x;
+          if (!collides(fpsFeetPos.x, fpsFeetPos.y, fpsFeetPos.z + mv.z)) fpsFeetPos.z += mv.z;
+        }
+
+        const gy = getFloorY(fpsFeetPos.x, fpsFeetPos.z, fpsFeetPos.y);
+        if (keys.has('Space') && grounded) {
+          velY = 4.6;
+          grounded = false;
+        }
+        if (!grounded || fpsFeetPos.y > gy + 0.05) {
+          velY -= 14.5 * dt;
+          fpsFeetPos.y += velY * dt;
+          if (fpsFeetPos.y <= gy) {
+            fpsFeetPos.y = gy;
+            velY = 0;
+            grounded = true;
+          }
+        } else {
+          fpsFeetPos.y += (gy - fpsFeetPos.y) * Math.min(1, dt * 16);
+        }
+        applyFpsCam();
+        updateDoorRay({ x: 0, y: 0 });
+      }
+
+      setCurrentRoomLabel(detectRoomLabel(camera.position));
+      setCameraElevationFt(formatFtIn(Math.max(0, camera.position.y)));
+      composer.render();
+    };
+    animate();
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (document.pointerLockElement === renderer.domElement) document.exitPointerLock?.();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      renderer.domElement.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('resize', onResize);
+      orbit.dispose();
+      house.dispose();
+      composer.dispose();
+      envRT.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+      container.innerHTML = '';
+    };
+  }, []);
+
+  // Sync Roof, Markers & Individual Wall Visibility
+  useEffect(() => {
+    if (!houseRef.current) return;
+    houseRef.current.roofGroup.visible = showRoof;
+  }, [showRoof]);
+
+  useEffect(() => {
+    if (!houseRef.current) return;
+    houseRef.current.dimensionGroup.visible = showMarkers;
+  }, [showMarkers]);
+
+  useEffect(() => {
+    if (!houseRef.current) return;
+    Object.entries(wallVisibility).forEach(([id, vis]) => {
+      const grp = houseRef.current?.wallGroups[id];
+      if (grp) grp.visible = vis;
+    });
+  }, [wallVisibility]);
+
+  return (
+    <div className="arch-studio-root">
+      <div ref={mountRef} className="arch-canvas-mount" />
+
+      {/* TOP BAR */}
+      <div className="hud-top-bar">
+        <div className="hud-card brand-title">
+          <div className="brand-top-row">
+            {onBackToCatalog && (
+              <button className="hud-btn hud-btn-back" onClick={onBackToCatalog}>
+                ← All Models
+              </button>
+            )}
+            <span className="room-badge">
+              <span className="room-dot" />
+              {currentRoomLabel}
+            </span>
+            <span className="room-badge" style={{ background: 'rgba(255,255,255,0.08)', borderColor: 'rgba(255,255,255,0.2)', color: '#fff' }}>
+              Elev: {cameraElevationFt}
+            </span>
+          </div>
+          <h1>36&apos;-0&quot; × 42&apos;-0&quot; Modern Residence · Architectural 3D Studio</h1>
+          <div className="brand-subtitle">
+            <span>RED=Front · GREEN=Left · BLUE=Right · YELLOW=Back</span>
+          </div>
+        </div>
+
+        <div className="hud-card controls-cluster">
+          <div className="btn-group">
+            <button className={`hud-btn ${navMode === 'orbit' ? 'active' : ''}`} onClick={() => apiRef.current?.setNavMode('orbit')}>
+              360° Orbit
+            </button>
+            <button className={`hud-btn ${navMode === 'fps' ? 'active' : ''}`} onClick={() => apiRef.current?.setNavMode('fps')}>
+              Walkthrough (FPS)
+            </button>
+          </div>
+
+          <div className="btn-group">
+            {(['dusk', 'day', 'night'] as const).map((l) => (
+              <button key={l} className={`hud-btn ${lighting === l ? 'active' : ''}`} onClick={() => apiRef.current?.applyLighting(l)}>
+                {l.charAt(0).toUpperCase() + l.slice(1)}
+              </button>
+            ))}
+          </div>
+
+          <button className={`hud-btn ${showRoof ? 'active' : 'hud-btn-icon'}`} onClick={() => setShowRoof(!showRoof)}>
+            {showRoof ? 'Roof: ON' : 'Roof: OFF'}
+          </button>
+          <button className={`hud-btn ${showMarkers ? 'active' : 'hud-btn-icon'}`} onClick={() => setShowMarkers(!showMarkers)}>
+            4-Side Guides
+          </button>
+          <button className="hud-btn hud-btn-icon" onClick={() => setShowSidebar(!showSidebar)}>
+            {showSidebar ? 'Hide Inspector' : 'Show Inspector'}
+          </button>
+          <button className="hud-btn hud-btn-icon" onClick={() => setShowQCModal(true)}>
+            QC &amp; Audit
+          </button>
+        </div>
+      </div>
+
+      {/* RIGHT INSPECTOR SIDEBAR */}
+      {showSidebar && (
+        <aside className="hud-card arch-inspector">
+          <div className="inspector-section">
+            <h3>Views &amp; Elevations</h3>
+            <div className="view-grid">
+              {[
+                ['full', 'Full House'],
+                ['gf', 'Ground Floor'],
+                ['ff', 'First Floor'],
+                ['cutaway', 'Cutaway'],
+                ['exploded', 'Exploded'],
+                ['roof', 'Roof & Terrace'],
+                ['front', 'Front (RED)'],
+                ['rear', 'Rear (YELLOW)'],
+                ['left', 'Left (GREEN)'],
+                ['right', 'Right (BLUE)']
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  className={`hud-btn ${viewMode === id ? 'active' : 'hud-btn-icon'}`}
+                  onClick={() => apiRef.current?.applyViewMode(id as ViewMode)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="inspector-section">
+            <div className="section-row-head">
+              <h3>2D Plan &amp; Rooms</h3>
+              <div className="btn-group">
+                <button className={`hud-btn ${activeFloor2D === 0 ? 'active' : ''}`} onClick={() => setActiveFloor2D(0)}>
+                  GF
+                </button>
+                <button className={`hud-btn ${activeFloor2D === 1 ? 'active' : ''}`} onClick={() => setActiveFloor2D(1)}>
+                  1F
+                </button>
+              </div>
+            </div>
+            <FloorPlan2D
+              floor={activeFloor2D}
+              selectedRoomId={selectedRoom?.id ?? null}
+              onSelectRoom={(r) => apiRef.current?.focusRoom(r)}
+            />
+          </div>
+
+          {selectedRoom && (
+            <div className="inspector-section selected-room-card">
+              <div className="selected-room-title">
+                <strong>{selectedRoom.name}</strong>
+                <span>{selectedRoom.areaSqFt} sq.ft</span>
+              </div>
+              <div className="selected-room-dims">{selectedRoom.dimLabel}</div>
+              <p className="selected-room-notes">{selectedRoom.notes}</p>
+            </div>
+          )}
+
+          <div className="inspector-section">
+            <h3>Individual Wall Visibility</h3>
+            <div className="wall-toggles-list">
+              {WALL_TOGGLE_GROUPS.map((w) => (
+                <label key={w.id} className="wall-toggle-row">
+                  <input
+                    type="checkbox"
+                    checked={wallVisibility[w.id]}
+                    onChange={(e) => setWallVisibility((prev) => ({ ...prev, [w.id]: e.target.checked }))}
+                  />
+                  <span>{w.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </aside>
+      )}
+
+      {/* BOTTOM ROOM TELEPORT BAR */}
+      <div className="hud-card hud-bottom-bar">
+        {ROOMS_36X42.map((r) => (
+          <button
+            key={r.id}
+            className={`teleport-btn ${selectedRoom?.id === r.id ? 'active-room-btn' : ''}`}
+            onClick={() => apiRef.current?.focusRoom(r)}
+          >
+            {r.name} ({r.dimLabel.split(' ')[0]})
+          </button>
+        ))}
+      </div>
+
+      {/* CROSSHAIR & DOOR PROMPT */}
+      {navMode === 'fps' && <div className={`crosshair visible ${hoveredDoor ? 'interactive' : ''}`} />}
+      {hoveredDoor && (
+        <button className="interaction-prompt visible" onClick={() => apiRef.current?.toggleDoor()}>
+          Press <kbd>E</kbd> or Click to {hoveredDoor.isOpen ? 'Close' : 'Open'} <b>{hoveredDoor.label}</b>
+        </button>
+      )}
+
+      {/* QUALITY CONTROL & ENGINEERING DISCLAIMER MODAL */}
+      {showQCModal && (
+        <div className="qc-modal-backdrop" onClick={() => setShowQCModal(false)}>
+          <div className="hud-card qc-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="paint-panel-header">
+              <div>
+                <h3>Architectural Quality Control &amp; Audit</h3>
+                <p className="paint-sub">Plan reconciliation, clearances &amp; structural verification notes</p>
+              </div>
+              <button className="hud-btn paint-close-btn" onClick={() => setShowQCModal(false)}>
+                ✕
+              </button>
+            </div>
+            <div className="qc-list">
+              {QC_AUDIT_ITEMS.map((item, idx) => (
+                <div key={idx} className={`qc-item qc-${item.status}`}>
+                  <div className="qc-badge">{item.status.toUpperCase()}</div>
+                  <div>
+                    <strong>{item.category}</strong>
+                    <p>{item.detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
