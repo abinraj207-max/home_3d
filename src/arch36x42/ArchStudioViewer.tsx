@@ -14,6 +14,7 @@ import {
   QC_AUDIT_ITEMS,
   FF_Y,
   GF_Y,
+  ROOF_Y,
   ft,
   px,
   pz,
@@ -25,6 +26,10 @@ import { FloorPlan2D } from './FloorPlan2D';
 type ViewMode =
   | 'full'
   | 'top'
+  | 'front_roof'
+  | 'rear_roof'
+  | 'side_roof'
+  | 'tank_closeup'
   | 'pergola'
   | 'gf'
   | 'ff'
@@ -319,8 +324,36 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         house.roofGroup.visible = true;
         setShowRoof(true);
         setActiveFloor2D(1);
-        camera.position.set(0, 26.5, 2.5);
-        orbit.target.set(0, FF_Y, 0);
+        camera.position.set(0, 27.5, 2.5);
+        orbit.target.set(0, ROOF_Y, 0);
+      } else if (v === 'front_roof') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        setActiveFloor2D(1);
+        camera.position.set(0, ROOF_Y + ft(8.0), 17.5);
+        orbit.target.set(0, ROOF_Y + ft(1.0), pz(28.0));
+      } else if (v === 'rear_roof') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        setActiveFloor2D(1);
+        camera.position.set(px(-8.0), ROOF_Y + ft(12.5), pz(-18.0));
+        orbit.target.set(px(6.0), ROOF_Y + ft(3.5), pz(5.0));
+      } else if (v === 'side_roof') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        setActiveFloor2D(1);
+        camera.position.set(px(-22.0), ROOF_Y + ft(10.0), pz(18.0));
+        orbit.target.set(px(8.0), ROOF_Y + ft(2.5), pz(14.0));
+      } else if (v === 'tank_closeup') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        setActiveFloor2D(1);
+        camera.position.set(px(14.0), ROOF_Y + ft(8.5), pz(14.0));
+        orbit.target.set(px(4.2), ROOF_Y + ft(4.5), pz(4.2));
       } else if (v === 'pergola') {
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
@@ -665,7 +698,11 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
             <div className="view-grid">
               {[
                 ['full', 'Full House'],
-                ['top', 'Top View'],
+                ['top', 'Top Aerial'],
+                ['front_roof', 'Front Rooftop'],
+                ['rear_roof', 'Rear Roof + Tank'],
+                ['side_roof', 'Side Rooftop'],
+                ['tank_closeup', 'Tank & Parapet'],
                 ['pergola', 'Balcony Pergola'],
                 ['gf', 'Ground Floor'],
                 ['ff', 'First Floor'],

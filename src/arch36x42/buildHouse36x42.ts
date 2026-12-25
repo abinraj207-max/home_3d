@@ -154,6 +154,9 @@ export function buildHouse36x42(): House36x42BuildResult {
     taupeFabric: new THREE.MeshStandardMaterial({ color: 0x8e8378, roughness: 0.92 }),
     charcoalFabric: new THREE.MeshStandardMaterial({ color: 0x45464a, roughness: 0.92 }),
     ceramicWhite: new THREE.MeshPhysicalMaterial({ color: 0xf8f6f2, roughness: 0.12, clearcoat: 0.8 }),
+    roofWaterproof: new THREE.MeshStandardMaterial({ color: 0xe3dfd6, roughness: 0.72, metalness: 0.02 }),
+    concrete: new THREE.MeshStandardMaterial({ color: 0xa4a7ad, roughness: 0.9, metalness: 0.04 }),
+    valveRed: new THREE.MeshStandardMaterial({ color: 0xc22b2b, roughness: 0.35, metalness: 0.4 }),
     quartz: new THREE.MeshPhysicalMaterial({ color: 0xebe5dc, roughness: 0.16, clearcoat: 0.6 }),
     rug: new THREE.MeshStandardMaterial({ map: createRugTexture('#c8bfb0'), roughness: 0.96 }),
     tvScreen: new THREE.MeshPhysicalMaterial({ color: 0x0b0d11, roughness: 0.08, clearcoat: 0.95 }),
@@ -1053,6 +1056,12 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(ffWalls, ft(25.2), 0.05, 0.06, px(28.6), FF_Y + ft(3.4), pz(36.0), mats.blackMetal);
   addBox(ffWalls, WALL_T, ft(3.3), ft(34.125), px(42.0), FF_Y + ft(1.65), pz(16.7375), mats.whiteWall, { collide: true }); // RED Right parapet flush into Portal Pier
   addBox(ffWalls, ft(11.325), ft(3.3), WALL_T, px(36.6625), FF_Y + ft(1.65), pz(0.0), mats.whiteWall, { collide: true }); // BLUE Back parapet Right (xFt: 31..42)
+  // Stylish charcoal coping stone caps & accent stone on Open Terrace parapets + rainwater downpipe
+  addBox(ffWalls, ft(0.84), ft(0.18), ft(34.2), px(42.0), FF_Y + ft(3.39), pz(16.74), mats.charcoalMatte);
+  addBox(ffWalls, ft(11.4), ft(0.18), ft(0.84), px(36.66), FF_Y + ft(3.39), pz(0.0), mats.charcoalMatte);
+  addBox(ffWalls, 0.08, ft(3.1), ft(8.2), px(42.34), FF_Y + ft(1.65), pz(15.0), mats.charcoalStone);
+  addBox(exteriorGroup, 0.1, ROOF_Y, 0.1, px(42.36), ROOF_Y / 2, pz(0.45), mats.blackMetal); // Vertical rainwater downpipe (BLUE-RED corner)
+  addBox(exteriorGroup, 0.14, 0.1, 0.25, px(42.36), FF_Y + 0.15, pz(0.55), mats.blackMetal); // 1F Terrace rainwater scupper spout
 
   // Front Balcony Portal Outer Trim, Privacy Adjustable-Look Louver Screens & Front Facade Accent Lighting
   addBox(ffWalls, ft(25.2), 0.04, 0.04, px(28.6), FF_Y - 0.06, pz(36.36), mats.ledWarm, { castShadow: false }); // Front slab under-glow
@@ -1122,6 +1131,120 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(roofGroup, ft(15.4), ft(0.8), ft(7.15), px(23.7), ROOF_Y + ft(0.4), pz(3.225), mats.whiteWall);
   addBox(roofGroup, ft(14.8), 0.04, ft(6.4), px(23.4), ROOF_Y - 0.02, pz(3.4), mats.walnutSlat, { castShadow: false });
   addBox(roofGroup, ft(14.8), 0.03, 0.04, px(23.4), ROOF_Y - 0.02, pz(6.6), mats.ledWarm, { castShadow: false });
+
+  // 4) ROOFTOP WATERPROOFING, CONTINUOUS 3'-0" HALF-WALL PARAPET & ELEVATED WATER TANK (Rear BLUE-YELLOW Corner)
+  const ROOF_TOP_Y = ROOF_Y + ft(0.8);
+  const paraH = ft(3.0); // Uniform 3'-0" rooftop half-wall
+  const paraCopeH = ft(0.18);
+  const addRooftopParapet = (x1: number, z1: number, x2: number, z2: number) => {
+    const dx = x2 - x1;
+    const dz = z2 - z1;
+    const len = Math.hypot(dx, dz);
+    const cx = px((x1 + x2) / 2);
+    const cz = pz((z1 + z2) / 2);
+    const horizontal = Math.abs(dx) >= Math.abs(dz);
+    const w = horizontal ? ft(len) + WALL_T : WALL_T;
+    const d = horizontal ? WALL_T : ft(len) + WALL_T;
+    const copeW = horizontal ? ft(len) + WALL_T + 0.06 : WALL_T + 0.06;
+    const copeD = horizontal ? WALL_T + 0.06 : ft(len) + WALL_T + 0.06;
+    addBox(roofGroup, w, paraH, d, cx, ROOF_TOP_Y + paraH / 2, cz, mats.whiteWall, { collide: true });
+    addBox(roofGroup, copeW, paraCopeH, copeD, cx, ROOF_TOP_Y + paraH + paraCopeH / 2, cz, mats.charcoalMatte);
+  };
+
+  // Waterproof elastomeric cool-roof membrane over Left Wing & Stair Head rooftop decks + drainage scuppers
+  addBox(roofGroup, ft(15.6), 0.04, ft(33.2), px(8.0), ROOF_TOP_Y + 0.02, pz(16.9), mats.roofWaterproof, { castShadow: false });
+  addBox(roofGroup, ft(14.8), 0.04, ft(5.8), px(23.4), ROOF_TOP_Y + 0.02, pz(3.1), mats.roofWaterproof, { castShadow: false });
+  // Waterproof chamfered perimeter skirting fillet & matte-black rainwater drainage downpipes on BLUE Back wall
+  addBox(roofGroup, ft(15.4), 0.08, 0.1, px(8.0), ROOF_TOP_Y + 0.04, pz(0.38), mats.charcoalMatte);
+  addBox(roofGroup, 0.1, ROOF_Y + ft(0.8), 0.1, px(10.5), (ROOF_Y + ft(0.8)) / 2, pz(-0.38), mats.blackMetal);
+  addBox(roofGroup, 0.16, 0.12, 0.28, px(10.5), ROOF_TOP_Y + 0.08, pz(-0.18), mats.blackMetal); // Sump scupper
+  addBox(roofGroup, 0.1, ROOF_Y + ft(0.8), 0.1, px(29.8), (ROOF_Y + ft(0.8)) / 2, pz(-0.38), mats.blackMetal);
+  addBox(roofGroup, 0.16, 0.12, 0.28, px(29.8), ROOF_TOP_Y + 0.08, pz(-0.18), mats.blackMetal);
+
+  // Continuous 3'-0" Rooftop Half-Wall around open rooftop edges (kept behind zFt=33.8 so Front Crown stays clean!)
+  addRooftopParapet(0, 0, 0, 33.8);       // YELLOW Left rooftop edge
+  addRooftopParapet(0, 0, 30.8, 0);       // BLUE Back rooftop edge
+  addRooftopParapet(30.8, 0, 30.8, 6.2);  // Stair Head East edge
+  addRooftopParapet(16.0, 6.2, 30.8, 6.2); // Stair Head Terrace-facing parapet
+  addRooftopParapet(16.0, 6.2, 16.0, 33.8); // Left Wing Inner parapet overlooking Open Terrace
+  // Charcoal stone accent sections along rooftop half-wall outer faces
+  addBox(roofGroup, 0.08, paraH - 0.15, ft(7.5), px(-0.35), ROOF_TOP_Y + paraH / 2, pz(15.5), mats.charcoalStone);
+  addBox(roofGroup, ft(8.5), paraH - 0.15, 0.08, px(15.0), ROOF_TOP_Y + paraH / 2, pz(-0.35), mats.charcoalStone);
+  addBox(roofGroup, 0.08, paraH - 0.15, ft(6.5), px(16.35), ROOF_TOP_Y + paraH / 2, pz(19.0), mats.charcoalStone);
+
+  // Wall-mounted matte black steel maintenance access ladder from 1F Open Terrace up to Rooftop (xFt=16.4, zFt=8.2)
+  addBox(firstFloorGroup, 0.04, ft(14.0), 0.04, px(16.5), FF_Y + ft(7.0), pz(7.5), mats.blackMetal);
+  addBox(firstFloorGroup, 0.04, ft(14.0), 0.04, px(16.5), FF_Y + ft(7.0), pz(9.0), mats.blackMetal);
+  for (let r = 0; r < 12; r++) {
+    addBox(firstFloorGroup, 0.035, 0.035, ft(1.5), px(16.5), FF_Y + ft(1.1 + r * 1.15), pz(8.25), mats.blackMetal);
+  }
+
+  // Elevated RCC Water Tank Platform at Rear-Left Corner (BLUE-YELLOW, xFt: 1.5..6.8, zFt: 1.5..6.8, completely concealed from Front!)
+  const tankCx = px(4.15);
+  const tankCz = pz(4.15);
+  const rccPierH = ft(2.5);
+  const rccSlabT = ft(0.5);
+  const tankBaseY = ROOF_TOP_Y + rccPierH + rccSlabT;
+  [1.9, 6.4].forEach((tx) => {
+    [1.9, 6.4].forEach((tz) => {
+      addBox(roofGroup, ft(0.6), rccPierH, ft(0.6), px(tx), ROOF_TOP_Y + rccPierH / 2, pz(tz), mats.concrete, { collide: true });
+    });
+  });
+  addBox(roofGroup, ft(5.6), rccSlabT, ft(5.6), tankCx, ROOF_TOP_Y + rccPierH + rccSlabT / 2, tankCz, mats.concrete, { collide: true });
+  // Waterproof step block on maintenance side (+Z facing zFt=7.4 walkway)
+  addBox(roofGroup, ft(2.4), ft(0.8), ft(1.2), tankCx, ROOF_TOP_Y + ft(0.4), pz(7.3), mats.concrete);
+
+  // Dark-Grey / Matte-Black Cylindrical Triple-Layer Water Tank (diameter 4'-2", height 4'-10" + ribbed rings & manhole lid)
+  const tankR = ft(2.1);
+  const tankH = ft(4.8);
+  const tankBody = new THREE.Mesh(new THREE.CylinderGeometry(tankR, tankR, tankH, 32), mats.charcoalMatte);
+  tankBody.position.set(tankCx, tankBaseY + tankH / 2, tankCz);
+  tankBody.castShadow = true;
+  tankBody.receiveShadow = true;
+  roofGroup.add(tankBody);
+  const tankCap = new THREE.Mesh(new THREE.CylinderGeometry(tankR * 0.88, tankR, ft(0.32), 32), mats.charcoalMatte);
+  tankCap.position.set(tankCx, tankBaseY + tankH + ft(0.16), tankCz);
+  roofGroup.add(tankCap);
+  const tankLid = new THREE.Mesh(new THREE.CylinderGeometry(ft(0.75), ft(0.75), ft(0.22), 20), mats.blackMetal);
+  tankLid.position.set(tankCx, tankBaseY + tankH + ft(0.38), tankCz + ft(0.55)); // Accessible towards front walkway
+  roofGroup.add(tankLid);
+  // 5 Horizontal structural reinforcement ribs around cylinder
+  [0.65, 1.45, 2.35, 3.25, 4.15].forEach((ry) => {
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(tankR + 0.015, 0.025, 8, 32), mats.blackMetal);
+    rib.rotation.x = Math.PI / 2;
+    rib.position.set(tankCx, tankBaseY + ft(ry), tankCz);
+    roofGroup.add(rib);
+  });
+
+  // Modern Architectural Louver Concealment Screen (Front +Z & Terrace-Facing +X) shielding tank cleanly from Front/Terrace!
+  const scrH = ft(7.6);
+  const addPipe = (w: number, h: number, d: number, x: number, y: number, z: number, mat: THREE.Material = mats.steel) =>
+    addBox(roofGroup, w, h, d, x, y, z, mat);
+  // Screen corner posts & upper frame
+  addBox(roofGroup, ft(0.24), scrH, ft(0.24), px(7.6), ROOF_TOP_Y + scrH / 2, pz(7.6), mats.blackMetal);
+  addBox(roofGroup, ft(0.24), scrH, ft(0.24), px(7.6), ROOF_TOP_Y + scrH / 2, pz(0.45), mats.blackMetal);
+  addBox(roofGroup, ft(0.24), scrH, ft(0.24), px(0.45), ROOF_TOP_Y + scrH / 2, pz(7.6), mats.blackMetal);
+  // East-facing louver screen (xFt=7.6, zFt: 0.45..7.6) + Front-facing half screen leaving 2'-8" maintenance entry gap (xFt: 0.45..4.8)
+  for (let s = 0; s < 10; s++) {
+    const ly = ROOF_TOP_Y + ft(0.9 + s * 0.72);
+    addBox(roofGroup, 0.05, ft(0.14), ft(7.0), px(7.6), ly, pz(4.025), mats.darkTeak);
+    addBox(roofGroup, ft(4.3), ft(0.14), 0.05, px(2.6), ly, pz(7.6), mats.darkTeak); // Leaves xFt: 4.8..7.6 clear access!
+  }
+
+  // Plumbing Connections, Red Gate Valves & Overflow Drainage
+  // 1) Inlet Supply Riser climbing BLUE back chase into top of tank + red shutoff valve
+  addPipe(0.06, tankBaseY + ft(4.4) - GF_Y, 0.06, px(6.7), (tankBaseY + ft(4.4) + GF_Y) / 2, pz(-0.36), mats.steel);
+  addPipe(0.06, 0.06, pz(4.15) - pz(-0.36), px(6.7), tankBaseY + ft(4.35), (pz(4.15) + pz(-0.36)) / 2, mats.steel);
+  addPipe(ft(2.6), 0.06, 0.06, px(5.4), tankBaseY + ft(4.35), pz(4.15), mats.steel);
+  addBox(roofGroup, 0.14, 0.14, 0.08, px(6.4), tankBaseY + ft(4.35), pz(3.5), mats.valveRed); // Inlet shutoff valve
+  // 2) Main Outlet Supply Line dropping into BLUE wet-wall chase + red isolation gate valve
+  addPipe(ft(1.8), 0.075, 0.075, px(6.5), tankBaseY + ft(0.35), pz(4.15), mats.blackMetal);
+  addPipe(0.075, 0.075, pz(4.15) - pz(-0.36), px(7.4), tankBaseY + ft(0.35), (pz(4.15) + pz(-0.36)) / 2, mats.blackMetal);
+  addPipe(0.075, tankBaseY + ft(0.35) - ft(3.0), 0.075, px(7.4), (tankBaseY + ft(0.35) + ft(3.0)) / 2, pz(-0.36), mats.blackMetal);
+  addBox(roofGroup, 0.14, 0.14, 0.08, px(6.6), tankBaseY + ft(0.35), pz(4.15), mats.valveRed); // Outlet gate valve
+  // 3) Overflow & Air Vent Pipe draining cleanly toward BLUE parapet rainwater sump
+  addPipe(0.055, 0.055, ft(3.2), px(2.7), tankBaseY + ft(4.2), pz(2.3), mats.steel);
+  addPipe(0.055, tankBaseY + ft(4.2) - (ROOF_TOP_Y + 0.12), 0.055, px(2.7), (tankBaseY + ft(4.2) + ROOF_TOP_Y + 0.12) / 2, pz(0.75), mats.steel);
 
   // ========================
   // 7. 3D ORIENTATION STRIPS (GREEN=FRONT, RED=RIGHT, YELLOW=LEFT, BLUE=BACK)

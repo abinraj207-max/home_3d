@@ -267,6 +267,11 @@ export const QC_AUDIT_ITEMS = [
     detail: 'Added 2\'-4" to 3\'-2" deep horizontal chajjas, angled dark-teak aluminium vertical window fins across all 4 elevations, 18 tilted adjustable-look balcony pergola louver blades, extended 4\'-4" dark-teak Carport & Sitout canopy, and concealed 3000K warm white LEDs while leaving all rooms and openings unchanged.'
   },
   {
+    category: 'Rooftop Parapet & Overhead Water Tank',
+    status: 'pass',
+    detail: 'Added elastomeric rooftop waterproofing, rainwater sumps & vertical downpipes, a continuous 3\'-0" off-white parapet half-wall with charcoal stone accents & coping caps, a cat-ladder maintenance access from 1F terrace, and a concealed matte-black ribbed cylindrical water tank on an elevated RCC platform at the Rear-Left (BLUE-YELLOW) corner.'
+  },
+  {
     category: 'Engineering Disclaimer',
     status: 'info',
     detail: 'This 3D interactive model is an architectural visualization only — NOT an approved construction or structural drawing. All structural members, slab thickness, stair headroom, and setbacks must be verified on-site by a licensed architect and structural engineer.'
