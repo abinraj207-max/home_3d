@@ -153,7 +153,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
           return ramp.yStart + (ramp.yEnd - ramp.yStart) * t;
         }
       }
-      const inStairHole = x >= px(16.5) && x <= px(29.6) && z >= pz(0.2) && z <= pz(5.5);
+      const inStairHole = x >= px(16.5) && x <= px(29.5) && z >= pz(0.2) && z <= pz(5.4);
       const onFF = x >= px(0) && x <= px(42) && z >= pz(0) && z <= pz(36) && !inStairHole;
       if (curY >= FF_Y - 0.9 && onFF) return FF_Y;
       if (x >= px(0) && x <= px(42) && z >= pz(0) && z <= pz(36)) return GF_Y;
@@ -210,6 +210,9 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         if (r.floor === fl && pos.x >= px(r.x1Ft) && pos.x <= px(r.x2Ft) && pos.z >= pz(r.z1Ft) && pos.z <= pz(r.z2Ft)) {
           return `${r.name} (${r.dimLabel})`;
         }
+      }
+      if (fl === 1 && pos.x >= px(0) && pos.x <= px(42) && pos.z >= pz(0) && pos.z <= pz(36)) {
+        return `Open Terrace & Stair Landing (26'-0" × 36'-0" + 16'-0" × 19'-0" landing)`;
       }
       return pos.z > pz(36) ? 'Exterior Front (GREEN)' : 'Compound Setback';
     }

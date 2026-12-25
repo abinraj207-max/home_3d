@@ -59,6 +59,18 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ floor, selectedRoomId,
         </text>
 
         {/* Rooms */}
+        {floor === 1 && (
+          <rect
+            x={pad}
+            y={pad}
+            width={16 * scale}
+            height={19 * scale}
+            fill="rgba(255, 255, 255, 0.04)"
+            stroke="rgba(255, 255, 255, 0.2)"
+            strokeDasharray="3 3"
+            strokeWidth="1"
+          />
+        )}
         {rooms.map((r) => {
           const rx = pad + r.x1Ft * scale;
           const ry = pad + Math.min(r.z1Ft, 36) * scale;
@@ -93,13 +105,13 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ floor, selectedRoomId,
           );
         })}
 
-        {/* Straight Staircase along BLUE (Back) edge inside Hall (xFt: 16.8..29.5, zFt: 0.6..5.2) */}
+        {/* Straight Staircase along BLUE (Back) edge inside Hall (xFt: 16.5..29.5, zFt: 0.65..5.15) */}
         <g>
           <rect
-            x={pad + 16.8 * scale}
-            y={pad + 0.6 * scale}
-            width={12.7 * scale}
-            height={4.6 * scale}
+            x={pad + 16.5 * scale}
+            y={pad + 0.65 * scale}
+            width={13.0 * scale}
+            height={4.5 * scale}
             fill="rgba(242, 183, 107, 0.16)"
             stroke="#f2b76b"
             strokeWidth="1.2"
@@ -107,15 +119,15 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ floor, selectedRoomId,
           {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (
             <line
               key={i}
-              x1={pad + (17.5 + i * 1.0) * scale}
-              y1={pad + 0.6 * scale}
-              x2={pad + (17.5 + i * 1.0) * scale}
-              y2={pad + 5.2 * scale}
+              x1={pad + (17.2 + i * 1.0) * scale}
+              y1={pad + 0.65 * scale}
+              x2={pad + (17.2 + i * 1.0) * scale}
+              y2={pad + 5.15 * scale}
               stroke="#ffdba8"
               strokeWidth="0.9"
             />
           ))}
-          <text x={pad + 23.1 * scale} y={pad + 3.2 * scale} textAnchor="middle" fill="#ffdba8" fontSize="6.5" fontWeight="700">
+          <text x={pad + 23.0 * scale} y={pad + 3.2 * scale} textAnchor="middle" fill="#ffdba8" fontSize="6.5" fontWeight="700">
             STAIRS {floor === 0 ? 'UP ←' : 'DN →'}
           </text>
         </g>

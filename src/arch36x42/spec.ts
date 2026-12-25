@@ -220,9 +220,9 @@ export const ROOMS_36X42: RoomSpec[] = [
     x2Ft: 42,
     z1Ft: 0,
     z2Ft: 36,
-    dimLabel: `26'-0" × 36'-0" (incl. covered lounge)`,
-    areaSqFt: 740,
-    notes: 'Remaining upper area kept as Open Terrace with covered walnut-soffit front balcony overlooking GREEN road, glass balustrade & outdoor lounge.',
+    dimLabel: `26'-0" × 36'-0" + 16'-0" × 19'-0" landing`,
+    areaSqFt: 1044,
+    notes: 'Full L-shaped Open Terrace around the 1F Bedroom (over Stair Landing, Hall, Kitchen, Dining & Carport) with covered walnut-soffit front balcony.',
     camOrbit: [px(32.0), FF_Y + ft(8.5), pz(42.0)],
     camTarget: [px(26.0), FF_Y + ft(3.0), pz(20.0)],
     fpsPos: [px(28.0), FF_Y, pz(30.0)],
@@ -254,7 +254,7 @@ export const QC_AUDIT_ITEMS = [
   {
     category: 'Staircase Clearances',
     status: 'pass',
-    detail: 'Straight-flight staircase placed along BLUE (Back) wall of 28\'-0" × 15\'-0" Hall (X: 29.5\'→16.8\', Z: 0.6\'..5.2\', 16 risers) with under-stair pebble garden. Clear of Bed 2, Kitchen, and Dining entries.'
+    detail: 'Straight-flight staircase placed along BLUE (Back) wall of 28\'-0" × 15\'-0" Hall (X: 29.5\'→16.5\', Z: 0.65\'..5.15\', 16 risers) arriving directly onto the Open Terrace landing without any blocking wall.'
   },
   {
     category: 'Conflicting / Reconciled Dimensions (Flagged)',
