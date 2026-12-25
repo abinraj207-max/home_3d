@@ -1296,6 +1296,14 @@ body:not(.viewer-active) #app {
   height: 30px;
 }
 
+.jn-logo-img {
+  height: 46px;
+  width: auto;
+  object-fit: contain;
+  mix-blend-mode: lighten;
+  display: block;
+}
+
 .jn-brand-text {
   font-size: 20px;
   font-weight: 500;

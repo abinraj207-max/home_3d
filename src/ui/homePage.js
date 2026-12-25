@@ -10,11 +10,7 @@ export function mountHomePage(container, { models, onSelectModel }) {
     <header class="jn-navbar">
       <div class="jn-container jn-nav-inner">
         <a href="#top" class="jn-brand">
-          <svg class="jn-logo-svg" viewBox="0 0 44 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M4 22L18 9L26 16L34 8L40 14" stroke="#9be642" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M10 17V30H35V14" stroke="#f4f7fb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="15" y="19" width="7" height="11" stroke="#9be642" stroke-width="1.8"/>
-          </svg>
+          <img src="./images/jn-logo.jpg" alt="JN Builders Logo" class="jn-logo-img" />
           <span class="jn-brand-text"><strong>JN</strong>Builders</span>
         </a>
 
@@ -28,11 +24,11 @@ export function mountHomePage(container, { models, onSelectModel }) {
         </nav>
 
         <div class="jn-nav-actions">
-          <a href="tel:+919876543210" class="jn-phone-btn">
+          <a href="tel:+919385763586" class="jn-phone-btn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
             </svg>
-            +91 98765 43210
+            +91 9385763586
           </a>
           <button type="button" class="jn-lime-btn" data-open-quote>Get a Quote →</button>
         </div>
@@ -326,7 +322,7 @@ export function mountHomePage(container, { models, onSelectModel }) {
         <form id="jn-quote-form" class="jn-quote-form">
           <div class="jn-form-row">
             <label>Your Name<input type="text" required placeholder="e.g. Karthik / Abin" /></label>
-            <label>Phone / WhatsApp<input type="tel" required placeholder="+91 98765 43210" /></label>
+            <label>Phone / WhatsApp<input type="tel" required placeholder="+91 9385763586" /></label>
           </div>
           <div class="jn-form-row">
             <label>Plot Dimensions<input type="text" value="36' × 42' (Approx. 5.5–6 Cents)" /></label>
