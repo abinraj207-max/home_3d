@@ -9,61 +9,61 @@ interface FloorPlan2DProps {
 
 export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ floor, selectedRoomId, onSelectRoom }) => {
   const rooms = ROOMS_36X42.filter((r) => r.floor === floor);
-  const scale = 7; // 36' * 7 = 252, 42' * 7 = 294
+  const scale = 6.5; // 42' * 6.5 = 273, 36' * 6.5 = 234
   const pad = 26;
-  const w = 36 * scale;
-  const h = 42 * scale;
+  const w = 42 * scale;
+  const h = 36 * scale;
 
   return (
     <div className="plan2d-box">
       <div className="plan2d-header">
         <span>{floor === 0 ? 'GROUND FLOOR (2D)' : 'FIRST FLOOR (2D)'}</span>
-        <span className="plan2d-dims">36&apos;-0&quot; × 42&apos;-0&quot;</span>
+        <span className="plan2d-dims">42&apos;-0&quot; × 36&apos;-0&quot;</span>
       </div>
       <svg viewBox={`0 0 ${w + pad * 2} ${h + pad * 2}`} className="plan2d-svg">
-        {/* Orientation Color Borders */}
-        <line x1={pad} y1={pad - 8} x2={pad + w} y2={pad - 8} stroke="#ffd633" strokeWidth="4" />
-        <text x={pad + w / 2} y={pad - 13} textAnchor="middle" fill="#ffd633" fontSize="8.5" fontWeight="700">
-          YELLOW = BACK
+        {/* Orientation Color Borders: GREEN=FRONT (Bottom), RED=RIGHT, YELLOW=LEFT, BLUE=BACK (Top) */}
+        <line x1={pad} y1={pad - 8} x2={pad + w} y2={pad - 8} stroke="#3b8bff" strokeWidth="4" />
+        <text x={pad + w / 2} y={pad - 13} textAnchor="middle" fill="#5fa2ff" fontSize="8.5" fontWeight="700">
+          BLUE = BACK
         </text>
 
-        <line x1={pad} y1={pad + h + 8} x2={pad + w} y2={pad + h + 8} stroke="#ff4b4b" strokeWidth="4" />
-        <text x={pad + w / 2} y={pad + h + 20} textAnchor="middle" fill="#ff6b6b" fontSize="8.5" fontWeight="700">
-          RED = FRONT
+        <line x1={pad} y1={pad + h + 8} x2={pad + w} y2={pad + h + 8} stroke="#2fd662" strokeWidth="4" />
+        <text x={pad + w / 2} y={pad + h + 20} textAnchor="middle" fill="#2fd662" fontSize="8.5" fontWeight="700">
+          GREEN = FRONT
         </text>
 
-        <line x1={pad - 8} y1={pad} x2={pad - 8} y2={pad + h} stroke="#2fd662" strokeWidth="4" />
+        <line x1={pad - 8} y1={pad} x2={pad - 8} y2={pad + h} stroke="#ffd633" strokeWidth="4" />
         <text
           x={pad - 14}
           y={pad + h / 2}
           textAnchor="middle"
-          fill="#2fd662"
+          fill="#ffd633"
           fontSize="8.5"
           fontWeight="700"
           transform={`rotate(-90 ${pad - 14} ${pad + h / 2})`}
         >
-          GREEN = LEFT
+          YELLOW = LEFT
         </text>
 
-        <line x1={pad + w + 8} y1={pad} x2={pad + w + 8} y2={pad + h} stroke="#3b8bff" strokeWidth="4" />
+        <line x1={pad + w + 8} y1={pad} x2={pad + w + 8} y2={pad + h} stroke="#ff4b4b" strokeWidth="4" />
         <text
           x={pad + w + 16}
           y={pad + h / 2}
           textAnchor="middle"
-          fill="#5fa2ff"
+          fill="#ff6b6b"
           fontSize="8.5"
           fontWeight="700"
           transform={`rotate(90 ${pad + w + 16} ${pad + h / 2})`}
         >
-          BLUE = RIGHT
+          RED = RIGHT
         </text>
 
         {/* Rooms */}
         {rooms.map((r) => {
           const rx = pad + r.x1Ft * scale;
-          const ry = pad + r.z1Ft * scale;
+          const ry = pad + Math.min(r.z1Ft, 36) * scale;
           const rw = (r.x2Ft - r.x1Ft) * scale;
-          const rh = (r.z2Ft - r.z1Ft) * scale;
+          const rh = (Math.min(r.z2Ft, 36) - Math.min(r.z1Ft, 36)) * scale;
           const active = r.id === selectedRoomId;
           return (
             <g key={r.id} onClick={() => onSelectRoom(r)} style={{ cursor: 'pointer' }}>
@@ -81,25 +81,25 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ floor, selectedRoomId,
                 y={ry + rh / 2 - 3}
                 textAnchor="middle"
                 fill="#f5f3ef"
-                fontSize="8.5"
+                fontSize="8.2"
                 fontWeight="700"
               >
                 {r.name.replace('Master Attached Bathroom', 'Bath (Att.)').replace('Bedroom 2 (Room)', 'Room').replace('Open Terrace & Balcony', 'Open Terrace')}
               </text>
-              <text x={rx + rw / 2} y={ry + rh / 2 + 8} textAnchor="middle" fill="#ffdba8" fontSize="7.2">
+              <text x={rx + rw / 2} y={ry + rh / 2 + 8} textAnchor="middle" fill="#ffdba8" fontSize="7">
                 {r.dimLabel.split(' ')[0]}
               </text>
             </g>
           );
         })}
 
-        {/* Staircase 2D Representation on BLUE side (X: 30.8'..35.4', Z: 16.8'..29.5') */}
+        {/* Straight Staircase along BLUE (Back) edge inside Hall (xFt: 16.8..29.5, zFt: 0.6..5.2) */}
         <g>
           <rect
-            x={pad + 30.8 * scale}
-            y={pad + 16.8 * scale}
-            width={4.6 * scale}
-            height={12.7 * scale}
+            x={pad + 16.8 * scale}
+            y={pad + 0.6 * scale}
+            width={12.7 * scale}
+            height={4.6 * scale}
             fill="rgba(242, 183, 107, 0.16)"
             stroke="#f2b76b"
             strokeWidth="1.2"
@@ -107,16 +107,16 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ floor, selectedRoomId,
           {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (
             <line
               key={i}
-              x1={pad + 30.8 * scale}
-              y1={pad + (17.5 + i * 1.0) * scale}
-              x2={pad + 35.4 * scale}
-              y2={pad + (17.5 + i * 1.0) * scale}
+              x1={pad + (17.5 + i * 1.0) * scale}
+              y1={pad + 0.6 * scale}
+              x2={pad + (17.5 + i * 1.0) * scale}
+              y2={pad + 5.2 * scale}
               stroke="#ffdba8"
               strokeWidth="0.9"
             />
           ))}
-          <text x={pad + 33.1 * scale} y={pad + 23.2 * scale} textAnchor="middle" fill="#ffdba8" fontSize="6.5" fontWeight="700">
-            STAIRS
+          <text x={pad + 23.1 * scale} y={pad + 3.2 * scale} textAnchor="middle" fill="#ffdba8" fontSize="6.5" fontWeight="700">
+            STAIRS {floor === 0 ? 'UP ←' : 'DN →'}
           </text>
         </g>
       </svg>

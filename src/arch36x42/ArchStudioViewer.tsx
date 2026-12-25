@@ -53,7 +53,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
   const [selectedRoom, setSelectedRoom] = useState<RoomSpec | null>(ROOMS_36X42[4]); // Default Hall/Living
   const [activeFloor2D, setActiveFloor2D] = useState<0 | 1>(0);
   const [hoveredDoor, setHoveredDoor] = useState<InteractiveDoor | null>(null);
-  const [currentRoomLabel, setCurrentRoomLabel] = useState('Exterior Front (RED)');
+  const [currentRoomLabel, setCurrentRoomLabel] = useState('Exterior Front (GREEN)');
   const [showSidebar, setShowSidebar] = useState(true);
   const [showQCModal, setShowQCModal] = useState(false);
   const [cameraElevationFt, setCameraElevationFt] = useState("6'-6\"");
@@ -132,7 +132,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     let explodedProgress = 0;
     const eyeHeight = 1.65;
     const playerRadius = 0.26;
-    const fpsFeetPos = new THREE.Vector3(px(6), GF_Y, pz(47));
+    const fpsFeetPos = new THREE.Vector3(px(36), GF_Y, pz(41));
     let yaw = 0;
     let pitch = 0;
     let velY = 0;
@@ -149,14 +149,14 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     function getFloorY(x: number, z: number, curY: number): number {
       for (const ramp of house.stairRamps) {
         if (x >= ramp.minX && x <= ramp.maxX && z >= ramp.minZ && z <= ramp.maxZ) {
-          const t = THREE.MathUtils.clamp((z - ramp.zStart) / (ramp.zEnd - ramp.zStart), 0, 1);
+          const t = THREE.MathUtils.clamp((x - ramp.xStart) / (ramp.xEnd - ramp.xStart), 0, 1);
           return ramp.yStart + (ramp.yEnd - ramp.yStart) * t;
         }
       }
-      const inStairHole = x >= px(30.6) && x <= px(35.8) && z >= pz(16.5) && z <= pz(29.5);
-      const onFF = x >= px(0) && x <= px(36) && z >= pz(0) && z <= pz(42) && !inStairHole;
+      const inStairHole = x >= px(16.5) && x <= px(29.6) && z >= pz(0.2) && z <= pz(5.5);
+      const onFF = x >= px(0) && x <= px(42) && z >= pz(0) && z <= pz(36) && !inStairHole;
       if (curY >= FF_Y - 0.9 && onFF) return FF_Y;
-      if (x >= px(0) && x <= px(36) && z >= pz(0) && z <= pz(42)) return GF_Y;
+      if (x >= px(0) && x <= px(42) && z >= pz(0) && z <= pz(36)) return GF_Y;
       return -0.02;
     }
 
@@ -211,7 +211,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
           return `${r.name} (${r.dimLabel})`;
         }
       }
-      return pos.z > pz(42) ? 'Exterior Front (RED)' : 'Compound Setback';
+      return pos.z > pz(36) ? 'Exterior Front (GREEN)' : 'Compound Setback';
     }
 
     function applyLighting(mode: 'dusk' | 'day' | 'night') {
@@ -570,9 +570,9 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
               Elev: {cameraElevationFt}
             </span>
           </div>
-          <h1>36&apos;-0&quot; × 42&apos;-0&quot; Modern Residence · Architectural 3D Studio</h1>
+          <h1>42&apos;-0&quot; (W) × 36&apos;-0&quot; (D) Modern Residence · Architectural 3D Studio</h1>
           <div className="brand-subtitle">
-            <span>RED=Front · GREEN=Left · BLUE=Right · YELLOW=Back</span>
+            <span>GREEN=Front · RED=Right · YELLOW=Left · BLUE=Back</span>
           </div>
         </div>
 
@@ -622,10 +622,10 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
                 ['cutaway', 'Cutaway'],
                 ['exploded', 'Exploded'],
                 ['roof', 'Roof & Terrace'],
-                ['front', 'Front (RED)'],
-                ['rear', 'Rear (YELLOW)'],
-                ['left', 'Left (GREEN)'],
-                ['right', 'Right (BLUE)']
+                ['front', 'Front (GREEN)'],
+                ['rear', 'Back (BLUE)'],
+                ['left', 'Left (YELLOW)'],
+                ['right', 'Right (RED)']
               ].map(([id, label]) => (
                 <button
                   key={id}

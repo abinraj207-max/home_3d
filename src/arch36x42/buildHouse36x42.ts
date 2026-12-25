@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {
-  FT,
   ft,
   px,
   pz,
@@ -13,8 +12,7 @@ import {
   SLAB_T_FT,
   WALL_T,
   PLOT_BOUNDS,
-  ROOMS_36X42,
-  RoomSpec
+  ROOMS_36X42
 } from './spec';
 import {
   createMarbleTexture,
@@ -54,8 +52,8 @@ export interface StairRamp {
   maxX: number;
   minZ: number;
   maxZ: number;
-  zStart: number;
-  zEnd: number;
+  xStart: number;
+  xEnd: number;
   yStart: number;
   yEnd: number;
 }
@@ -88,18 +86,18 @@ export function buildHouse36x42(): House36x42BuildResult {
   rootGroup.add(exteriorGroup, groundFloorGroup, firstFloorGroup, roofGroup, dimensionGroup);
 
   const wallGroups: Record<string, THREE.Group> = {
-    wall_red_front: new THREE.Group(),
-    wall_yellow_back: new THREE.Group(),
-    wall_green_left: new THREE.Group(),
-    wall_blue_right: new THREE.Group(),
+    wall_green_front: new THREE.Group(),
+    wall_blue_back: new THREE.Group(),
+    wall_yellow_left: new THREE.Group(),
+    wall_red_right: new THREE.Group(),
     wall_gf_interior: new THREE.Group(),
     wall_ff_walls: new THREE.Group()
   };
   groundFloorGroup.add(
-    wallGroups.wall_red_front,
-    wallGroups.wall_yellow_back,
-    wallGroups.wall_green_left,
-    wallGroups.wall_blue_right,
+    wallGroups.wall_green_front,
+    wallGroups.wall_blue_back,
+    wallGroups.wall_yellow_left,
+    wallGroups.wall_red_right,
     wallGroups.wall_gf_interior
   );
   firstFloorGroup.add(wallGroups.wall_ff_walls);
@@ -147,7 +145,6 @@ export function buildHouse36x42(): House36x42BuildResult {
     terraceTile: new THREE.MeshStandardMaterial({ map: createMarbleTexture({ base: '#4d4c49', vein: '#696661', vein2: '#393836', tiles: 4, repeat: 4 }), roughness: 0.62, metalness: 0.05 }),
     charcoalMatte: new THREE.MeshPhysicalMaterial({ color: 0x323438, roughness: 0.36, metalness: 0.08, clearcoat: 0.25 }),
     blackMetal: new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.28, metalness: 0.85 }),
-    chrome: new THREE.MeshStandardMaterial({ color: 0xe3e7ec, roughness: 0.15, metalness: 0.94 }),
     steel: new THREE.MeshStandardMaterial({ color: 0x8e959c, roughness: 0.25, metalness: 0.88 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0xd0e7f5, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.08, clearcoat: 1.0, depthWrite: false }),
     smokedGlass: new THREE.MeshPhysicalMaterial({ color: 0x241e19, transparent: true, opacity: 0.5, roughness: 0.08, metalness: 0.1, depthWrite: false }),
@@ -160,7 +157,6 @@ export function buildHouse36x42(): House36x42BuildResult {
     rug: new THREE.MeshStandardMaterial({ map: createRugTexture('#c8bfb0'), roughness: 0.96 }),
     tvScreen: new THREE.MeshPhysicalMaterial({ color: 0x0b0d11, roughness: 0.08, clearcoat: 0.95 }),
     artMountain: new THREE.MeshStandardMaterial({ map: createArtworkTexture('mountains'), roughness: 0.65 }),
-    artBotanical: new THREE.MeshStandardMaterial({ map: createArtworkTexture('botanical'), roughness: 0.65 }),
     paver: new THREE.MeshStandardMaterial({ map: createPaverTexture(5, 5), roughness: 0.72 }),
     asphalt: new THREE.MeshStandardMaterial({ map: createAsphaltTexture(8, 2), roughness: 0.88 }),
     grass: new THREE.MeshStandardMaterial({ map: createGrassTexture(10), roughness: 0.95 }),
@@ -170,9 +166,6 @@ export function buildHouse36x42(): House36x42BuildResult {
     ledBright: makeLed(0xffe2ba, 2.0)
   };
 
-  // ========================
-  // GEOMETRY HELPERS
-  // ========================
   function addCol(minX: number, maxX: number, minY: number, maxY: number, minZ: number, maxZ: number, enabled = true): ColliderBox {
     const col: ColliderBox = {
       minX: Math.min(minX, maxX),
@@ -484,7 +477,7 @@ export function buildHouse36x42(): House36x42BuildResult {
   }
 
   // ========================
-  // 1. EXTERIOR, COMPOUND WALL, SLIDING GATE & ORIENTATION MARKERS
+  // 1. EXTERIOR, GREEN FRONT ROAD, COMPOUND WALL & SLIDING GATE (Matches Image 10 Front View!)
   // ========================
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(54, 54), mats.grass);
   ground.rotation.x = -Math.PI / 2;
@@ -492,42 +485,43 @@ export function buildHouse36x42(): House36x42BuildResult {
   ground.receiveShadow = true;
   exteriorGroup.add(ground);
 
-  // Front Road outside RED Compound Wall
-  addBox(exteriorGroup, 26, 0.06, ft(14), 0, -0.07, pz(57), mats.asphalt, { castShadow: false });
-  // Driveway Pavers from Gate into Car Parking (X: 0..12, Z: 31..50)
-  addBox(exteriorGroup, ft(13), 0.06, ft(20), px(6), -0.02, pz(41), mats.paver);
-  // Sitout / Entrance Stepping Walkway
-  addBox(exteriorGroup, ft(9), 0.06, ft(8), px(3.5), -0.02, pz(46), mats.paver);
+  // Front Road outside GREEN Compound Wall (+Z = pz(52))
+  addBox(exteriorGroup, 26, 0.06, ft(14), 0, -0.07, pz(52), mats.asphalt, { castShadow: false });
+  // Driveway Pavers into Front-Right Car Parking (xFt: 30..42, zFt: 24..45)
+  addBox(exteriorGroup, ft(13), 0.06, ft(21), px(36.5), -0.02, pz(35.5), mats.paver);
+  // Sitout Front Entry Walkway (xFt: 16..30, zFt: 36..45)
+  addBox(exteriorGroup, ft(13), 0.06, ft(9), px(23.5), -0.02, pz(40.5), mats.paver);
 
-  // Compound Wall around 44' x 54' plot
+  // Compound Wall around 50' x 49' plot
   const cwH = ft(5.4);
   const cwLenZ = PLOT_BOUNDS.maxZ - PLOT_BOUNDS.minZ;
   const cwMidZ = (PLOT_BOUNDS.maxZ + PLOT_BOUNDS.minZ) / 2;
-  addBox(exteriorGroup, 0.2, cwH, cwLenZ, PLOT_BOUNDS.minX, cwH / 2, cwMidZ, mats.whiteWall, { collide: true }); // GREEN Left
-  addBox(exteriorGroup, 0.2, cwH, cwLenZ, PLOT_BOUNDS.maxX, cwH / 2, cwMidZ, mats.whiteWall, { collide: true }); // BLUE Right
-  addBox(exteriorGroup, PLOT_BOUNDS.maxX - PLOT_BOUNDS.minX, cwH, 0.2, 0, cwH / 2, PLOT_BOUNDS.minZ, mats.whiteWall, { collide: true }); // YELLOW Back
+  addBox(exteriorGroup, 0.2, cwH, cwLenZ, PLOT_BOUNDS.minX, cwH / 2, cwMidZ, mats.whiteWall, { collide: true }); // YELLOW Left
+  addBox(exteriorGroup, 0.2, cwH, cwLenZ, PLOT_BOUNDS.maxX, cwH / 2, cwMidZ, mats.whiteWall, { collide: true }); // RED Right
+  addBox(exteriorGroup, PLOT_BOUNDS.maxX - PLOT_BOUNDS.minX, cwH, 0.2, 0, cwH / 2, PLOT_BOUNDS.minZ, mats.whiteWall, { collide: true }); // BLUE Back
 
-  // Front Compound Wall (RED, Z = pz(50)) with Carport Sliding Gate (X: 0..13) & "36" Stone Pillar
-  addBox(exteriorGroup, ft(4), cwH, 0.2, px(-2), cwH / 2, pz(50), mats.whiteWall, { collide: true });
-  addBox(exteriorGroup, ft(25), cwH, 0.22, px(27.5), cwH / 2, pz(50), mats.charcoalStone, { collide: true });
-  addBox(exteriorGroup, ft(8), cwH + 0.1, 0.26, px(19.5), cwH / 2, pz(50), mats.walnutSlat, { collide: true });
-  // House Number "36" Pillar at X=14.5'
-  addBox(exteriorGroup, ft(2.2), cwH + ft(1.2), ft(1.2), px(14.5), (cwH + ft(1.2)) / 2, pz(50), mats.charcoalStone, { collide: true });
-  addBox(exteriorGroup, ft(1.8), 0.04, 0.04, px(14.5), cwH + ft(1.2), pz(50.6), mats.ledWarm, { castShadow: false });
+  // Front Compound Wall (GREEN, zFt = 45): Left decorative wall (xFt: -4..19) + Gate Pier "36" (xFt: 19..21) + Driveway Sliding Gate (xFt: 30..42)
+  addBox(exteriorGroup, ft(23), cwH, 0.22, px(7.5), cwH / 2, pz(45), mats.whiteWall, { collide: true });
+  addBox(exteriorGroup, ft(10), cwH + 0.1, 0.26, px(6.5), cwH / 2, pz(45), mats.walnutSlat, { collide: true });
+  // House Number "36" Stone Pillar at xFt = 20
+  addBox(exteriorGroup, ft(2.4), cwH + ft(1.2), ft(1.2), px(20.0), (cwH + ft(1.2)) / 2, pz(45), mats.charcoalStone, { collide: true });
+  addBox(exteriorGroup, ft(1.8), 0.04, 0.04, px(20.0), cwH + ft(1.2), pz(45.6), mats.ledWarm, { castShadow: false });
+  // Right gate pier
+  addBox(exteriorGroup, ft(4), cwH, 0.22, px(44), cwH / 2, pz(45), mats.charcoalStone, { collide: true });
 
-  // Interactive Walnut Sliding Gate (X: 0.5..12.5, Z = pz(50))
+  // Interactive Walnut Sliding Gate in front of Car Parking (xFt: 29..42, zFt = 45)
   const gateGroup = new THREE.Group();
-  gateGroup.position.set(px(6.5), 0, pz(50));
+  gateGroup.position.set(px(35.5), 0, pz(45));
   exteriorGroup.add(gateGroup);
   const gateLeaf = new THREE.Group();
   gateGroup.add(gateLeaf);
-  const gateW = ft(12);
+  const gateW = ft(13);
   addBox(gateLeaf, gateW, cwH, 0.06, 0, cwH / 2, 0, mats.blackMetal);
   const gateSlats: THREE.Mesh[] = [];
   for (let i = 0; i < 7; i++) {
     gateSlats.push(addBox(gateLeaf, gateW - 0.15, 0.11, 0.04, 0, 0.22 + i * 0.2, 0, mats.walnutWood));
   }
-  const gateCol = addCol(px(0.5), px(12.5), 0, cwH + 0.3, pz(49.7), pz(50.3), true);
+  const gateCol = addCol(px(29.0), px(42.0), 0, cwH + 0.3, pz(44.7), pz(45.3), true);
   const gateDoor: InteractiveDoor = {
     id: 'front_sliding_gate',
     label: 'Front Compound Sliding Gate',
@@ -542,389 +536,375 @@ export function buildHouse36x42(): House36x42BuildResult {
       let p = 0;
       return (dt: number) => {
         p += ((gateDoor.isOpen ? 1 : 0) - p) * Math.min(1, dt * 5);
-        gateLeaf.position.x = p * gateW * 0.92;
+        gateLeaf.position.x = -p * gateW * 0.92;
       };
     })()
   };
   gateSlats.forEach((m) => (m.userData.door = gateDoor));
   doors.push(gateDoor);
 
-  // Exterior Charcoal Stone Accent Towers & Walnut Louver Screens (per Image 8 & Image 10)
-  // Front-Right (RED-BLUE) Stone Tower
-  addBox(exteriorGroup, ft(3.2), ROOF_Y + ft(1.5), ft(2.2), px(34.5), (ROOF_Y + ft(1.5)) / 2, pz(39.8), mats.charcoalStone);
-  addBox(exteriorGroup, 0.04, ROOF_Y, 0.04, px(34.5), ROOF_Y / 2, pz(41.0), mats.ledWarm, { castShadow: false });
+  // Exterior Charcoal Stone Tower (Front-Left GREEN-YELLOW corner, matching Image 10 Front View!)
+  addBox(exteriorGroup, ft(3.4), ROOF_Y + ft(1.5), ft(2.4), px(2.0), (ROOF_Y + ft(1.5)) / 2, pz(35.0), mats.charcoalStone);
+  addBox(exteriorGroup, 0.04, ROOF_Y, 0.04, px(2.0), ROOF_Y / 2, pz(36.25), mats.ledWarm, { castShadow: false });
   // Vertical walnut louvers on front & sides
-  addBox(exteriorGroup, ft(4.5), ft(10), 0.12, px(15.5), ft(5.5), pz(42.2), mats.walnutSlat);
-  addBox(exteriorGroup, 0.12, ROOF_Y, ft(4.2), px(-0.15), ROOF_Y / 2, pz(18), mats.walnutSlat); // GREEN side walnut band
-  addBox(exteriorGroup, 0.12, ROOF_Y, ft(4.2), px(36.15), ROOF_Y / 2, pz(24), mats.walnutSlat); // BLUE side walnut band
+  addBox(exteriorGroup, ft(4.5), ft(10), 0.12, px(12.5), ft(5.5), pz(36.2), mats.walnutSlat);
+  addBox(exteriorGroup, 0.12, ROOF_Y, ft(4.2), px(-0.15), ROOF_Y / 2, pz(18), mats.walnutSlat); // YELLOW Left
+  addBox(exteriorGroup, 0.12, ROOF_Y, ft(4.2), px(42.15), ROOF_Y / 2, pz(18), mats.walnutSlat); // RED Right
 
   // Landscaping Palms around perimeter
-  [[-2, 46], [38, 46], [38, 22], [-2, 12], [38, 2], [-2, 2]].forEach(([fx, fz]) => {
+  [[-2, 40], [44, 40], [44, 18], [-2, 12], [44, 2], [-2, 2]].forEach(([fx, fz]) => {
     addPlant(exteriorGroup, px(fx), 0, pz(fz), 1.4, mats.charcoalStone);
   });
 
   // ========================
   // 2. GROUND FLOOR SLAB & ROOM HIGHLIGHT PADS
   // ========================
-  addBox(groundFloorGroup, ft(36.4), ft(0.75), ft(42.4), px(18), -ft(0.375), pz(21), mats.marbleFloor, { castShadow: false });
-  addCol(px(-0.2), px(36.2), -0.5, 0, pz(-0.2), pz(42.2), true);
+  addBox(groundFloorGroup, ft(42.4), ft(0.75), ft(36.4), px(21), -ft(0.375), pz(18), mats.marbleFloor, { castShadow: false });
+  addCol(px(-0.2), px(42.2), -0.5, 0, pz(-0.2), pz(36.2), true);
 
   ROOMS_36X42.forEach((r) => {
     const rw = ft(r.x2Ft - r.x1Ft);
-    const rd = ft(r.z2Ft - r.z1Ft);
+    const rd = ft(Math.min(r.z2Ft, 36) - r.z1Ft);
     const rMat = new THREE.MeshBasicMaterial({ color: 0xf2b76b, transparent: true, opacity: 0.0, depthWrite: false });
     const pad = new THREE.Mesh(new THREE.PlaneGeometry(rw - 0.15, rd - 0.15), rMat);
     pad.rotation.x = -Math.PI / 2;
-    pad.position.set(px((r.x1Ft + r.x2Ft) / 2), (r.floor === 1 ? FF_Y : GF_Y) + 0.025, pz((r.z1Ft + r.z2Ft) / 2));
+    pad.position.set(px((r.x1Ft + r.x2Ft) / 2), (r.floor === 1 ? FF_Y : GF_Y) + 0.025, pz((r.z1Ft + Math.min(r.z2Ft, 36)) / 2));
     pad.userData.roomId = r.id;
     (r.floor === 1 ? firstFloorGroup : groundFloorGroup).add(pad);
     roomMeshes[r.id] = pad;
   });
 
   // ========================
-  // 3. GROUND FLOOR WALLS (GROUPED FOR INDIVIDUAL HIDE/SHOW!)
+  // 3. GROUND FLOOR WALLS (GREEN=Front, BLUE=Back, YELLOW=Left, RED=Right)
   // ========================
-  // A. BACK WALL (YELLOW, Z = 0, X: 0..36): Master Window (X=8.5), Bath Frosted Window (X=21), Room 2 Window (X=30.5)
-  addWallFt(wallGroups.wall_yellow_back, 0, 0, 36, 0, GF_Y, GF_H_FT, mats.whiteWall, [
-    { offsetFt: 8.5, widthFt: 6.5, bottomFt: 1.5, topFt: 8.5 },
-    { offsetFt: 21.0, widthFt: 4.0, bottomFt: 5.5, topFt: 8.5 },
-    { offsetFt: 30.5, widthFt: 5.5, bottomFt: 2.0, topFt: 8.5 }
-  ]);
-  addWindowFt(wallGroups.wall_yellow_back, 8.5, 0, GF_Y, 1.5, 8.5, 6.5, 'x');
-  addWindowFt(wallGroups.wall_yellow_back, 21.0, 0, GF_Y, 5.5, 8.5, 4.0, 'x');
-  addWindowFt(wallGroups.wall_yellow_back, 30.5, 0, GF_Y, 2.0, 8.5, 5.5, 'x');
-
-  // B. LEFT WALL (GREEN, X = 0, Z: 0..42): Master Window (Z=8), Sitout OPEN (Z: 16..31), Carport OPEN (Z: 31..42 with corner column)
-  addWallFt(wallGroups.wall_green_left, 0, 0, 0, 16, GF_Y, GF_H_FT, mats.whiteWall, [
+  // A. FRONT WALL (GREEN, zFt = 36, xFt: 0..42):
+  //    Master Bed Front Window (xFt=8), Sitout OPEN (xFt: 16..31), Car Parking OPEN (xFt: 31..42 with corner pillar)
+  addWallFt(wallGroups.wall_green_front, 0, 36, 16, 36, GF_Y, GF_H_FT, mats.whiteWall, [
     { offsetFt: 8.0, widthFt: 6.5, bottomFt: 1.5, topFt: 8.5 }
   ]);
-  addWindowFt(wallGroups.wall_green_left, 0, 8.0, GF_Y, 1.5, 8.5, 6.5, 'z');
-  // Carport front-left structural pillar (keeps Left side open as in Image 7 View 3!)
-  addBox(wallGroups.wall_green_left, ft(1.1), ft(GF_H_FT), ft(1.1), px(0.55), ft(GF_H_FT / 2), pz(41.45), mats.charcoalStone, { collide: true });
+  addWindowFt(wallGroups.wall_green_front, 8.0, 36, GF_Y, 1.5, 8.5, 6.5, 'x');
+  // Carport front-right structural pier (keeps Front GREEN open for vehicle entry!)
+  addBox(wallGroups.wall_green_front, ft(1.1), ft(GF_H_FT), ft(1.1), px(41.45), ft(GF_H_FT / 2), pz(35.45), mats.charcoalStone, { collide: true });
 
-  // C. RIGHT WALL (BLUE, X = 36, Z: 0..42): Bed 2 Window (Z=6.5), Hall Stair Window (Z=23), Dining Window (Z=36.5)
-  addWallFt(wallGroups.wall_blue_right, 36, 0, 36, 42, GF_Y, GF_H_FT, mats.whiteWall, [
+  // B. LEFT WALL (YELLOW, xFt = 0, zFt: 0..36):
+  //    Room 2 Window (zFt=5.5), Bath Frosted Window (zFt=15), Master Bed Window (zFt=27.5)
+  addWallFt(wallGroups.wall_yellow_left, 0, 0, 0, 36, GF_Y, GF_H_FT, mats.whiteWall, [
+    { offsetFt: 5.5, widthFt: 5.5, bottomFt: 2.0, topFt: 8.5 },
+    { offsetFt: 15.0, widthFt: 4.0, bottomFt: 5.5, topFt: 8.5 },
+    { offsetFt: 27.5, widthFt: 6.5, bottomFt: 1.5, topFt: 8.5 }
+  ]);
+  addWindowFt(wallGroups.wall_yellow_left, 0, 5.5, GF_Y, 2.0, 8.5, 5.5, 'z');
+  addWindowFt(wallGroups.wall_yellow_left, 0, 15.0, GF_Y, 5.5, 8.5, 4.0, 'z');
+  addWindowFt(wallGroups.wall_yellow_left, 0, 27.5, GF_Y, 1.5, 8.5, 6.5, 'z');
+
+  // C. BACK WALL (BLUE, zFt = 0, xFt: 0..42):
+  //    Room 2 Window (xFt=6.5), Hall Stair Window (xFt=23), Dining Window (xFt=36.5)
+  addWallFt(wallGroups.wall_blue_back, 0, 0, 42, 0, GF_Y, GF_H_FT, mats.whiteWall, [
     { offsetFt: 6.5, widthFt: 5.0, bottomFt: 2.0, topFt: 8.5 },
     { offsetFt: 23.0, widthFt: 5.0, bottomFt: 2.5, topFt: 9.0 },
     { offsetFt: 36.5, widthFt: 5.5, bottomFt: 2.5, topFt: 8.5 }
   ]);
-  addWindowFt(wallGroups.wall_blue_right, 36, 6.5, GF_Y, 2.0, 8.5, 5.0, 'z');
-  addWindowFt(wallGroups.wall_blue_right, 36, 23.0, GF_Y, 2.5, 9.0, 5.0, 'z');
-  addWindowFt(wallGroups.wall_blue_right, 36, 36.5, GF_Y, 2.5, 8.5, 5.5, 'z');
+  addWindowFt(wallGroups.wall_blue_back, 6.5, 0, GF_Y, 2.0, 8.5, 5.0, 'x');
+  addWindowFt(wallGroups.wall_blue_back, 23.0, 0, GF_Y, 2.5, 9.0, 5.0, 'x');
+  addWindowFt(wallGroups.wall_blue_back, 36.5, 0, GF_Y, 2.5, 8.5, 5.5, 'x');
 
-  // D. FRONT WALL (RED, Z = 42, X: 0..36): Car Parking OPEN (X: 0..12), Kitchen Sink Window (X=18), Dining Window (X=30)
-  addWallFt(wallGroups.wall_red_front, 12, 42, 36, 42, GF_Y, GF_H_FT, mats.whiteWall, [
-    { offsetFt: 6.0, widthFt: 6.0, bottomFt: 3.5, topFt: 8.0 }, // Kitchen sink window at X=18
-    { offsetFt: 18.0, widthFt: 6.0, bottomFt: 2.0, topFt: 8.5 } // Dining front window at X=30
+  // D. RIGHT WALL (RED, xFt = 42, zFt: 0..36):
+  //    Dining Window (zFt=6), Kitchen Sink Window (zFt=18), Car Parking OPEN (zFt: 24..36)
+  addWallFt(wallGroups.wall_red_right, 42, 0, 42, 24, GF_Y, GF_H_FT, mats.whiteWall, [
+    { offsetFt: 6.0, widthFt: 6.0, bottomFt: 2.0, topFt: 8.5 },
+    { offsetFt: 18.0, widthFt: 6.0, bottomFt: 3.5, topFt: 8.0 }
   ]);
-  addWindowFt(wallGroups.wall_red_front, 18.0, 42, GF_Y, 3.5, 8.0, 6.0, 'x');
-  addWindowFt(wallGroups.wall_red_front, 30.0, 42, GF_Y, 2.0, 8.5, 6.0, 'x');
+  addWindowFt(wallGroups.wall_red_right, 42, 6.0, GF_Y, 2.0, 8.5, 6.0, 'z');
+  addWindowFt(wallGroups.wall_red_right, 42, 18.0, GF_Y, 3.5, 8.0, 6.0, 'z');
 
   // E. GROUND FLOOR INTERIOR PARTITIONS
   const gfInt = wallGroups.wall_gf_interior;
-  // 1) Master Bedroom <-> Attached Bath (X = 17, Z: 0..16): ONE wooden door from Master at Z=13.5 (NO hall door!)
-  addWallFt(gfInt, 17, 0, 17, 16, GF_Y, GF_H_FT, mats.beigeWall, [
+  // 1) Master Bedroom <-> Attached Bath (zFt = 19, xFt: 0..16): ONE wooden door from Master at xFt=13.5 (NO hall door!)
+  addWallFt(gfInt, 0, 19, 16, 19, GF_Y, GF_H_FT, mats.beigeWall, [
     { offsetFt: 13.5, widthFt: 3.0, bottomFt: 0, topFt: 7.5 }
   ]);
-  addDoorFt(gfInt, 'master_bath_door', 'Master Bathroom Door (Private)', 17, 13.5, GF_Y, 3.0, 'z', -1);
+  addDoorFt(gfInt, 'master_bath_door', 'Master Bathroom Door (Private)', 13.5, 19, GF_Y, 3.0, 'x', 1);
 
-  // 2) Attached Bath <-> Bedroom 2 (X = 25, Z: 0..16): SOLID (NO hall door into Bath!)
-  addWallFt(gfInt, 25, 0, 25, 16, GF_Y, GF_H_FT, mats.beigeWall);
+  // 2) Attached Bath <-> Bedroom 2 (zFt = 11, xFt: 0..16): SOLID (NO hall door into Bath!)
+  addWallFt(gfInt, 0, 11, 16, 11, GF_Y, GF_H_FT, mats.beigeWall);
 
-  // 3) Back Row <-> Hall/Sitout Wall:
-  // Master & Bath South wall (Z = 16, X: 0..25): Master Door at X=14 (NO door on X: 17..25!)
-  addWallFt(gfInt, 0, 16, 25, 16, GF_Y, GF_H_FT, mats.beigeWall, [
-    { offsetFt: 14.0, widthFt: 3.5, bottomFt: 0, topFt: 7.5 }
+  // 3) Left Wing <-> Hall/Sitout Wall:
+  // Master & Bath East wall (xFt = 16, zFt: 11..36): Master Door at zFt=22 (NO door on zFt: 11..19!)
+  addWallFt(gfInt, 16, 11, 16, 36, GF_Y, GF_H_FT, mats.beigeWall, [
+    { offsetFt: 11.0, widthFt: 3.5, bottomFt: 0, topFt: 7.5 }
   ]);
-  addDoorFt(gfInt, 'master_hall_door', 'Master Bedroom Door', 14.0, 16, GF_Y, 3.5, 'x', -1);
+  addDoorFt(gfInt, 'master_hall_door', 'Master Bedroom Door', 16, 22.0, GF_Y, 3.5, 'z', 1);
 
-  // Bedroom 2 South wall (Z = 13, X: 25..36) — exact 11' x 13' interior, door at X=27.5
-  addWallFt(gfInt, 25, 13, 36, 13, GF_Y, GF_H_FT, mats.beigeWall, [
-    { offsetFt: 2.5, widthFt: 3.2, bottomFt: 0, topFt: 7.5 }
+  // Bedroom 2 East wall (xFt = 13, zFt: 0..11) — exact 11' x 13' interior, door at zFt=8.5
+  addWallFt(gfInt, 13, 0, 13, 11, GF_Y, GF_H_FT, mats.beigeWall, [
+    { offsetFt: 8.5, widthFt: 3.2, bottomFt: 0, topFt: 7.5 }
   ]);
-  addDoorFt(gfInt, 'room2_door', 'Bedroom 2 Door', 27.5, 13, GF_Y, 3.2, 'x', -1);
+  addDoorFt(gfInt, 'room2_door', 'Bedroom 2 Door', 13, 8.5, GF_Y, 3.2, 'z', 1);
 
-  // 4) Sitout <-> Hall Solid Wall (X = 7, Z: 16..31) with ONE wooden door (Z=25.5), NO glass doors!
-  addWallFt(gfInt, 7, 16, 7, 31, GF_Y, GF_H_FT, mats.beigeWall, [
+  // 4) Sitout <-> Hall Solid Back Wall (zFt = 29, xFt: 16..31) with ONE wooden door (xFt=25.5), NO glass doors!
+  addWallFt(gfInt, 16, 29, 31, 29, GF_Y, GF_H_FT, mats.beigeWall, [
     { offsetFt: 9.5, widthFt: 3.5, bottomFt: 0, topFt: 7.5 }
   ]);
-  addDoorFt(gfInt, 'sitout_main_door', 'Sitout Wooden Entry Door', 7, 25.5, GF_Y, 3.5, 'z', 1);
+  addDoorFt(gfInt, 'sitout_main_door', 'Sitout Wooden Entry Door', 25.5, 29, GF_Y, 3.5, 'x', -1);
 
-  // 5) Hall <-> Front Row (Car Parking / Kitchen / Dining) Wall (Z = 31, X: 7..36)
-  // Car Parking rear wall solid (X: 7..12), Kitchen Door at X=14.2, Dining Wide Arch at X=26.8
-  addWallFt(gfInt, 7, 31, 36, 31, GF_Y, GF_H_FT, mats.beigeWall, [
-    { offsetFt: 7.2, widthFt: 3.2, bottomFt: 0, topFt: 7.5 }, // Kitchen door
-    { offsetFt: 19.8, widthFt: 5.5, bottomFt: 0, topFt: 8.2 } // Open Dining passage
+  // 5) Hall <-> Right Wing (Car Parking / Kitchen / Dining) Wall (xFt = 31, zFt: 0..29)
+  // Dining Open Arch at zFt=9.2, Kitchen Door at zFt=21.8, Car Parking solid wall (zFt: 24..29)
+  addWallFt(gfInt, 31, 0, 31, 29, GF_Y, GF_H_FT, mats.beigeWall, [
+    { offsetFt: 9.2, widthFt: 5.5, bottomFt: 0, topFt: 8.2 }, // Open Dining passage
+    { offsetFt: 21.8, widthFt: 3.2, bottomFt: 0, topFt: 7.5 } // Kitchen door
   ]);
-  addDoorFt(gfInt, 'kitchen_door', 'Kitchen Wooden Door', 14.2, 31, GF_Y, 3.2, 'x', 1);
+  addDoorFt(gfInt, 'kitchen_door', 'Kitchen Wooden Door', 31, 21.8, GF_Y, 3.2, 'z', -1);
 
-  // 6) Car Parking <-> Kitchen Divider (X = 12, Z: 31..42): solid wall, NO invented doors
-  addWallFt(gfInt, 12, 31, 12, 42, GF_Y, GF_H_FT, mats.charcoalMatte);
-  // 7) Kitchen <-> Dining Divider (X = 24, Z: 31..42) with pass-through doorway (Image 4 View 4!)
-  addWallFt(gfInt, 24, 31, 24, 42, GF_Y, GF_H_FT, mats.beigeWall, [
+  // 6) Car Parking <-> Kitchen Divider (zFt = 24, xFt: 31..42): solid wall, NO invented doors
+  addWallFt(gfInt, 31, 24, 42, 24, GF_Y, GF_H_FT, mats.charcoalMatte);
+  // 7) Kitchen <-> Dining Divider (zFt = 12, xFt: 31..42) with pass-through doorway
+  addWallFt(gfInt, 31, 12, 42, 12, GF_Y, GF_H_FT, mats.beigeWall, [
     { offsetFt: 4.5, widthFt: 3.4, bottomFt: 0, topFt: 7.8 }
   ]);
 
   // ========================
   // 4. GROUND FLOOR INTERIORS & STAIRCASE
   // ========================
-  // MASTER BEDROOM (X: 0..17, Z: 0..16) — Image 6
-  addLight(groundFloorGroup, px(8.5), ft(9.5), pz(8), 1.8, 9.5);
-  addBox(groundFloorGroup, ft(11), ft(9.5), 0.04, px(8.5), ft(4.8), pz(0.42), mats.walnutSlat);
-  addBox(groundFloorGroup, ft(6.5), ft(9.5), 0.06, px(8.5), ft(4.8), pz(0.46), mats.featureMarble);
-  addBox(groundFloorGroup, ft(10), ft(7.2), 0.03, px(8.5), ft(3.8), pz(4.5), mats.rug, { castShadow: false });
-  addBox(groundFloorGroup, ft(6.8), ft(1.4), ft(7.2), px(8.5), ft(0.7), pz(4.2), mats.creamFabric, { rounded: true, collide: true });
-  addBox(groundFloorGroup, ft(6.4), ft(3.8), ft(0.45), px(8.5), ft(1.9), pz(0.75), mats.taupeFabric, { rounded: true });
-  addBox(groundFloorGroup, ft(5.4), ft(1.4), ft(1.8), px(8.5), ft(0.7), pz(8.6), mats.taupeFabric, { rounded: true }); // Bench
-  // TV & Wardrobe opposite (Z=15.4)
-  addBox(groundFloorGroup, ft(6.2), ft(1.0), ft(1.4), px(6.5), ft(0.5), pz(15.1), mats.charcoalMatte);
-  addBox(groundFloorGroup, ft(5.2), ft(2.9), 0.06, px(6.5), ft(4.8), pz(15.55), mats.tvScreen);
-  addBox(groundFloorGroup, ft(5.0), ft(9.0), ft(1.9), px(2.8), ft(4.5), pz(14.8), mats.charcoalMatte, { collide: true });
-  // Lounge chair near window (X=2.2, Z=8)
-  addBox(groundFloorGroup, ft(2.4), ft(2.0), ft(2.4), px(2.2), ft(1.0), pz(7.8), mats.taupeFabric, { rounded: true });
+  // MASTER BEDROOM (xFt: 0..16, zFt: 19..36)
+  addLight(groundFloorGroup, px(8), ft(9.5), pz(27.5), 1.8, 9.5);
+  addBox(groundFloorGroup, 0.04, ft(9.5), ft(11), px(0.42), ft(4.8), pz(27.5), mats.walnutSlat);
+  addBox(groundFloorGroup, 0.06, ft(9.5), ft(6.5), px(0.46), ft(4.8), pz(27.5), mats.featureMarble);
+  addBox(groundFloorGroup, ft(7.2), 0.03, ft(10), px(4.5), 0.015, pz(27.5), mats.rug, { castShadow: false });
+  addBox(groundFloorGroup, ft(7.2), ft(1.4), ft(6.8), px(4.2), ft(0.7), pz(27.5), mats.creamFabric, { rounded: true, collide: true });
+  addBox(groundFloorGroup, ft(0.45), ft(3.8), ft(6.4), px(0.75), ft(1.9), pz(27.5), mats.taupeFabric, { rounded: true });
+  addBox(groundFloorGroup, ft(1.8), ft(1.4), ft(5.4), px(8.6), ft(0.7), pz(27.5), mats.taupeFabric, { rounded: true });
+  // TV & Wardrobe opposite (xFt=15.4)
+  addBox(groundFloorGroup, ft(1.4), ft(1.0), ft(6.2), px(15.1), ft(0.5), pz(29.5), mats.charcoalMatte);
+  addBox(groundFloorGroup, 0.06, ft(2.9), ft(5.2), px(15.55), ft(4.8), pz(29.5), mats.tvScreen);
+  addBox(groundFloorGroup, ft(1.9), ft(9.0), ft(5.0), px(14.8), ft(4.5), pz(33.2), mats.charcoalMatte, { collide: true });
 
-  // ATTACHED BATHROOM (X: 17..25, Z: 0..16) — Image 5
-  addLight(groundFloorGroup, px(21), ft(9.5), pz(8), 1.6, 7.5);
-  addBox(groundFloorGroup, ft(7.4), ft(10.2), 0.03, px(21), ft(5.1), pz(0.4), mats.darkMarble);
-  addBox(groundFloorGroup, 0.03, ft(8.2), ft(5.5), px(20.8), ft(4.1), pz(3.2), mats.glass, { castShadow: false }); // Shower glass
-  addBox(groundFloorGroup, ft(5.0), ft(1.2), ft(1.7), px(24.0), ft(2.4), pz(11.5), mats.walnutSlat); // Floating vanity
-  addBox(groundFloorGroup, ft(1.7), ft(0.5), ft(2.2), px(24.0), ft(3.2), pz(11.5), mats.ceramicWhite, { rounded: true });
-  addBox(groundFloorGroup, 0.04, ft(2.8), ft(4.2), px(24.6), ft(5.4), pz(11.5), mats.mirror);
-  addBox(groundFloorGroup, ft(1.7), ft(1.2), ft(1.3), px(23.8), ft(1.1), pz(7.2), mats.ceramicWhite, { rounded: true }); // Wall WC
+  // ATTACHED BATHROOM (xFt: 0..16, zFt: 11..19)
+  addLight(groundFloorGroup, px(8), ft(9.5), pz(15), 1.6, 7.5);
+  addBox(groundFloorGroup, 0.03, ft(10.2), ft(7.4), px(0.4), ft(5.1), pz(15), mats.darkMarble);
+  addBox(groundFloorGroup, ft(5.5), ft(8.2), 0.03, px(3.2), ft(4.1), pz(15.2), mats.glass, { castShadow: false });
+  addBox(groundFloorGroup, ft(1.7), ft(1.2), ft(5.0), px(11.5), ft(2.4), pz(12.0), mats.walnutSlat);
+  addBox(groundFloorGroup, ft(2.2), ft(0.5), ft(1.7), px(11.5), ft(3.2), pz(12.0), mats.ceramicWhite, { rounded: true });
+  addBox(groundFloorGroup, ft(4.2), ft(2.8), 0.04, px(11.5), ft(5.4), pz(11.4), mats.mirror);
+  addBox(groundFloorGroup, ft(1.3), ft(1.2), ft(1.7), px(7.2), ft(1.1), pz(12.2), mats.ceramicWhite, { rounded: true });
 
-  // BEDROOM 2 (X: 25..36, Z: 0..13) — Image 2
-  addLight(groundFloorGroup, px(30.5), ft(9.5), pz(6.5), 1.5, 7.5);
-  addBox(groundFloorGroup, ft(9.2), ft(9.5), 0.04, px(30.5), ft(4.8), pz(0.42), mats.walnutSlat);
-  addBox(groundFloorGroup, ft(5.8), ft(1.3), ft(6.8), px(30.5), ft(0.65), pz(3.9), mats.charcoalFabric, { rounded: true, collide: true });
-  addBox(groundFloorGroup, ft(6.5), ft(8.8), ft(1.8), px(32.2), ft(4.4), pz(11.8), mats.charcoalMatte, { collide: true }); // Wardrobe
-  addBox(groundFloorGroup, ft(1.8), ft(2.4), ft(4.2), px(26.2), ft(1.2), pz(6.5), mats.walnutWood, { collide: true }); // Study desk
+  // BEDROOM 2 (xFt: 0..13, zFt: 0..11)
+  addLight(groundFloorGroup, px(6.5), ft(9.5), pz(5.5), 1.5, 7.5);
+  addBox(groundFloorGroup, 0.04, ft(9.5), ft(9.2), px(0.42), ft(4.8), pz(5.5), mats.walnutSlat);
+  addBox(groundFloorGroup, ft(6.8), ft(1.3), ft(5.8), px(3.9), ft(0.65), pz(5.5), mats.charcoalFabric, { rounded: true, collide: true });
+  addBox(groundFloorGroup, ft(1.8), ft(8.8), ft(6.0), px(11.8), ft(4.4), pz(3.5), mats.charcoalMatte, { collide: true });
+  addBox(groundFloorGroup, ft(4.2), ft(2.4), ft(1.8), px(6.5), ft(1.2), pz(9.8), mats.walnutWood, { collide: true });
 
-  // SITOUT (X: 0..7, Z: 16..34) — Image B (Walnut Slat Ceiling, Charcoal Stone Back, 2 Chairs, Lantern Table, Art + Door LED)
-  addLight(groundFloorGroup, px(3.5), ft(9.6), pz(24.0), 1.6, 8.0);
-  addBox(groundFloorGroup, ft(7.2), ft(0.4), ft(3.0), px(3.5), ft(0.15), pz(32.5), mats.terraceTile); // 3' front step porch
-  // Walnut slat ceiling & glowing perimeter LED cove
-  addBox(groundFloorGroup, ft(7.0), 0.05, ft(15.0), px(3.5), ft(10.6), pz(23.5), mats.walnutSlat, { castShadow: false });
-  addBox(groundFloorGroup, ft(6.6), 0.025, 0.03, px(3.5), ft(10.56), pz(16.4), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, ft(6.6), 0.025, 0.03, px(3.5), ft(10.56), pz(30.8), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.03, 0.025, ft(14.4), px(0.25), ft(10.56), pz(23.5), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.03, 0.025, ft(14.4), px(6.75), ft(10.56), pz(23.5), mats.ledWarm, { castShadow: false });
-  // Charcoal stone accent on Sitout Back wall (Z=16.35) + black sconces
-  addBox(groundFloorGroup, ft(6.6), ft(10.4), 0.05, px(3.5), ft(5.2), pz(16.38), mats.charcoalStone);
-  addBox(groundFloorGroup, 0.1, 0.22, 0.1, px(1.5), ft(6.0), pz(16.45), mats.blackMetal);
-  addBox(groundFloorGroup, 0.08, 0.04, 0.08, px(1.5), ft(6.4), pz(16.45), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.1, 0.22, 0.1, px(5.5), ft(6.0), pz(16.45), mats.blackMetal);
-  addBox(groundFloorGroup, 0.08, 0.04, 0.08, px(5.5), ft(6.4), pz(16.45), mats.ledWarm, { castShadow: false });
-  // Framed mountain art & LED trim next to wooden entrance door on Right solid wall (X=6.65)
-  addBox(groundFloorGroup, 0.03, ft(2.6), ft(3.8), px(6.65), ft(5.5), pz(20.5), mats.artMountain);
-  addBox(groundFloorGroup, 0.02, ft(7.5), 0.03, px(6.66), ft(3.75), pz(23.65), mats.ledWarm, { castShadow: false });
-  // 2 Teak & Cream Lounge Chairs + Round Coffee Table with Lantern + 2 Plants
-  addBox(groundFloorGroup, ft(2.3), ft(1.8), ft(2.3), px(3.5), ft(0.9), pz(19.2), mats.creamFabric, { rounded: true });
-  addBox(groundFloorGroup, ft(2.3), ft(1.8), ft(2.3), px(3.5), ft(0.9), pz(27.8), mats.creamFabric, { rounded: true });
+  // SITOUT (xFt: 16..31, zFt: 29..39) — Open on GREEN Front & RED Right, Walnut Slat Ceiling, Charcoal Stone Left Wall
+  addLight(groundFloorGroup, px(23.5), ft(9.6), pz(32.5), 1.6, 8.0);
+  addBox(groundFloorGroup, ft(3.0), ft(0.4), ft(7.2), px(23.5), ft(0.15), pz(37.5), mats.terraceTile); // 3' front step
+  addBox(groundFloorGroup, ft(15.0), 0.05, ft(7.0), px(23.5), ft(10.6), pz(32.5), mats.walnutSlat, { castShadow: false });
+  addBox(groundFloorGroup, ft(14.4), 0.025, 0.03, px(23.5), ft(10.56), pz(29.3), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, ft(14.4), 0.025, 0.03, px(23.5), ft(10.56), pz(35.8), mats.ledWarm, { castShadow: false });
+  // Charcoal stone on Left Sitout wall (xFt=16.38) + black sconces
+  addBox(groundFloorGroup, 0.05, ft(10.4), ft(6.6), px(16.38), ft(5.2), pz(32.5), mats.charcoalStone);
+  addBox(groundFloorGroup, 0.1, 0.22, 0.1, px(16.45), ft(6.0), pz(30.5), mats.blackMetal);
+  addBox(groundFloorGroup, 0.08, 0.04, 0.08, px(16.45), ft(6.4), pz(30.5), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.1, 0.22, 0.1, px(16.45), ft(6.0), pz(34.5), mats.blackMetal);
+  addBox(groundFloorGroup, 0.08, 0.04, 0.08, px(16.45), ft(6.4), pz(34.5), mats.ledWarm, { castShadow: false });
+  // Framed mountain art & LED door trim on Solid Back wall (zFt=29.35)
+  addBox(groundFloorGroup, ft(3.8), ft(2.6), 0.03, px(20.5), ft(5.5), pz(29.35), mats.artMountain);
+  addBox(groundFloorGroup, 0.03, ft(7.5), 0.02, px(23.65), ft(3.75), pz(29.36), mats.ledWarm, { castShadow: false });
+  // 2 Lounge Chairs + Round Lantern Table + Plants
+  addBox(groundFloorGroup, ft(2.3), ft(1.8), ft(2.3), px(19.2), ft(0.9), pz(32.5), mats.creamFabric, { rounded: true });
+  addBox(groundFloorGroup, ft(2.3), ft(1.8), ft(2.3), px(27.8), ft(0.9), pz(32.5), mats.creamFabric, { rounded: true });
   const sitTable = new THREE.Mesh(new THREE.CylinderGeometry(ft(1.3), ft(1.3), ft(1.4), 22), mats.walnutWood);
-  sitTable.position.set(px(3.5), ft(0.7), pz(23.5));
+  sitTable.position.set(px(23.5), ft(0.7), pz(32.5));
   groundFloorGroup.add(sitTable);
   const sitLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.18, 12), mats.ledBright);
-  sitLantern.position.set(px(3.5), ft(1.65), pz(23.5));
+  sitLantern.position.set(px(23.5), ft(1.65), pz(32.5));
   groundFloorGroup.add(sitLantern);
-  addPlant(groundFloorGroup, px(1.3), 0, pz(17.5), 0.9);
-  addPlant(groundFloorGroup, px(1.3), 0, pz(29.8), 0.9);
+  addPlant(groundFloorGroup, px(17.5), 0, pz(34.8), 0.9);
+  addPlant(groundFloorGroup, px(29.8), 0, pz(34.8), 0.9);
 
-  // HALL / LIVING (X: 7..36, Z: 16..31) — Image A (Dual-Ring Chandelier, Tray Cove, TV Feature Wall, Straight Stair + Pebble Planter)
-  addLight(groundFloorGroup, px(16.5), ft(9.6), pz(23.5), 2.2, 12.0);
-  // Tray ceiling perimeter warm LED cove
-  addBox(groundFloorGroup, ft(20), 0.03, 0.04, px(18), ft(10.75), pz(17.2), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, ft(20), 0.03, 0.04, px(18), ft(10.75), pz(29.8), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.04, 0.03, ft(12.6), px(8), ft(10.75), pz(23.5), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.04, 0.03, ft(12.6), px(28), ft(10.75), pz(23.5), mats.ledWarm, { castShadow: false });
-  // Dual-Ring LED Chandelier over Living Zone
+  // HALL / LIVING (xFt: 16..31, zFt: 0..29) + STRAIGHT STAIRCASE ON BLUE BACK (zFt: 0.6..5.2)
+  addLight(groundFloorGroup, px(23.5), ft(9.6), pz(19.5), 2.2, 12.0);
+  addBox(groundFloorGroup, ft(12.6), 0.03, 0.04, px(23.5), ft(10.75), pz(8.0), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, ft(12.6), 0.03, 0.04, px(23.5), ft(10.75), pz(27.8), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.04, 0.03, ft(19.8), px(17.2), ft(10.75), pz(17.9), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.04, 0.03, ft(19.8), px(29.8), ft(10.75), pz(17.9), mats.ledWarm, { castShadow: false });
+
   const hallCh = new THREE.Group();
-  hallCh.position.set(px(16.5), ft(9.0), pz(23.5));
+  hallCh.position.set(px(23.5), ft(9.0), pz(19.5));
   groundFloorGroup.add(hallCh);
   hallCh.add(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, ft(2.0), 8), mats.blackMetal).translateY(ft(1.0)));
   hallCh.add(new THREE.Mesh(new THREE.TorusGeometry(ft(2.2), 0.024, 12, 42), mats.ledBright).rotateX(Math.PI / 2));
   hallCh.add(new THREE.Mesh(new THREE.TorusGeometry(ft(1.5), 0.02, 12, 36), mats.ledBright).rotateX(Math.PI / 2).translateY(-0.18));
 
-  // L-Sofa, Rug, Marble Coffee Table & Framed Mountain Art
-  addBox(groundFloorGroup, ft(11.5), 0.02, ft(8.5), px(16.5), 0.01, pz(23.5), mats.rug, { castShadow: false });
-  addBox(groundFloorGroup, ft(9.5), ft(1.3), ft(3.0), px(16.5), ft(0.65), pz(28.5), mats.creamFabric, { rounded: true, collide: true });
-  addBox(groundFloorGroup, ft(3.0), ft(1.3), ft(7.5), px(11.2), ft(0.65), pz(24.8), mats.creamFabric, { rounded: true, collide: true });
-  addBox(groundFloorGroup, ft(4.2), ft(1.1), ft(2.6), px(16.5), ft(0.55), pz(24.2), mats.featureMarble, { rounded: true });
-  addBox(groundFloorGroup, ft(4.2), ft(2.8), 0.03, px(16.5), ft(5.6), pz(30.55), mats.artMountain);
+  addBox(groundFloorGroup, ft(8.5), 0.02, ft(11.5), px(23.5), 0.01, pz(19.5), mats.rug, { castShadow: false });
+  addBox(groundFloorGroup, ft(3.0), ft(1.3), ft(9.5), px(28.5), ft(0.65), pz(19.5), mats.creamFabric, { rounded: true, collide: true });
+  addBox(groundFloorGroup, ft(7.5), ft(1.3), ft(3.0), px(24.8), ft(0.65), pz(24.8), mats.creamFabric, { rounded: true, collide: true });
+  addBox(groundFloorGroup, ft(2.6), ft(1.1), ft(4.2), px(24.2), ft(0.55), pz(19.5), mats.featureMarble, { rounded: true });
+  addBox(groundFloorGroup, 0.03, ft(2.8), ft(4.2), px(30.55), ft(5.6), pz(19.5), mats.artMountain);
 
-  // TV Feature Wall on Z=16.4' (X: 16.5..25.5, backing onto Bathroom — View 2!)
-  addBox(groundFloorGroup, ft(5.6), ft(9.6), 0.05, px(21.0), ft(4.8), pz(16.42), mats.featureMarble);
-  addBox(groundFloorGroup, ft(1.8), ft(9.6), 0.05, px(17.2), ft(4.8), pz(16.42), mats.walnutSlat);
-  addBox(groundFloorGroup, ft(1.8), ft(9.6), 0.05, px(24.8), ft(4.8), pz(16.42), mats.walnutSlat);
-  addBox(groundFloorGroup, 0.03, ft(9.2), 0.03, px(18.15), ft(4.8), pz(16.46), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.03, ft(9.2), 0.03, px(23.85), ft(4.8), pz(16.46), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, ft(9.2), ft(1.0), ft(1.4), px(21.0), ft(1.5), pz(17.0), mats.charcoalMatte);
-  addBox(groundFloorGroup, ft(9.0), 0.02, 0.04, px(21.0), ft(0.98), pz(17.0), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, ft(5.6), ft(3.1), 0.06, px(21.0), ft(5.2), pz(16.52), mats.tvScreen);
-  addPlant(groundFloorGroup, px(25.8), 0, pz(17.4), 0.9);
+  // TV Feature Wall on Left wall (xFt = 16.42, backing onto Bathroom!)
+  addBox(groundFloorGroup, 0.05, ft(9.6), ft(5.6), px(16.42), ft(4.8), pz(15.0), mats.featureMarble);
+  addBox(groundFloorGroup, 0.05, ft(9.6), ft(1.8), px(16.42), ft(4.8), pz(11.2), mats.walnutSlat);
+  addBox(groundFloorGroup, 0.05, ft(9.6), ft(1.8), px(16.42), ft(4.8), pz(18.8), mats.walnutSlat);
+  addBox(groundFloorGroup, 0.03, ft(9.2), 0.03, px(16.46), ft(4.8), pz(12.15), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.03, ft(9.2), 0.03, px(16.46), ft(4.8), pz(17.85), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, ft(1.4), ft(1.0), ft(9.2), px(17.0), ft(1.5), pz(15.0), mats.charcoalMatte);
+  addBox(groundFloorGroup, 0.04, 0.02, ft(9.0), px(17.0), ft(0.98), pz(15.0), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.06, ft(3.1), ft(5.6), px(16.52), ft(5.2), pz(15.0), mats.tvScreen);
+  addPlant(groundFloorGroup, px(17.4), 0, pz(10.2), 0.9);
 
-  // STRAIGHT STAIRCASE ON BLUE (RIGHT) SIDE + UNDER-STAIR PEBBLE GARDEN (Image A View 1 & View 4!)
   buildStraightHallStaircase();
 
-  // CAR PARKING (X: 0..12, Z: 31..42) — Image 7
-  addLight(groundFloorGroup, px(6), ft(9.8), pz(36.5), 1.6, 8.5);
-  addBox(groundFloorGroup, ft(12), ft(0.25), ft(11), px(6), ft(10.8), pz(36.5), mats.ceiling);
-  // Square LED rectangle on carport ceiling
-  addBox(groundFloorGroup, ft(8), 0.03, 0.05, px(6), ft(10.65), pz(33.5), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, ft(8), 0.03, 0.05, px(6), ft(10.65), pz(39.5), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.05, 0.03, ft(6), px(2), ft(10.65), pz(36.5), mats.ledWarm, { castShadow: false });
-  addBox(groundFloorGroup, 0.05, 0.03, ft(6), px(10), ft(10.65), pz(36.5), mats.ledWarm, { castShadow: false });
-  // SUV parked in bay
-  addBox(groundFloorGroup, ft(6.2), ft(1.9), ft(13.8), px(6.0), ft(1.65), pz(37.2), mats.carPaint, { rounded: true, radius: 0.16 });
-  addBox(groundFloorGroup, ft(5.3), ft(1.5), ft(7.2), px(6.0), ft(3.2), pz(36.5), mats.smokedGlass, { rounded: true, radius: 0.12 });
-  addBox(groundFloorGroup, ft(5.4), ft(0.2), 0.04, px(6.0), ft(2.2), pz(44.1), mats.ledBright, { castShadow: false });
+  // CAR PARKING (xFt: 31..42, zFt: 24..36 — Front-Right GREEN-RED corner!)
+  addLight(groundFloorGroup, px(36.5), ft(9.8), pz(30.0), 1.6, 8.5);
+  addBox(groundFloorGroup, ft(11), ft(0.25), ft(12), px(36.5), ft(10.8), pz(30.0), mats.ceiling);
+  addBox(groundFloorGroup, ft(6), 0.03, 0.05, px(36.5), ft(10.65), pz(26.0), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, ft(6), 0.03, 0.05, px(36.5), ft(10.65), pz(34.0), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.05, 0.03, ft(8), px(33.5), ft(10.65), pz(30.0), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.05, 0.03, ft(8), px(39.5), ft(10.65), pz(30.0), mats.ledWarm, { castShadow: false });
+  // SUV parked facing Front GREEN road
+  addBox(groundFloorGroup, ft(6.2), ft(1.9), ft(13.8), px(36.5), ft(1.65), pz(30.8), mats.carPaint, { rounded: true, radius: 0.16 });
+  addBox(groundFloorGroup, ft(5.3), ft(1.5), ft(7.2), px(36.5), ft(3.2), pz(30.1), mats.smokedGlass, { rounded: true, radius: 0.12 });
+  addBox(groundFloorGroup, ft(5.4), ft(0.2), 0.04, px(36.5), ft(2.2), pz(37.7), mats.ledBright, { castShadow: false });
 
-  // KITCHEN (X: 12..24, Z: 31..42) — Image 3
-  addLight(groundFloorGroup, px(18), ft(9.5), pz(36.5), 1.7, 7.5);
-  addBox(groundFloorGroup, ft(11.0), ft(2.9), ft(2.0), px(18.0), ft(1.45), pz(40.7), mats.charcoalMatte, { collide: true }); // Front sink base
-  addBox(groundFloorGroup, ft(11.2), ft(0.15), ft(2.1), px(18.0), ft(2.95), pz(40.7), mats.quartz);
-  addBox(groundFloorGroup, ft(2.0), ft(2.9), ft(8.5), px(22.7), ft(1.45), pz(36.2), mats.charcoalMatte, { collide: true }); // Cooktop run
-  addBox(groundFloorGroup, ft(1.5), ft(2.8), ft(3.0), px(22.9), ft(8.4), pz(36.5), mats.blackMetal); // Chimney hood
-  addBox(groundFloorGroup, ft(3.2), ft(7.2), ft(2.4), px(13.8), ft(3.6), pz(39.8), mats.steel, { collide: true }); // Fridge
+  // KITCHEN (xFt: 31..42, zFt: 12..24)
+  addLight(groundFloorGroup, px(36.5), ft(9.5), pz(18.0), 1.7, 7.5);
+  addBox(groundFloorGroup, ft(2.0), ft(2.9), ft(11.0), px(40.7), ft(1.45), pz(18.0), mats.charcoalMatte, { collide: true });
+  addBox(groundFloorGroup, ft(2.1), ft(0.15), ft(11.2), px(40.7), ft(2.95), pz(18.0), mats.quartz);
+  addBox(groundFloorGroup, ft(8.5), ft(2.9), ft(2.0), px(36.2), ft(1.45), pz(13.3), mats.charcoalMatte, { collide: true });
+  addBox(groundFloorGroup, ft(3.0), ft(2.8), ft(1.5), px(36.5), ft(8.4), pz(13.1), mats.blackMetal);
+  addBox(groundFloorGroup, ft(2.4), ft(7.2), ft(3.2), px(39.8), ft(3.6), pz(22.2), mats.steel, { collide: true });
 
-  // DINING ROOM (X: 24..36, Z: 31..42) — Image 4
-  addLight(groundFloorGroup, px(30), ft(9.5), pz(36.5), 1.8, 8.0);
-  addBox(groundFloorGroup, ft(6.2), ft(0.2), ft(3.4), px(30), ft(2.5), pz(36.5), mats.quartz, { rounded: true, collide: true });
+  // DINING ROOM (xFt: 31..42, zFt: 0..12)
+  addLight(groundFloorGroup, px(36.5), ft(9.5), pz(6.0), 1.8, 8.0);
+  addBox(groundFloorGroup, ft(3.4), ft(0.2), ft(6.2), px(36.5), ft(2.5), pz(6.0), mats.quartz, { rounded: true, collide: true });
   const diningRing = new THREE.Mesh(new THREE.TorusGeometry(ft(2.1), 0.025, 12, 36), mats.ledBright);
   diningRing.rotation.x = Math.PI / 2;
-  diningRing.position.set(px(30), ft(7.8), pz(36.5));
+  diningRing.position.set(px(36.5), ft(7.8), pz(6.0));
   groundFloorGroup.add(diningRing);
-  addBox(groundFloorGroup, ft(8.0), ft(7.5), ft(1.5), px(31.5), ft(3.75), pz(40.9), mats.charcoalMatte); // Crockery unit
+  addBox(groundFloorGroup, ft(1.5), ft(7.5), ft(8.0), px(40.9), ft(3.75), pz(4.5), mats.charcoalMatte);
 
   // ========================
-  // 5. FIRST FLOOR (1 BEDROOM 17x16 + OPEN TERRACE) — Image 9 & Image 10
+  // 5. FIRST FLOOR (1 BEDROOM 17x16 OVER MASTER + OPEN TERRACE)
   // ========================
-  // FF Slabs leaving Straight Stairwell Opening (X: 30.6..35.8, Z: 16.5..29.5) open!
-  addBox(firstFloorGroup, ft(30.6), ft(SLAB_T_FT), ft(42.4), px(15.3), FF_Y - ft(SLAB_T_FT / 2), pz(21), mats.terraceTile, { collide: true, castShadow: false });
-  addBox(firstFloorGroup, ft(5.8), ft(SLAB_T_FT), ft(16.7), px(33.3), FF_Y - ft(SLAB_T_FT / 2), pz(8.15), mats.terraceTile, { collide: true, castShadow: false });
-  addBox(firstFloorGroup, ft(5.8), ft(SLAB_T_FT), ft(12.9), px(33.3), FF_Y - ft(SLAB_T_FT / 2), pz(35.75), mats.terraceTile, { collide: true, castShadow: false });
+  // FF Slabs leaving Straight Stairwell Opening (xFt: 16.5..29.5, zFt: 0.2..5.4) open!
+  addBox(firstFloorGroup, ft(42.4), ft(SLAB_T_FT), ft(30.6), px(21), FF_Y - ft(SLAB_T_FT / 2), pz(20.7), mats.terraceTile, { collide: true, castShadow: false });
+  addBox(firstFloorGroup, ft(16.7), ft(SLAB_T_FT), ft(5.8), px(8.15), FF_Y - ft(SLAB_T_FT / 2), pz(2.7), mats.terraceTile, { collide: true, castShadow: false });
+  addBox(firstFloorGroup, ft(12.9), ft(SLAB_T_FT), ft(5.8), px(35.75), FF_Y - ft(SLAB_T_FT / 2), pz(2.7), mats.terraceTile, { collide: true, castShadow: false });
 
-  // Stairwell guard railing on First Floor around X: 30.6..35.8, Z: 16.5..29.5
-  addBox(firstFloorGroup, 0.04, ft(3.2), ft(13.0), px(30.5), FF_Y + ft(1.6), pz(23.0), mats.glass, { castShadow: false });
-  addBox(firstFloorGroup, 0.06, 0.06, ft(13.0), px(30.5), FF_Y + ft(3.25), pz(23.0), mats.blackMetal, { collide: true });
-  addBox(firstFloorGroup, ft(5.4), ft(3.2), 0.04, px(33.2), FF_Y + ft(1.6), pz(29.5), mats.glass, { castShadow: false });
-  addBox(firstFloorGroup, ft(5.4), 0.06, 0.06, px(33.2), FF_Y + ft(3.25), pz(29.5), mats.blackMetal, { collide: true });
+  // Stairwell guard railing on First Floor around xFt: 16.5..29.5, zFt: 0.2..5.4
+  addBox(firstFloorGroup, ft(13.0), ft(3.2), 0.04, px(23.0), FF_Y + ft(1.6), pz(5.5), mats.glass, { castShadow: false });
+  addBox(firstFloorGroup, ft(13.0), 0.06, 0.06, px(23.0), FF_Y + ft(3.25), pz(5.5), mats.blackMetal, { collide: true });
+  addBox(firstFloorGroup, 0.04, ft(3.2), ft(5.4), px(29.5), FF_Y + ft(1.6), pz(2.8), mats.glass, { castShadow: false });
+  addBox(firstFloorGroup, 0.06, 0.06, ft(5.4), px(29.5), FF_Y + ft(3.25), pz(2.8), mats.blackMetal, { collide: true });
 
-  // First Floor Bedroom (X: 0..17, Z: 0..16 — aligned directly over GF Master Bedroom!)
+  // First Floor Bedroom (xFt: 0..16, zFt: 19..36 — aligned directly over GF Master Bedroom!)
   const ffWalls = wallGroups.wall_ff_walls;
-  addWallFt(ffWalls, 0, 0, 17, 0, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 8.5, widthFt: 6.0, bottomFt: 1.5, topFt: 8.5 }]);
-  addWindowFt(ffWalls, 8.5, 0, FF_Y, 1.5, 8.5, 6.0, 'x');
-  addWallFt(ffWalls, 0, 0, 0, 16, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 8.0, widthFt: 6.0, bottomFt: 1.5, topFt: 8.5 }]);
-  addWindowFt(ffWalls, 0, 8.0, FF_Y, 1.5, 8.5, 6.0, 'z');
-  // East wall of 1F Bedroom (X=17, Z: 0..16) with door to Stair Landing / Open Terrace
-  addWallFt(ffWalls, 17, 0, 17, 16, FF_Y, FF_H_FT, mats.beigeWall, [{ offsetFt: 12.0, widthFt: 3.5, bottomFt: 0, topFt: 7.5 }]);
-  addDoorFt(ffWalls, 'ff_bed_door', '1F Bedroom Door', 17, 12.0, FF_Y, 3.5, 'z', -1);
-  // South wall of 1F Bedroom (Z=16, X: 0..17) with wide Sliding Glass Terrace Door (Image 9 View 3!)
-  addWallFt(ffWalls, 0, 16, 17, 16, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 8.5, widthFt: 9.0, bottomFt: 0, topFt: 8.0 }]);
-  addSliderFt(ffWalls, 'ff_terrace_slider', '1F Bedroom Terrace Slider', 8.5, 16, FF_Y, 9.0, 'x');
+  addWallFt(ffWalls, 0, 19, 0, 36, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 8.5, widthFt: 6.0, bottomFt: 1.5, topFt: 8.5 }]);
+  addWindowFt(ffWalls, 0, 27.5, FF_Y, 1.5, 8.5, 6.0, 'z');
+  addWallFt(ffWalls, 0, 36, 16, 36, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 8.0, widthFt: 6.0, bottomFt: 1.5, topFt: 8.5 }]);
+  addWindowFt(ffWalls, 8.0, 36, FF_Y, 1.5, 8.5, 6.0, 'x');
+  // South/Back wall of 1F Bedroom (zFt=19) with door to Stair Landing / Open Terrace
+  addWallFt(ffWalls, 0, 19, 16, 19, FF_Y, FF_H_FT, mats.beigeWall, [{ offsetFt: 12.0, widthFt: 3.5, bottomFt: 0, topFt: 7.5 }]);
+  addDoorFt(ffWalls, 'ff_bed_door', '1F Bedroom Door', 12.0, 19, FF_Y, 3.5, 'x', 1);
+  // Right wall of 1F Bedroom (xFt=16, zFt: 19..36) with wide Sliding Glass Terrace Door
+  addWallFt(ffWalls, 16, 19, 16, 36, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 8.5, widthFt: 9.0, bottomFt: 0, topFt: 8.0 }]);
+  addSliderFt(ffWalls, 'ff_terrace_slider', '1F Bedroom Terrace Slider', 16, 27.5, FF_Y, 9.0, 'z');
 
-  // Stair Landing Roofed Head (X: 25..36, Z: 0..16) — matches Image 10 1F Plan
-  addWallFt(ffWalls, 17, 0, 36, 0, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 12, widthFt: 5.0, bottomFt: 2.0, topFt: 8.5 }]);
-  addWindowFt(ffWalls, 29, 0, FF_Y, 2.0, 8.5, 5.0, 'x');
-  addWallFt(ffWalls, 36, 0, 36, 16, FF_Y, FF_H_FT, mats.whiteWall);
-  addWallFt(ffWalls, 17, 16, 36, 16, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 6.5, widthFt: 8.0, bottomFt: 0, topFt: 8.0 }]);
-  addSliderFt(ffWalls, 'ff_lobby_slider', 'Upper Hall to Terrace Door', 23.5, 16, FF_Y, 8.0, 'x');
+  // Stair Landing Roofed Head (xFt: 0..16, zFt: 0..19)
+  addWallFt(ffWalls, 0, 0, 0, 19, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 7, widthFt: 5.0, bottomFt: 2.0, topFt: 8.5 }]);
+  addWindowFt(ffWalls, 0, 7, FF_Y, 2.0, 8.5, 5.0, 'z');
+  addWallFt(ffWalls, 0, 0, 16, 0, FF_Y, FF_H_FT, mats.whiteWall);
+  addWallFt(ffWalls, 16, 0, 16, 19, FF_Y, FF_H_FT, mats.whiteWall, [{ offsetFt: 12.5, widthFt: 8.0, bottomFt: 0, topFt: 8.0 }]);
+  addSliderFt(ffWalls, 'ff_lobby_slider', 'Upper Hall to Terrace Door', 16, 12.5, FF_Y, 8.0, 'z');
 
   // 1F Bedroom Furnishings
-  addLight(firstFloorGroup, px(8.5), FF_Y + ft(9.5), pz(8), 1.8, 9.5);
-  addBox(firstFloorGroup, ft(10), ft(9.5), 0.04, px(8.5), FF_Y + ft(4.8), pz(0.42), mats.walnutSlat);
-  addBox(firstFloorGroup, ft(6.8), ft(1.4), ft(7.0), px(8.5), FF_Y + ft(0.7), pz(4.2), mats.creamFabric, { rounded: true, collide: true });
-  addBox(firstFloorGroup, ft(2.0), ft(9.0), ft(8.5), px(1.4), FF_Y + ft(4.5), pz(8.0), mats.smokedGlass);
+  addLight(firstFloorGroup, px(8), FF_Y + ft(9.5), pz(27.5), 1.8, 9.5);
+  addBox(firstFloorGroup, 0.04, ft(9.5), ft(10), px(0.42), FF_Y + ft(4.8), pz(27.5), mats.walnutSlat);
+  addBox(firstFloorGroup, ft(7.0), ft(1.4), ft(6.8), px(4.2), FF_Y + ft(0.7), pz(27.5), mats.creamFabric, { rounded: true, collide: true });
+  addBox(firstFloorGroup, ft(8.5), ft(9.0), ft(2.0), px(8.0), FF_Y + ft(4.5), pz(34.6), mats.smokedGlass);
 
-  // Open Terrace Parapet & Frameless Glass Balustrade (Front RED Z=42, GREEN Left X=0, BLUE Right X=36)
-  addBox(ffWalls, ft(36), ft(1.2), 0.16, px(18), FF_Y + ft(0.6), pz(41.9), mats.whiteWall, { collide: true });
-  addBox(ffWalls, ft(36), ft(2.2), 0.03, px(18), FF_Y + ft(2.3), pz(41.9), mats.glass, { castShadow: false });
-  addBox(ffWalls, ft(36), 0.05, 0.06, px(18), FF_Y + ft(3.4), pz(41.9), mats.blackMetal);
-  addBox(ffWalls, 0.16, ft(3.3), ft(26), px(0.08), FF_Y + ft(1.65), pz(29), mats.whiteWall, { collide: true });
-  addBox(ffWalls, 0.16, ft(3.3), ft(26), px(35.92), FF_Y + ft(1.65), pz(29), mats.whiteWall, { collide: true });
+  // Open Terrace Parapet & Frameless Glass Balustrade along Front GREEN (zFt=36, xFt: 16..42) & RED Right (xFt=42)
+  addBox(ffWalls, ft(26), ft(1.2), 0.16, px(29), FF_Y + ft(0.6), pz(35.9), mats.whiteWall, { collide: true });
+  addBox(ffWalls, ft(26), ft(2.2), 0.03, px(29), FF_Y + ft(2.3), pz(35.9), mats.glass, { castShadow: false });
+  addBox(ffWalls, ft(26), 0.05, 0.06, px(29), FF_Y + ft(3.4), pz(35.9), mats.blackMetal);
+  addBox(ffWalls, 0.16, ft(3.3), ft(36), px(41.9), FF_Y + ft(1.65), pz(18), mats.whiteWall, { collide: true });
+  addBox(ffWalls, ft(26), ft(3.3), 0.16, px(29), FF_Y + ft(1.65), pz(0.08), mats.whiteWall, { collide: true });
 
   // Open Terrace Outdoor Lounge Sofa + Coffee Table + Planters
-  addBox(firstFloorGroup, ft(8.5), ft(1.3), ft(2.8), px(9.0), FF_Y + ft(0.65), pz(26.5), mats.creamFabric, { rounded: true, collide: true });
-  addBox(firstFloorGroup, ft(2.8), ft(1.3), ft(6.5), px(11.8), FF_Y + ft(0.65), pz(29.8), mats.creamFabric, { rounded: true, collide: true });
-  addBox(firstFloorGroup, ft(3.2), ft(1.1), ft(3.2), px(7.8), FF_Y + ft(0.55), pz(30.2), mats.walnutWood, { rounded: true });
-  [3, 15, 27, 33].forEach((fx) => addPlant(firstFloorGroup, px(fx), FF_Y, pz(40.2), 0.9));
+  addBox(firstFloorGroup, ft(2.8), ft(1.3), ft(8.5), px(26.5), FF_Y + ft(0.65), pz(27.0), mats.creamFabric, { rounded: true, collide: true });
+  addBox(firstFloorGroup, ft(6.5), ft(1.3), ft(2.8), px(29.8), FF_Y + ft(0.65), pz(24.2), mats.creamFabric, { rounded: true, collide: true });
+  addBox(firstFloorGroup, ft(3.2), ft(1.1), ft(3.2), px(30.2), FF_Y + ft(0.55), pz(28.2), mats.walnutWood, { rounded: true });
+  [18, 24, 30, 39].forEach((fx) => addPlant(firstFloorGroup, px(fx), FF_Y, pz(34.2), 0.9));
 
   // ========================
-  // 6. ROOF GROUP (1F Roof + Walnut-Soffit Front Balcony Overhang)
+  // 6. ROOF GROUP (1F Left Wing Roof + Covered Walnut-Soffit Front Balcony Overhang on GREEN Side!)
   // ========================
-  addBox(roofGroup, ft(36.6), ft(0.8), ft(16.6), px(18), ROOF_Y + ft(0.4), pz(8), mats.whiteWall);
-  // Front Balcony Covered Canopy over Left-Center Terrace (X: 0..24, Z: 28..42 — matches Image 8/9/10!)
-  addBox(roofGroup, ft(24.5), ft(0.75), ft(14.5), px(12.0), ROOF_Y + ft(0.35), pz(35.0), mats.whiteWall);
-  addBox(roofGroup, ft(23.5), 0.04, ft(13.5), px(12.0), ROOF_Y - 0.02, pz(35.0), mats.walnutSlat, { castShadow: false });
-  addBox(roofGroup, ft(23.5), 0.03, 0.04, px(12.0), ROOF_Y - 0.02, pz(41.9), mats.ledWarm, { castShadow: false });
-  addLight(roofGroup, px(10), ROOF_Y - 0.45, pz(36), 1.4, 9.0);
+  addBox(roofGroup, ft(16.6), ft(0.8), ft(36.6), px(8), ROOF_Y + ft(0.4), pz(18), mats.whiteWall);
+  // Front Balcony Covered Canopy over Sitout & Car Parking along GREEN Front (xFt: 16..42, zFt: 22..36)
+  addBox(roofGroup, ft(26.5), ft(0.75), ft(14.5), px(29.0), ROOF_Y + ft(0.35), pz(29.0), mats.whiteWall);
+  addBox(roofGroup, ft(25.5), 0.04, ft(13.5), px(29.0), ROOF_Y - 0.02, pz(29.0), mats.walnutSlat, { castShadow: false });
+  addBox(roofGroup, ft(25.5), 0.03, 0.04, px(29.0), ROOF_Y - 0.02, pz(35.9), mats.ledWarm, { castShadow: false });
+  addLight(roofGroup, px(29), ROOF_Y - 0.45, pz(30), 1.4, 9.0);
 
   // ========================
-  // 7. 3D ORIENTATION MARKERS & FOOT/INCH DIMENSION RULERS
+  // 7. 3D ORIENTATION STRIPS (GREEN=FRONT, RED=RIGHT, YELLOW=LEFT, BLUE=BACK)
   // ========================
-  buildOrientationAndDimensions();
+  buildOrientationStripes();
 
   function buildStraightHallStaircase() {
-    // Straight single-flight staircase on BLUE (Right) side (X: 30.8'..35.4') rising from Z=29.5' (GF) North to Z=16.8' (FF_Y)!
+    // Straight flight along BLUE (Back) wall (zFt: 0.6..5.2), rising Leftward from xFt=29.5 (GF) to xFt=16.8 (FF_Y)
     const steps = 16;
-    const zStart = pz(29.5);
-    const zEnd = pz(16.8);
-    const run = Math.abs(zEnd - zStart);
-    const stepD = run / steps;
+    const xStart = px(29.5);
+    const xEnd = px(16.8);
+    const run = Math.abs(xEnd - xStart);
+    const stepW = run / steps;
 
     for (let i = 0; i < steps; i++) {
-      const sz = zStart - (i + 0.5) * stepD;
+      const sx = xStart - (i + 0.5) * stepW;
       const sy = ((i + 1) / steps) * FF_Y;
-      addBox(groundFloorGroup, ft(4.5), 0.08, stepD + 0.03, px(33.1), sy - 0.04, sz, mats.featureMarble, { rounded: true });
-      addBox(groundFloorGroup, ft(4.3), 0.022, 0.025, px(33.1), sy - 0.085, sz + stepD / 2, mats.ledWarm, { castShadow: false });
+      addBox(groundFloorGroup, stepW + 0.03, 0.08, ft(4.5), sx, sy - 0.04, pz(2.9), mats.featureMarble, { rounded: true });
+      addBox(groundFloorGroup, 0.025, 0.022, ft(4.3), sx + stepW / 2, sy - 0.085, pz(2.9), mats.ledWarm, { castShadow: false });
     }
 
-    // Sloped glass & black metal handrail along West side of stairs (X=30.8')
+    // Sloped glass & black metal handrail along zFt = 5.2
     const slopeLen = Math.hypot(run, FF_Y);
     const slopeAng = Math.atan2(FF_Y, run);
     const railGroup = new THREE.Group();
-    railGroup.position.set(px(30.8), FF_Y / 2, (zStart + zEnd) / 2);
-    railGroup.rotation.x = slopeAng;
+    railGroup.position.set((xStart + xEnd) / 2, FF_Y / 2, pz(5.2));
+    railGroup.rotation.z = -slopeAng;
     groundFloorGroup.add(railGroup);
-    addBox(railGroup, 0.03, 0.95, slopeLen, 0, 0.52, 0, mats.glass, { castShadow: false });
-    addBox(railGroup, 0.05, 0.05, slopeLen + 0.1, 0, 1.0, 0, mats.blackMetal);
+    addBox(railGroup, slopeLen, 0.95, 0.03, 0, 0.52, 0, mats.glass, { castShadow: false });
+    addBox(railGroup, slopeLen + 0.1, 0.05, 0.05, 0, 1.0, 0, mats.blackMetal);
 
-    // Walnut slat vertical accent flanking stair start & end
-    addBox(groundFloorGroup, 0.05, ft(10.5), ft(1.4), px(30.7), ft(5.25), pz(17.0), mats.walnutSlat);
+    // Walnut slat framing & under-stair illuminated pebble planter bed
+    addBox(groundFloorGroup, ft(1.4), ft(10.5), 0.05, px(17.0), ft(5.25), pz(5.3), mats.walnutSlat);
+    addBox(groundFloorGroup, ft(6.2), ft(0.75), ft(4.4), px(20.0), ft(0.375), pz(2.9), mats.charcoalMatte, { collide: true });
+    addBox(groundFloorGroup, ft(5.9), 0.04, ft(4.1), px(20.0), ft(0.76), pz(2.9), mats.quartz, { castShadow: false });
+    addBox(groundFloorGroup, 0.03, 0.02, ft(4.3), px(23.1), 0.04, pz(2.9), mats.ledWarm, { castShadow: false });
+    [18.2, 20.0, 21.8].forEach((pxFt) => addPlant(groundFloorGroup, px(pxFt), ft(0.78), pz(2.9), 0.72));
 
-    // Illuminated White-Pebble Planter Bed directly under the upper staircase (Image A View 1 & View 4!)
-    addBox(groundFloorGroup, ft(4.4), ft(0.75), ft(6.2), px(33.1), ft(0.375), pz(20.0), mats.charcoalMatte, { collide: true });
-    addBox(groundFloorGroup, ft(4.1), 0.04, ft(5.9), px(33.1), ft(0.76), pz(20.0), mats.quartz, { castShadow: false });
-    addBox(groundFloorGroup, ft(4.3), 0.02, 0.03, px(33.1), 0.04, pz(23.1), mats.ledWarm, { castShadow: false });
-    [18.2, 20.0, 21.8].forEach((pzFt) => addPlant(groundFloorGroup, px(33.1), ft(0.78), pz(pzFt), 0.72));
-
-    // Register walkable straight stair ramp for FPS!
     stairRamps.push({
-      minX: px(30.8),
-      maxX: px(35.5),
-      minZ: pz(16.5),
-      maxZ: pz(29.8),
-      zStart: pz(29.5),
-      zEnd: pz(16.8),
+      minX: px(16.5),
+      maxX: px(29.8),
+      minZ: pz(0.5),
+      maxZ: pz(5.2),
+      xStart: px(29.5),
+      xEnd: px(16.8),
       yStart: GF_Y,
       yEnd: FF_Y
     });
   }
 
-  function buildOrientationAndDimensions() {
-    // Fixed Orientation Color Strips along outer plot ground:
-    // RED = FRONT (+Z), GREEN = LEFT (-X), BLUE = RIGHT (+X), YELLOW = BACK (-Z)
+  function buildOrientationStripes() {
     const addStripe = (w: number, d: number, x: number, z: number, hex: number) => {
-      const m = new THREE.Mesh(
-        new THREE.BoxGeometry(w, 0.06, d),
-        new THREE.MeshBasicMaterial({ color: hex })
-      );
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), new THREE.MeshBasicMaterial({ color: hex }));
       m.position.set(x, 0.04, z);
       dimensionGroup.add(m);
     };
-    addStripe(ft(36), 0.14, px(18), pz(43.2), 0xff3b3b); // RED = FRONT
-    addStripe(ft(36), 0.14, px(18), pz(-1.2), 0xffd633); // YELLOW = BACK
-    addStripe(0.14, ft(42), px(-1.2), pz(21), 0x2fd662); // GREEN = LEFT
-    addStripe(0.14, ft(42), px(37.2), pz(21), 0x3b8bff); // BLUE = RIGHT
+    addStripe(ft(42), 0.14, px(21), pz(37.2), 0x2fd662); // GREEN = FRONT (+Z)
+    addStripe(ft(42), 0.14, px(21), pz(-1.2), 0x3b8bff); // BLUE = BACK (-Z)
+    addStripe(0.14, ft(36), px(-1.2), pz(18), 0xffd633); // YELLOW = LEFT (-X)
+    addStripe(0.14, ft(36), px(43.2), pz(18), 0xff3b3b); // RED = RIGHT (+X)
   }
 
   return {
