@@ -286,8 +286,8 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
-        camera.position.set(0, 3.8, 17.5);
-        orbit.target.set(0, 2.8, 0);
+        camera.position.set(0, 4.2, 18.8);
+        orbit.target.set(0, 3.1, 1.0);
       } else if (v === 'rear') {
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;

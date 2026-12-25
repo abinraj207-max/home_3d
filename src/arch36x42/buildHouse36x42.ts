@@ -500,28 +500,80 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(exteriorGroup, 0.2, cwH, cwLenZ, PLOT_BOUNDS.maxX, cwH / 2, cwMidZ, mats.whiteWall, { collide: true }); // RED Right
   addBox(exteriorGroup, PLOT_BOUNDS.maxX - PLOT_BOUNDS.minX, cwH, 0.2, 0, cwH / 2, PLOT_BOUNDS.minZ, mats.whiteWall, { collide: true }); // BLUE Back
 
-  // Front Compound Wall (GREEN, zFt = 45): Left decorative wall (xFt: -4..19) + Gate Pier "36" (xFt: 19..21) + Driveway Sliding Gate (xFt: 30..42)
-  addBox(exteriorGroup, ft(23), cwH, 0.22, px(7.5), cwH / 2, pz(45), mats.whiteWall, { collide: true });
-  addBox(exteriorGroup, ft(10), cwH + 0.1, 0.26, px(6.5), cwH / 2, pz(45), mats.walnutSlat, { collide: true });
-  // House Number "36" Stone Pillar at xFt = 20
-  addBox(exteriorGroup, ft(2.4), cwH + ft(1.2), ft(1.2), px(20.0), (cwH + ft(1.2)) / 2, pz(45), mats.charcoalStone, { collide: true });
-  addBox(exteriorGroup, ft(1.8), 0.04, 0.04, px(20.0), cwH + ft(1.2), pz(45.6), mats.ledWarm, { castShadow: false });
-  // Right gate pier
-  addBox(exteriorGroup, ft(4), cwH, 0.22, px(44), cwH / 2, pz(45), mats.charcoalStone, { collide: true });
+  // Front Compound Wall (GREEN, zFt = 45): Walnut Louvers + Backlit Charcoal Stone Panel + Pier "36" + Pedestrian Gate + Sliding Gate
+  const numCanvas = document.createElement('canvas');
+  numCanvas.width = 256;
+  numCanvas.height = 192;
+  const nctx = numCanvas.getContext('2d')!;
+  nctx.fillStyle = '#1f2126';
+  nctx.fillRect(0, 0, 256, 192);
+  nctx.strokeStyle = '#ffca82';
+  nctx.lineWidth = 6;
+  nctx.strokeRect(12, 12, 232, 168);
+  nctx.fillStyle = '#ffd59a';
+  nctx.font = '700 96px "Segoe UI", sans-serif';
+  nctx.textAlign = 'center';
+  nctx.textBaseline = 'middle';
+  nctx.fillText('36', 128, 98);
+  const plaqueTex = new THREE.CanvasTexture(numCanvas);
+  plaqueTex.colorSpace = THREE.SRGBColorSpace;
+  const plaqueMat = new THREE.MeshStandardMaterial({
+    map: plaqueTex,
+    emissive: 0xffb866,
+    emissiveMap: plaqueTex,
+    emissiveIntensity: 0.45,
+    roughness: 0.35
+  });
 
-  // Interactive Walnut Sliding Gate in front of Car Parking (xFt: 29..42, zFt = 45)
+  // Left Designer Compound Wall (xFt: -4..19, zFt=45)
+  addBox(exteriorGroup, ft(23), cwH, 0.24, px(7.5), cwH / 2, pz(45), mats.whiteWall, { collide: true });
+  addBox(exteriorGroup, ft(23.4), 0.14, 0.38, px(7.5), cwH + 0.07, pz(45), mats.whiteWall); // White coping
+  addBox(exteriorGroup, ft(6.8), cwH - 0.1, 0.3, px(1.9), cwH / 2, pz(45.02), mats.walnutSlat); // Walnut louver bay
+  addBox(exteriorGroup, ft(13.0), cwH - 0.35, 0.28, px(12.0), cwH / 2, pz(45.04), mats.charcoalStone); // Stone panel
+  addBox(exteriorGroup, ft(12.6), 0.04, 0.04, px(12.0), cwH - 0.16, pz(45.22), mats.ledWarm, { castShadow: false });
+  // Street-front landscaped planter bed outside Left compound wall (xFt: -3.5..18.5, zFt=46.2)
+  addBox(exteriorGroup, ft(22), ft(0.9), ft(2.0), px(7.5), ft(0.45), pz(46.2), mats.charcoalStone);
+  [-1.5, 4.0, 9.5, 15.0].forEach((fx) => {
+    addPlant(exteriorGroup, px(fx), ft(0.85), pz(46.2), 0.72);
+    addBox(exteriorGroup, 0.09, 0.06, 0.09, px(fx + 2.2), ft(0.92), pz(46.3), mats.ledWarm, { castShadow: false });
+  });
+
+  // House Number "36" Signature Stone Pillar (xFt: 19..22, zFt=45)
+  addBox(exteriorGroup, ft(3.0), cwH + ft(1.4), ft(1.4), px(20.5), (cwH + ft(1.4)) / 2, pz(45), mats.charcoalStone, { collide: true });
+  addBox(exteriorGroup, ft(2.4), 0.05, 0.05, px(20.5), cwH + ft(1.4), pz(45.7), mats.ledWarm, { castShadow: false });
+  addBox(exteriorGroup, ft(2.1), ft(1.55), 0.06, px(20.5), ft(4.1), pz(45.72), plaqueMat, { castShadow: false });
+
+  // Matching Pedestrian Wicket Gate (xFt: 22..28.4) + Mid Stone Pier (xFt: 28.4..29.8)
+  addBox(exteriorGroup, ft(6.4), cwH, 0.08, px(25.2), cwH / 2, pz(45), mats.blackMetal, { collide: true });
+  for (let i = 0; i < 8; i++) {
+    addBox(exteriorGroup, ft(6.0), 0.11, 0.12, px(25.2), 0.22 + i * 0.18, pz(45), mats.walnutWood);
+  }
+  addBox(exteriorGroup, ft(1.4), cwH + ft(0.8), ft(1.2), px(29.1), (cwH + ft(0.8)) / 2, pz(45), mats.charcoalStone, { collide: true });
+  addBox(exteriorGroup, 0.1, 0.22, 0.08, px(29.1), ft(4.2), pz(45.62), mats.blackMetal);
+  addBox(exteriorGroup, 0.08, 0.06, 0.06, px(29.1), ft(4.0), pz(45.62), mats.ledWarm, { castShadow: false });
+
+  // Right Driveway End Pier (xFt: 42.6..46.0)
+  addBox(exteriorGroup, ft(3.4), cwH + ft(0.8), ft(1.2), px(44.3), (cwH + ft(0.8)) / 2, pz(45), mats.charcoalStone, { collide: true });
+  addBox(exteriorGroup, 0.1, 0.22, 0.08, px(43.2), ft(4.2), pz(45.62), mats.blackMetal);
+  addBox(exteriorGroup, 0.08, 0.06, 0.06, px(43.2), ft(4.0), pz(45.62), mats.ledWarm, { castShadow: false });
+
+  // Interactive Walnut & Steel Sliding Driveway Gate (xFt: 29.8..42.6, zFt=45)
   const gateGroup = new THREE.Group();
-  gateGroup.position.set(px(35.5), 0, pz(45));
+  gateGroup.position.set(px(36.2), 0, pz(45));
   exteriorGroup.add(gateGroup);
   const gateLeaf = new THREE.Group();
   gateGroup.add(gateLeaf);
-  const gateW = ft(13);
-  addBox(gateLeaf, gateW, cwH, 0.06, 0, cwH / 2, 0, mats.blackMetal);
+  const gateW = ft(12.8);
+  addBox(gateLeaf, gateW, cwH, 0.07, 0, cwH / 2, 0, mats.blackMetal);
   const gateSlats: THREE.Mesh[] = [];
-  for (let i = 0; i < 7; i++) {
-    gateSlats.push(addBox(gateLeaf, gateW - 0.15, 0.11, 0.04, 0, 0.22 + i * 0.2, 0, mats.walnutWood));
+  for (let i = 0; i < 8; i++) {
+    gateSlats.push(addBox(gateLeaf, gateW - ft(2.8), 0.11, 0.09, ft(1.2), 0.22 + i * 0.18, 0, mats.walnutWood));
   }
-  const gateCol = addCol(px(29.0), px(42.0), 0, cwH + 0.3, pz(44.7), pz(45.3), true);
+  // Laser-cut modern vertical grille accent bay on left side of sliding gate
+  for (let j = 0; j < 5; j++) {
+    gateSlats.push(addBox(gateLeaf, 0.04, cwH - 0.16, 0.09, -gateW / 2 + ft(0.45 + j * 0.45), cwH / 2, 0, mats.blackMetal));
+  }
+  const gateCol = addCol(px(29.8), px(42.6), 0, cwH + 0.3, pz(44.7), pz(45.3), true);
   const gateDoor: InteractiveDoor = {
     id: 'front_sliding_gate',
     label: 'Front Compound Sliding Gate',
@@ -543,11 +595,28 @@ export function buildHouse36x42(): House36x42BuildResult {
   gateSlats.forEach((m) => (m.userData.door = gateDoor));
   doors.push(gateDoor);
 
-  // Exterior Charcoal Stone Tower (Front-Left GREEN-YELLOW corner, anchored flush across GF + 1F facade)
-  addBox(exteriorGroup, ft(3.4), ROOF_Y + ft(1.4), ft(2.6), px(2.0), (ROOF_Y + ft(1.4)) / 2, pz(35.3), mats.charcoalStone);
-  addBox(exteriorGroup, 0.04, ROOF_Y + ft(1.0), 0.04, px(2.0), (ROOF_Y + ft(1.0)) / 2, pz(36.65), mats.ledWarm, { castShadow: false });
-  // Vertical walnut louvers mounted flush on exterior walls (connecting GF & 1F facades)
-  addBox(exteriorGroup, ft(4.5), ft(10), 0.12, px(12.5), ft(5.5), pz(36.42), mats.walnutSlat);
+  // Exterior Charcoal Stone Tower (Front-Left GREEN-YELLOW corner, rising cleanly past ROOF_Y to double crown height)
+  addBox(exteriorGroup, ft(3.6), ROOF_Y + ft(2.4), ft(2.8), px(1.8), (ROOF_Y + ft(2.4)) / 2, pz(35.3), mats.charcoalStone);
+  addBox(exteriorGroup, 0.045, ROOF_Y + ft(2.0), 0.045, px(1.8), (ROOF_Y + ft(2.0)) / 2, pz(36.74), mats.ledWarm, { castShadow: false });
+  // Hollow 4-sided Dark Charcoal Window Projection Frames on Front (GREEN) keeping glass 100% transparent!
+  const addWindowHood = (parent: THREE.Object3D, cxFt: number, baseY: number, wFt: number, bFt: number, tFt: number, depthFt = 0.65) => {
+    const midY = baseY + ft((bFt + tFt) / 2);
+    const hFt = tFt - bFt;
+    const fT = 0.36;
+    const zPos = pz(36.44);
+    addBox(parent, ft(wFt + fT * 2), ft(fT), ft(depthFt), px(cxFt), baseY + ft(tFt + fT / 2), zPos, mats.charcoalMatte);
+    addBox(parent, ft(wFt + fT * 2), ft(fT), ft(depthFt), px(cxFt), baseY + ft(bFt - fT / 2), zPos, mats.charcoalMatte);
+    addBox(parent, ft(fT), ft(hFt + fT * 2), ft(depthFt), px(cxFt - (wFt + fT) / 2), midY, zPos, mats.charcoalMatte);
+    addBox(parent, ft(fT), ft(hFt + fT * 2), ft(depthFt), px(cxFt + (wFt + fT) / 2), midY, zPos, mats.charcoalMatte);
+  };
+  addWindowHood(wallGroups.wall_green_front, 8.0, GF_Y, 6.5, 1.5, 8.5, 0.65);
+  addWindowHood(wallGroups.wall_ff_walls, 8.0, FF_Y, 6.0, 1.5, 8.5, 0.68);
+  addBox(wallGroups.wall_green_front, ft(4.0), ft(GF_H_FT), 0.14, px(13.8), ft(GF_H_FT / 2), pz(36.42), mats.walnutSlat); // GF Walnut Feature Panel
+  // Front Raised White Lawn Planter Box in front of Master Bedroom (GREEN Front xFt: 3.8..15.8, zFt=37.4)
+  addBox(exteriorGroup, ft(12.2), ft(1.1), ft(2.0), px(9.8), ft(0.55), pz(37.5), mats.whiteWall, { collide: true });
+  addBox(exteriorGroup, ft(11.6), 0.04, 0.04, px(9.8), ft(1.12), pz(38.5), mats.ledWarm, { castShadow: false });
+  [5.2, 8.2, 11.2, 14.2].forEach((fx) => addPlant(exteriorGroup, px(fx), ft(1.05), pz(37.5), 0.68));
+  // Side Louvers
   addBox(exteriorGroup, 0.12, ROOF_Y, ft(4.2), px(-0.38), ROOF_Y / 2, pz(20.5), mats.walnutSlat); // YELLOW Left bridging 1F Bed & Terrace
   addBox(exteriorGroup, 0.12, ft(GF_H_FT), ft(4.2), px(42.38), ft(GF_H_FT / 2), pz(18), mats.walnutSlat); // RED Right GF kitchen accent
   addBox(exteriorGroup, 0.12, ROOF_Y, ft(2.4), px(42.38), ROOF_Y / 2, pz(35.0), mats.walnutSlat); // RED Right Balcony Portal accent
@@ -695,9 +764,13 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(groundFloorGroup, ft(1.8), ft(8.8), ft(6.0), px(11.8), ft(4.4), pz(3.5), mats.charcoalMatte, { collide: true });
   addBox(groundFloorGroup, ft(4.2), ft(2.4), ft(1.8), px(6.5), ft(1.2), pz(9.8), mats.walnutWood, { collide: true });
 
-  // SITOUT (xFt: 16..31, zFt: 29..39) — Open on GREEN Front & RED Right, Walnut Slat Ceiling, Charcoal Stone Left Wall
+  // SITOUT (xFt: 16..31, zFt: 29..39) — Open on GREEN Front & RED Right, Floating 3-Tier LED Steps, Walnut Ceiling
   addLight(groundFloorGroup, px(23.5), ft(9.6), pz(32.5), 1.6, 8.0);
-  addBox(groundFloorGroup, ft(3.0), ft(0.4), ft(7.2), px(23.5), ft(0.15), pz(37.5), mats.terraceTile); // 3' front step
+  // Floating 3-tier backlit architectural front entry steps (zFt: 36..39) leading smoothly into Sitout
+  addBox(groundFloorGroup, ft(14.6), ft(0.18), ft(3.2), px(23.5), ft(0.09), pz(37.6), mats.terraceTile);
+  addBox(groundFloorGroup, ft(14.2), 0.025, 0.03, px(23.5), ft(0.02), pz(39.22), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, ft(13.8), ft(0.16), ft(2.0), px(23.5), ft(0.25), pz(37.0), mats.marbleFloor);
+  addBox(groundFloorGroup, ft(13.4), 0.025, 0.03, px(23.5), ft(0.18), pz(38.02), mats.ledWarm, { castShadow: false });
   addBox(groundFloorGroup, ft(15.0), 0.05, ft(7.0), px(23.5), ft(10.6), pz(32.5), mats.walnutSlat, { castShadow: false });
   addBox(groundFloorGroup, ft(14.4), 0.025, 0.03, px(23.5), ft(10.56), pz(29.3), mats.ledWarm, { castShadow: false });
   addBox(groundFloorGroup, ft(14.4), 0.025, 0.03, px(23.5), ft(10.56), pz(35.8), mats.ledWarm, { castShadow: false });
@@ -903,6 +976,11 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(ffWalls, WALL_T, ft(3.3), ft(34.125), px(42.0), FF_Y + ft(1.65), pz(16.7375), mats.whiteWall, { collide: true }); // RED Right parapet flush into Portal Pier
   addBox(ffWalls, ft(11.325), ft(3.3), WALL_T, px(36.6625), FF_Y + ft(1.65), pz(0.0), mats.whiteWall, { collide: true }); // BLUE Back parapet Right (xFt: 31..42)
 
+  // Front Balcony Portal Outer Trim, Privacy Walnut Louvers & Front Facade Accent Lighting
+  addBox(ffWalls, ft(25.2), 0.04, 0.04, px(28.6), FF_Y - 0.06, pz(36.36), mats.ledWarm, { castShadow: false }); // Front slab under-glow
+  addBox(ffWalls, ft(25.4), ft(0.18), 0.14, px(28.7), ROOF_Y - ft(0.09), pz(36.12), mats.charcoalMatte); // Upper dark portal reveal trim
+  addBox(ffWalls, ft(1.4), ft(FF_H_FT), 0.12, px(17.4), FF_Y + ft(FF_H_FT / 2), pz(35.85), mats.walnutSlat); // Front Balcony Left Privacy Fin
+  addBox(ffWalls, ft(1.4), ft(FF_H_FT), 0.12, px(39.8), FF_Y + ft(FF_H_FT / 2), pz(35.85), mats.walnutSlat); // Front Balcony Right Privacy Fin
   // Open Terrace Outdoor Lounge Sofa + Coffee Table + Planters
   addBox(firstFloorGroup, ft(2.8), ft(1.3), ft(8.5), px(26.5), FF_Y + ft(0.65), pz(27.0), mats.creamFabric, { rounded: true, collide: true });
   addBox(firstFloorGroup, ft(6.5), ft(1.3), ft(2.8), px(29.8), FF_Y + ft(0.65), pz(24.2), mats.creamFabric, { rounded: true, collide: true });
@@ -921,7 +999,15 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(roofGroup, ft(42.7), ft(0.82), ft(0.6), px(21.0), ROOF_Y + ft(0.41), pz(36.25), mats.whiteWall); // Continuous Front Fascia Beam
   addBox(roofGroup, ft(25.2), 0.04, ft(13.6), px(28.9), ROOF_Y - 0.02, pz(29.1), mats.walnutSlat, { castShadow: false });
   addBox(roofGroup, ft(25.2), 0.03, 0.04, px(28.9), ROOF_Y - 0.02, pz(35.95), mats.ledWarm, { castShadow: false });
+  // Recessed warm LED downlights across Balcony Walnut Soffit
+  [19, 23, 27, 31, 35, 39].forEach((fx) => {
+    addBox(roofGroup, 0.18, 0.03, 0.18, px(fx), ROOF_Y - 0.02, pz(32.5), mats.ledBright, { castShadow: false });
+  });
   addLight(roofGroup, px(29), ROOF_Y - 0.45, pz(30), 1.4, 9.0);
+  // Signature Front-Left Double Crown Overhang (Walnut Louver Cladding Band + Floating White Crown Slab + Warm Cove LED)
+  addBox(roofGroup, ft(12.6), ft(1.4), ft(2.8), px(9.9), ROOF_Y + ft(1.5), pz(34.7), mats.walnutSlat);
+  addBox(roofGroup, ft(17.2), ft(0.48), ft(4.2), px(8.2), ROOF_Y + ft(2.4), pz(35.2), mats.whiteWall);
+  addBox(roofGroup, ft(16.6), 0.035, 0.045, px(8.2), ROOF_Y + ft(2.14), pz(37.22), mats.ledWarm, { castShadow: false });
   // 3) Connected Staircase Enclosure Roof Slab (xFt: 16.0..31.4, zFt: -0.35..6.8) welded seamlessly onto Left Wing Roof at xFt=16.0!
   addBox(roofGroup, ft(15.4), ft(0.8), ft(7.15), px(23.7), ROOF_Y + ft(0.4), pz(3.225), mats.whiteWall);
   addBox(roofGroup, ft(14.8), 0.04, ft(6.4), px(23.4), ROOF_Y - 0.02, pz(3.4), mats.walnutSlat, { castShadow: false });
