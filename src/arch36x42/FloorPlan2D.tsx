@@ -60,16 +60,39 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ floor, selectedRoomId,
 
         {/* Rooms */}
         {floor === 1 && (
-          <rect
-            x={pad}
-            y={pad}
-            width={16 * scale}
-            height={19 * scale}
-            fill="rgba(255, 255, 255, 0.04)"
-            stroke="rgba(255, 255, 255, 0.2)"
-            strokeDasharray="3 3"
-            strokeWidth="1"
-          />
+          <g>
+            <rect
+              x={pad}
+              y={pad}
+              width={16 * scale}
+              height={19 * scale}
+              fill="rgba(255, 255, 255, 0.04)"
+              stroke="rgba(255, 255, 255, 0.2)"
+              strokeDasharray="3 3"
+              strokeWidth="1"
+            />
+            {/* Compact enclosed staircase head vestibule (xFt: 12.2..30.0, zFt: 0..5.8) */}
+            <rect
+              x={pad + 12.2 * scale}
+              y={pad}
+              width={17.8 * scale}
+              height={5.8 * scale}
+              fill="rgba(255, 255, 255, 0.08)"
+              stroke="#ffffff"
+              strokeWidth="1.6"
+            />
+            <line
+              x1={pad + 12.6 * scale}
+              y1={pad + 5.8 * scale}
+              x2={pad + 16.0 * scale}
+              y2={pad + 5.8 * scale}
+              stroke="#f2b76b"
+              strokeWidth="2.5"
+            />
+            <text x={pad + 14.3 * scale} y={pad + 4.3 * scale} textAnchor="middle" fill="#ffdba8" fontSize="5.6" fontWeight="700">
+              LANDING
+            </text>
+          </g>
         )}
         {rooms.map((r) => {
           const rx = pad + r.x1Ft * scale;

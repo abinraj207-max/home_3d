@@ -24,6 +24,7 @@ import { FloorPlan2D } from './FloorPlan2D';
 
 type ViewMode =
   | 'full'
+  | 'top'
   | 'gf'
   | 'ff'
   | 'front'
@@ -63,6 +64,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     applyViewMode: (v: ViewMode) => void;
     applyLighting: (l: 'dusk' | 'day' | 'night') => void;
     focusRoom: (r: RoomSpec) => void;
+    walkStairs: () => void;
     setTouchMove: (x: number, y: number) => void;
     toggleDoor: () => void;
   } | null>(null);
@@ -153,7 +155,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
           return ramp.yStart + (ramp.yEnd - ramp.yStart) * t;
         }
       }
-      const inStairHole = x >= px(16.5) && x <= px(29.5) && z >= pz(0.2) && z <= pz(5.4);
+      const inStairHole = x >= px(16.5) && x <= px(29.5) && z >= pz(0.0) && z <= pz(5.6);
       const onFF = x >= px(0) && x <= px(42) && z >= pz(0) && z <= pz(36) && !inStairHole;
       if (curY >= FF_Y - 0.9 && onFF) return FF_Y;
       if (x >= px(0) && x <= px(42) && z >= pz(0) && z <= pz(36)) return GF_Y;
@@ -306,6 +308,13 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         setActiveFloor2D(1);
         camera.position.set(8.5, 14.0, 13.5);
         orbit.target.set(0, FF_Y + 1.0, 1.5);
+      } else if (v === 'top') {
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        setActiveFloor2D(1);
+        camera.position.set(0, 23.5, 2.2);
+        orbit.target.set(0, FF_Y, 0);
       } else if (v === 'exploded') {
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
@@ -368,11 +377,25 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
       }
     }
 
+    function walkStairs() {
+      house.firstFloorGroup.visible = true;
+      house.roofGroup.visible = true;
+      setShowRoof(true);
+      setActiveFloor2D(0);
+      fpsFeetPos.set(px(30.4), GF_Y, pz(2.9));
+      velY = 0;
+      grounded = true;
+      yaw = Math.PI * 0.5;
+      pitch = 0.14;
+      setNavModeInternal('fps');
+    }
+
     apiRef.current = {
       setNavMode: setNavModeInternal,
       applyViewMode,
       applyLighting,
       focusRoom,
+      walkStairs,
       setTouchMove: (x, y) => {
         touchMove.x = x;
         touchMove.y = y;
@@ -620,6 +643,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
             <div className="view-grid">
               {[
                 ['full', 'Full House'],
+                ['top', 'Top View'],
                 ['gf', 'Ground Floor'],
                 ['ff', 'First Floor'],
                 ['cutaway', 'Cutaway'],
@@ -638,6 +662,9 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
                   {label}
                 </button>
               ))}
+              <button className="hud-btn hud-btn-icon" onClick={() => apiRef.current?.walkStairs()}>
+                Walk Stairs (FPS)
+              </button>
             </div>
           </div>
 
