@@ -93,30 +93,30 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ floor, selectedRoomId,
           );
         })}
 
-        {/* Staircase 2D Representation on BLUE side (X: 29.5'..35.5', Z: 17'..28') */}
+        {/* Staircase 2D Representation on BLUE side (X: 30.8'..35.4', Z: 16.8'..29.5') */}
         <g>
           <rect
-            x={pad + 29.5 * scale}
-            y={pad + 17 * scale}
-            width={6 * scale}
-            height={10.5 * scale}
+            x={pad + 30.8 * scale}
+            y={pad + 16.8 * scale}
+            width={4.6 * scale}
+            height={12.7 * scale}
             fill="rgba(242, 183, 107, 0.16)"
             stroke="#f2b76b"
             strokeWidth="1.2"
           />
-          {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (
             <line
               key={i}
-              x1={pad + 29.5 * scale}
-              y1={pad + (20.5 + i * 0.78) * scale}
-              x2={pad + 35.5 * scale}
-              y2={pad + (20.5 + i * 0.78) * scale}
+              x1={pad + 30.8 * scale}
+              y1={pad + (17.5 + i * 1.0) * scale}
+              x2={pad + 35.4 * scale}
+              y2={pad + (17.5 + i * 1.0) * scale}
               stroke="#ffdba8"
               strokeWidth="0.9"
             />
           ))}
-          <text x={pad + 32.5 * scale} y={pad + 19.2 * scale} textAnchor="middle" fill="#ffdba8" fontSize="7" fontWeight="700">
-            STAIRS {floor === 0 ? 'UP' : 'DN'}
+          <text x={pad + 33.1 * scale} y={pad + 23.2 * scale} textAnchor="middle" fill="#ffdba8" fontSize="6.5" fontWeight="700">
+            STAIRS
           </text>
         </g>
       </svg>

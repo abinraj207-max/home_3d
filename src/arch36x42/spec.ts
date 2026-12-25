@@ -253,7 +253,7 @@ export const QC_AUDIT_ITEMS = [
   {
     category: 'Staircase Clearances',
     status: 'pass',
-    detail: 'Dog-leg staircase placed on BLUE (Right) end of 28\'-0" × 15\'-0" Hall (X: 29.5\'..35.5\', 18 risers @ ~7.3", 10" tread). Clear of Bed 2, Kitchen, and Dining entries.'
+    detail: 'Straight-flight staircase placed on BLUE (Right) end of 28\'-0" × 15\'-0" Hall (X: 30.8\'..35.4\', Z: 29.5\'→16.8\', 16 risers) with under-stair pebble planter. Clear of Bed 2, Kitchen, and Dining entries.'
   },
   {
     category: 'Conflicting / Reconciled Dimensions (Flagged)',

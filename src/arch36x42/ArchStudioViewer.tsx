@@ -153,7 +153,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
           return ramp.yStart + (ramp.yEnd - ramp.yStart) * t;
         }
       }
-      const inStairHole = x >= px(29.4) && x <= px(35.8) && z >= pz(17.0) && z <= pz(28.0);
+      const inStairHole = x >= px(30.6) && x <= px(35.8) && z >= pz(16.5) && z <= pz(29.5);
       const onFF = x >= px(0) && x <= px(36) && z >= pz(0) && z <= pz(42) && !inStairHole;
       if (curY >= FF_Y - 0.9 && onFF) return FF_Y;
       if (x >= px(0) && x <= px(36) && z >= pz(0) && z <= pz(42)) return GF_Y;

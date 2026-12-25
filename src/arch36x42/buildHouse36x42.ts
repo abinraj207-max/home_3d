@@ -699,22 +699,71 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(groundFloorGroup, ft(6.5), ft(8.8), ft(1.8), px(32.2), ft(4.4), pz(11.8), mats.charcoalMatte, { collide: true }); // Wardrobe
   addBox(groundFloorGroup, ft(1.8), ft(2.4), ft(4.2), px(26.2), ft(1.2), pz(6.5), mats.walnutWood, { collide: true }); // Study desk
 
-  // SITOUT (X: 0..7, Z: 16..34)
+  // SITOUT (X: 0..7, Z: 16..34) — Image B (Walnut Slat Ceiling, Charcoal Stone Back, 2 Chairs, Lantern Table, Art + Door LED)
+  addLight(groundFloorGroup, px(3.5), ft(9.6), pz(24.0), 1.6, 8.0);
   addBox(groundFloorGroup, ft(7.2), ft(0.4), ft(3.0), px(3.5), ft(0.15), pz(32.5), mats.terraceTile); // 3' front step porch
-  addBox(groundFloorGroup, ft(2.4), ft(2.0), ft(2.4), px(3.5), ft(1.0), pz(19.5), mats.taupeFabric, { rounded: true });
-  addPlant(groundFloorGroup, px(1.2), 0, pz(30.0), 0.85);
+  // Walnut slat ceiling & glowing perimeter LED cove
+  addBox(groundFloorGroup, ft(7.0), 0.05, ft(15.0), px(3.5), ft(10.6), pz(23.5), mats.walnutSlat, { castShadow: false });
+  addBox(groundFloorGroup, ft(6.6), 0.025, 0.03, px(3.5), ft(10.56), pz(16.4), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, ft(6.6), 0.025, 0.03, px(3.5), ft(10.56), pz(30.8), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.03, 0.025, ft(14.4), px(0.25), ft(10.56), pz(23.5), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.03, 0.025, ft(14.4), px(6.75), ft(10.56), pz(23.5), mats.ledWarm, { castShadow: false });
+  // Charcoal stone accent on Sitout Back wall (Z=16.35) + black sconces
+  addBox(groundFloorGroup, ft(6.6), ft(10.4), 0.05, px(3.5), ft(5.2), pz(16.38), mats.charcoalStone);
+  addBox(groundFloorGroup, 0.1, 0.22, 0.1, px(1.5), ft(6.0), pz(16.45), mats.blackMetal);
+  addBox(groundFloorGroup, 0.08, 0.04, 0.08, px(1.5), ft(6.4), pz(16.45), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.1, 0.22, 0.1, px(5.5), ft(6.0), pz(16.45), mats.blackMetal);
+  addBox(groundFloorGroup, 0.08, 0.04, 0.08, px(5.5), ft(6.4), pz(16.45), mats.ledWarm, { castShadow: false });
+  // Framed mountain art & LED trim next to wooden entrance door on Right solid wall (X=6.65)
+  addBox(groundFloorGroup, 0.03, ft(2.6), ft(3.8), px(6.65), ft(5.5), pz(20.5), mats.artMountain);
+  addBox(groundFloorGroup, 0.02, ft(7.5), 0.03, px(6.66), ft(3.75), pz(23.65), mats.ledWarm, { castShadow: false });
+  // 2 Teak & Cream Lounge Chairs + Round Coffee Table with Lantern + 2 Plants
+  addBox(groundFloorGroup, ft(2.3), ft(1.8), ft(2.3), px(3.5), ft(0.9), pz(19.2), mats.creamFabric, { rounded: true });
+  addBox(groundFloorGroup, ft(2.3), ft(1.8), ft(2.3), px(3.5), ft(0.9), pz(27.8), mats.creamFabric, { rounded: true });
+  const sitTable = new THREE.Mesh(new THREE.CylinderGeometry(ft(1.3), ft(1.3), ft(1.4), 22), mats.walnutWood);
+  sitTable.position.set(px(3.5), ft(0.7), pz(23.5));
+  groundFloorGroup.add(sitTable);
+  const sitLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.18, 12), mats.ledBright);
+  sitLantern.position.set(px(3.5), ft(1.65), pz(23.5));
+  groundFloorGroup.add(sitLantern);
+  addPlant(groundFloorGroup, px(1.3), 0, pz(17.5), 0.9);
+  addPlant(groundFloorGroup, px(1.3), 0, pz(29.8), 0.9);
 
-  // HALL / LIVING (X: 7..36, Z: 16..31) + PRACTICAL DOG-LEG STAIRCASE (BLUE SIDE X: 29.5..35.5)
-  addLight(groundFloorGroup, px(18), ft(9.5), pz(23.5), 2.1, 11.5);
+  // HALL / LIVING (X: 7..36, Z: 16..31) — Image A (Dual-Ring Chandelier, Tray Cove, TV Feature Wall, Straight Stair + Pebble Planter)
+  addLight(groundFloorGroup, px(16.5), ft(9.6), pz(23.5), 2.2, 12.0);
+  // Tray ceiling perimeter warm LED cove
+  addBox(groundFloorGroup, ft(20), 0.03, 0.04, px(18), ft(10.75), pz(17.2), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, ft(20), 0.03, 0.04, px(18), ft(10.75), pz(29.8), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.04, 0.03, ft(12.6), px(8), ft(10.75), pz(23.5), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.04, 0.03, ft(12.6), px(28), ft(10.75), pz(23.5), mats.ledWarm, { castShadow: false });
+  // Dual-Ring LED Chandelier over Living Zone
+  const hallCh = new THREE.Group();
+  hallCh.position.set(px(16.5), ft(9.0), pz(23.5));
+  groundFloorGroup.add(hallCh);
+  hallCh.add(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, ft(2.0), 8), mats.blackMetal).translateY(ft(1.0)));
+  hallCh.add(new THREE.Mesh(new THREE.TorusGeometry(ft(2.2), 0.024, 12, 42), mats.ledBright).rotateX(Math.PI / 2));
+  hallCh.add(new THREE.Mesh(new THREE.TorusGeometry(ft(1.5), 0.02, 12, 36), mats.ledBright).rotateX(Math.PI / 2).translateY(-0.18));
+
+  // L-Sofa, Rug, Marble Coffee Table & Framed Mountain Art
   addBox(groundFloorGroup, ft(11.5), 0.02, ft(8.5), px(16.5), 0.01, pz(23.5), mats.rug, { castShadow: false });
-  addBox(groundFloorGroup, ft(9.5), ft(1.3), ft(3.0), px(16.5), ft(0.65), pz(19.0), mats.creamFabric, { rounded: true, collide: true });
-  addBox(groundFloorGroup, ft(3.0), ft(1.3), ft(7.5), px(11.2), ft(0.65), pz(22.5), mats.creamFabric, { rounded: true, collide: true });
-  addBox(groundFloorGroup, ft(4.2), ft(1.1), ft(2.6), px(16.5), ft(0.55), pz(23.8), mats.featureMarble, { rounded: true }); // Coffee table
-  addBox(groundFloorGroup, ft(9.0), ft(1.0), ft(1.4), px(19.0), ft(0.5), pz(30.0), mats.walnutWood); // Hall TV console
-  addBox(groundFloorGroup, ft(5.5), ft(3.1), 0.06, px(19.0), ft(4.8), pz(30.55), mats.tvScreen);
+  addBox(groundFloorGroup, ft(9.5), ft(1.3), ft(3.0), px(16.5), ft(0.65), pz(28.5), mats.creamFabric, { rounded: true, collide: true });
+  addBox(groundFloorGroup, ft(3.0), ft(1.3), ft(7.5), px(11.2), ft(0.65), pz(24.8), mats.creamFabric, { rounded: true, collide: true });
+  addBox(groundFloorGroup, ft(4.2), ft(1.1), ft(2.6), px(16.5), ft(0.55), pz(24.2), mats.featureMarble, { rounded: true });
+  addBox(groundFloorGroup, ft(4.2), ft(2.8), 0.03, px(16.5), ft(5.6), pz(30.55), mats.artMountain);
 
-  // STAIRCASE (X: 29.5..35.5, Z: 17..28 — clear of Bed 2 door at X=27.5, Z=13 & Dining arch at X=26.8, Z=31!)
-  buildDogLegStaircase();
+  // TV Feature Wall on Z=16.4' (X: 16.5..25.5, backing onto Bathroom — View 2!)
+  addBox(groundFloorGroup, ft(5.6), ft(9.6), 0.05, px(21.0), ft(4.8), pz(16.42), mats.featureMarble);
+  addBox(groundFloorGroup, ft(1.8), ft(9.6), 0.05, px(17.2), ft(4.8), pz(16.42), mats.walnutSlat);
+  addBox(groundFloorGroup, ft(1.8), ft(9.6), 0.05, px(24.8), ft(4.8), pz(16.42), mats.walnutSlat);
+  addBox(groundFloorGroup, 0.03, ft(9.2), 0.03, px(18.15), ft(4.8), pz(16.46), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, 0.03, ft(9.2), 0.03, px(23.85), ft(4.8), pz(16.46), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, ft(9.2), ft(1.0), ft(1.4), px(21.0), ft(1.5), pz(17.0), mats.charcoalMatte);
+  addBox(groundFloorGroup, ft(9.0), 0.02, 0.04, px(21.0), ft(0.98), pz(17.0), mats.ledWarm, { castShadow: false });
+  addBox(groundFloorGroup, ft(5.6), ft(3.1), 0.06, px(21.0), ft(5.2), pz(16.52), mats.tvScreen);
+  addPlant(groundFloorGroup, px(25.8), 0, pz(17.4), 0.9);
+
+  // STRAIGHT STAIRCASE ON BLUE (RIGHT) SIDE + UNDER-STAIR PEBBLE GARDEN (Image A View 1 & View 4!)
+  buildStraightHallStaircase();
 
   // CAR PARKING (X: 0..12, Z: 31..42) — Image 7
   addLight(groundFloorGroup, px(6), ft(9.8), pz(36.5), 1.6, 8.5);
@@ -749,16 +798,16 @@ export function buildHouse36x42(): House36x42BuildResult {
   // ========================
   // 5. FIRST FLOOR (1 BEDROOM 17x16 + OPEN TERRACE) — Image 9 & Image 10
   // ========================
-  // FF Slabs leaving Stairwell Opening (X: 29.5..35.5, Z: 17..28) open!
-  addBox(firstFloorGroup, ft(29.5), ft(SLAB_T_FT), ft(42.4), px(14.75), FF_Y - ft(SLAB_T_FT / 2), pz(21), mats.terraceTile, { collide: true, castShadow: false });
-  addBox(firstFloorGroup, ft(6.9), ft(SLAB_T_FT), ft(17.2), px(32.75), FF_Y - ft(SLAB_T_FT / 2), pz(8.4), mats.terraceTile, { collide: true, castShadow: false });
-  addBox(firstFloorGroup, ft(6.9), ft(SLAB_T_FT), ft(14.4), px(32.75), FF_Y - ft(SLAB_T_FT / 2), pz(35.0), mats.terraceTile, { collide: true, castShadow: false });
+  // FF Slabs leaving Straight Stairwell Opening (X: 30.6..35.8, Z: 16.5..29.5) open!
+  addBox(firstFloorGroup, ft(30.6), ft(SLAB_T_FT), ft(42.4), px(15.3), FF_Y - ft(SLAB_T_FT / 2), pz(21), mats.terraceTile, { collide: true, castShadow: false });
+  addBox(firstFloorGroup, ft(5.8), ft(SLAB_T_FT), ft(16.7), px(33.3), FF_Y - ft(SLAB_T_FT / 2), pz(8.15), mats.terraceTile, { collide: true, castShadow: false });
+  addBox(firstFloorGroup, ft(5.8), ft(SLAB_T_FT), ft(12.9), px(33.3), FF_Y - ft(SLAB_T_FT / 2), pz(35.75), mats.terraceTile, { collide: true, castShadow: false });
 
-  // Stairwell guard railing on First Floor around X: 29.5..35.5, Z: 17..28
-  addBox(firstFloorGroup, 0.04, ft(3.2), ft(11.0), px(29.4), FF_Y + ft(1.6), pz(22.5), mats.glass, { castShadow: false });
-  addBox(firstFloorGroup, 0.06, 0.06, ft(11.0), px(29.4), FF_Y + ft(3.25), pz(22.5), mats.blackMetal, { collide: true });
-  addBox(firstFloorGroup, ft(6.2), ft(3.2), 0.04, px(32.5), FF_Y + ft(1.6), pz(28.0), mats.glass, { castShadow: false });
-  addBox(firstFloorGroup, ft(6.2), 0.06, 0.06, px(32.5), FF_Y + ft(3.25), pz(28.0), mats.blackMetal, { collide: true });
+  // Stairwell guard railing on First Floor around X: 30.6..35.8, Z: 16.5..29.5
+  addBox(firstFloorGroup, 0.04, ft(3.2), ft(13.0), px(30.5), FF_Y + ft(1.6), pz(23.0), mats.glass, { castShadow: false });
+  addBox(firstFloorGroup, 0.06, 0.06, ft(13.0), px(30.5), FF_Y + ft(3.25), pz(23.0), mats.blackMetal, { collide: true });
+  addBox(firstFloorGroup, ft(5.4), ft(3.2), 0.04, px(33.2), FF_Y + ft(1.6), pz(29.5), mats.glass, { castShadow: false });
+  addBox(firstFloorGroup, ft(5.4), 0.06, 0.06, px(33.2), FF_Y + ft(3.25), pz(29.5), mats.blackMetal, { collide: true });
 
   // First Floor Bedroom (X: 0..17, Z: 0..16 — aligned directly over GF Master Bedroom!)
   const ffWalls = wallGroups.wall_ff_walls;
@@ -814,66 +863,49 @@ export function buildHouse36x42(): House36x42BuildResult {
   // ========================
   buildOrientationAndDimensions();
 
-  function buildDogLegStaircase() {
-    // Flight 1: X=30.9' (width 2.8'), Z=27.5' -> 20.5' (9 risers up to 5'-10")
-    // Landing: X=29.5'..35.5', Z=17.0'..20.5' (y = 5'-10")
-    // Flight 2: X=34.1' (width 2.8'), Z=20.5' -> 27.5' (9 risers up to FF_Y = 11'-9")
-    const midY = FF_Y / 2;
-    const f1Steps = 9;
-    const f2Steps = 9;
-    const zStart = pz(27.5);
-    const zMid = pz(20.5);
-    const run1 = Math.abs(zMid - zStart);
+  function buildStraightHallStaircase() {
+    // Straight single-flight staircase on BLUE (Right) side (X: 30.8'..35.4') rising from Z=29.5' (GF) North to Z=16.8' (FF_Y)!
+    const steps = 16;
+    const zStart = pz(29.5);
+    const zEnd = pz(16.8);
+    const run = Math.abs(zEnd - zStart);
+    const stepD = run / steps;
 
-    for (let i = 0; i < f1Steps; i++) {
-      const sz = zStart - ((i + 0.5) / f1Steps) * run1;
-      const sy = ((i + 1) / f1Steps) * midY;
-      addBox(groundFloorGroup, ft(2.7), 0.08, run1 / f1Steps + 0.03, px(30.9), sy - 0.04, sz, mats.featureMarble, { rounded: true });
-      addBox(groundFloorGroup, ft(2.5), 0.02, 0.025, px(30.9), sy - 0.085, sz + run1 / f1Steps / 2, mats.ledWarm, { castShadow: false });
-    }
-    // Intermediate Landing
-    addBox(groundFloorGroup, ft(6.0), 0.14, ft(3.5), px(32.5), midY - 0.07, pz(18.75), mats.featureMarble, { collide: false });
-
-    for (let i = 0; i < f2Steps; i++) {
-      const sz = zMid + ((i + 0.5) / f2Steps) * run1;
-      const sy = midY + ((i + 1) / f2Steps) * (FF_Y - midY);
-      addBox(groundFloorGroup, ft(2.7), 0.08, run1 / f2Steps + 0.03, px(34.1), sy - 0.04, sz, mats.featureMarble, { rounded: true });
-      addBox(groundFloorGroup, ft(2.5), 0.02, 0.025, px(34.1), sy - 0.085, sz - run1 / f2Steps / 2, mats.ledWarm, { castShadow: false });
+    for (let i = 0; i < steps; i++) {
+      const sz = zStart - (i + 0.5) * stepD;
+      const sy = ((i + 1) / steps) * FF_Y;
+      addBox(groundFloorGroup, ft(4.5), 0.08, stepD + 0.03, px(33.1), sy - 0.04, sz, mats.featureMarble, { rounded: true });
+      addBox(groundFloorGroup, ft(4.3), 0.022, 0.025, px(33.1), sy - 0.085, sz + stepD / 2, mats.ledWarm, { castShadow: false });
     }
 
-    // Center & Side Handrails
-    addBox(groundFloorGroup, 0.04, 0.9, run1, px(29.5), midY / 2 + 0.45, (zStart + zMid) / 2, mats.glass, { castShadow: false });
-    addBox(groundFloorGroup, 0.06, 0.05, run1, px(29.5), midY / 2 + 0.9, (zStart + zMid) / 2, mats.blackMetal);
+    // Sloped glass & black metal handrail along West side of stairs (X=30.8')
+    const slopeLen = Math.hypot(run, FF_Y);
+    const slopeAng = Math.atan2(FF_Y, run);
+    const railGroup = new THREE.Group();
+    railGroup.position.set(px(30.8), FF_Y / 2, (zStart + zEnd) / 2);
+    railGroup.rotation.x = slopeAng;
+    groundFloorGroup.add(railGroup);
+    addBox(railGroup, 0.03, 0.95, slopeLen, 0, 0.52, 0, mats.glass, { castShadow: false });
+    addBox(railGroup, 0.05, 0.05, slopeLen + 0.1, 0, 1.0, 0, mats.blackMetal);
 
-    // Register smooth walkable stair ramps for FPS walkthrough!
+    // Walnut slat vertical accent flanking stair start & end
+    addBox(groundFloorGroup, 0.05, ft(10.5), ft(1.4), px(30.7), ft(5.25), pz(17.0), mats.walnutSlat);
+
+    // Illuminated White-Pebble Planter Bed directly under the upper staircase (Image A View 1 & View 4!)
+    addBox(groundFloorGroup, ft(4.4), ft(0.75), ft(6.2), px(33.1), ft(0.375), pz(20.0), mats.charcoalMatte, { collide: true });
+    addBox(groundFloorGroup, ft(4.1), 0.04, ft(5.9), px(33.1), ft(0.76), pz(20.0), mats.quartz, { castShadow: false });
+    addBox(groundFloorGroup, ft(4.3), 0.02, 0.03, px(33.1), 0.04, pz(23.1), mats.ledWarm, { castShadow: false });
+    [18.2, 20.0, 21.8].forEach((pzFt) => addPlant(groundFloorGroup, px(33.1), ft(0.78), pz(pzFt), 0.72));
+
+    // Register walkable straight stair ramp for FPS!
     stairRamps.push({
-      minX: px(29.5),
-      maxX: px(32.3),
-      minZ: pz(17.0),
-      maxZ: pz(27.8),
-      zStart: pz(27.5),
-      zEnd: pz(20.5),
+      minX: px(30.8),
+      maxX: px(35.5),
+      minZ: pz(16.5),
+      maxZ: pz(29.8),
+      zStart: pz(29.5),
+      zEnd: pz(16.8),
       yStart: GF_Y,
-      yEnd: midY
-    });
-    stairRamps.push({
-      minX: px(32.5),
-      maxX: px(35.6),
-      minZ: pz(17.0),
-      maxZ: pz(20.5),
-      zStart: pz(20.5),
-      zEnd: pz(17.0),
-      yStart: midY,
-      yEnd: midY
-    });
-    stairRamps.push({
-      minX: px(32.7),
-      maxX: px(35.6),
-      minZ: pz(20.5),
-      maxZ: pz(28.0),
-      zStart: pz(20.5),
-      zEnd: pz(27.5),
-      yStart: midY,
       yEnd: FF_Y
     });
   }
