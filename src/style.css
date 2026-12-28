@@ -1262,9 +1262,10 @@ body:not(.viewer-active) #app {
 }
 
 .jn-container {
-  max-width: 1220px;
+  width: 100%;
+  max-width: 1520px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 32px;
 }
 
 .jn-navbar {
@@ -1419,7 +1420,7 @@ body:not(.viewer-active) #app {
 /* HERO */
 .jn-hero {
   position: relative;
-  min-height: 520px;
+  min-height: 580px;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -1436,7 +1437,7 @@ body:not(.viewer-active) #app {
   position: absolute;
   top: 0;
   right: 0;
-  width: 72%;
+  width: 68%;
   height: 100%;
   object-fit: cover;
   object-position: center;
@@ -1446,8 +1447,8 @@ body:not(.viewer-active) #app {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #0b0e13 0%, #0b0e13 28%, rgba(11, 14, 19, 0.86) 46%, rgba(11, 14, 19, 0.22) 76%, rgba(11, 14, 19, 0.35) 100%),
-    linear-gradient(180deg, rgba(11, 14, 19, 0.25) 0%, rgba(11, 14, 19, 0.85) 100%);
+    linear-gradient(90deg, #0b0e13 0%, #0b0e13 24%, rgba(11, 14, 19, 0.88) 40%, rgba(11, 14, 19, 0.28) 64%, rgba(11, 14, 19, 0.14) 100%),
+    linear-gradient(180deg, rgba(11, 14, 19, 0.2) 0%, rgba(11, 14, 19, 0.82) 100%);
 }
 
 .jn-hero-content {
