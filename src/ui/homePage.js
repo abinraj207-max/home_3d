@@ -38,39 +38,6 @@ export function mountHomePage(container, { models, onSelectModel }) {
     }
   ];
 
-  const projects = [
-    { city: 'Kanyakumari', title: 'Modern Tropical Residence', spec: "36' × 42' · G+1 Villa", image: './images/hero-villa.jpg', pos: 'center center' },
-    { city: 'Nagercoil', title: 'Cantilevered Contemporary Villa', spec: "40' × 50' · Turnkey Build", image: './images/villa-contemporary.jpg', pos: 'center center' },
-    { city: 'Ooty', title: 'Timber & Stone Hill Duplex', spec: "30' × 40' · Slope-Roof", image: './images/villa-duplex.jpg', pos: 'center center' },
-    { city: 'Kumbakonam', title: 'Sun-Shaded Courtyard Residence', spec: "38' × 45' · Heritage Modern", image: './images/hero-villa.jpg', pos: 'right center' }
-  ];
-
-  const testimonials = [
-    {
-      quote:
-        '“JN Builders turned our dream home into reality. The design, quality and support throughout the project were excellent.”',
-      name: 'Arun Prakash',
-      role: 'Homeowner, Nagercoil',
-      initials: 'AP'
-    },
-    {
-      quote:
-        '“Previewing our 36×42 house in 3D before starting foundation work saved weeks of revisions. Delivered right on schedule.”',
-      name: 'Meenakshi Sundaram',
-      role: 'Homeowner, Kanyakumari',
-      initials: 'MS'
-    },
-    {
-      quote:
-        '“Transparent engineering estimates, crisp sun-shading details for Tamil Nadu heat, and neat turnkey finishing.”',
-      name: 'Karthikeyan R.',
-      role: 'Villa Owner, Tirunelveli',
-      initials: 'KR'
-    }
-  ];
-
-  let testimonialIdx = 0;
-
   const page = document.createElement('div');
   page.className = 'jn-site';
 
@@ -87,7 +54,6 @@ export function mountHomePage(container, { models, onSelectModel }) {
           <a href="#top" class="jn-nav-link active">Home</a>
           <a href="#jn-models" class="jn-nav-link">House Models</a>
           <a href="#jn-services" class="jn-nav-link">Our Services</a>
-          <a href="#jn-projects" class="jn-nav-link">Projects</a>
           <a href="#jn-about" class="jn-nav-link">About</a>
           <a href="#jn-contact" class="jn-nav-link">Contact</a>
         </nav>
@@ -99,7 +65,6 @@ export function mountHomePage(container, { models, onSelectModel }) {
             </svg>
             +91 93857 63586
           </a>
-          <button type="button" class="jn-lime-btn" data-open-quote>Get a Quote →</button>
         </div>
       </div>
     </header>
@@ -330,44 +295,11 @@ export function mountHomePage(container, { models, onSelectModel }) {
               <p>Tell us your land size, requirements and budget. Our team will help you choose the best model and provide a custom quote.</p>
             </div>
           </div>
-          <button type="button" class="jn-lime-btn jn-lime-btn-lg jn-cta-btn" data-open-quote>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            Book a Consultation →
-          </button>
         </div>
       </div>
     </section>
 
-    <!-- RECENT COMPLETED PROJECTS (4-COLUMN) -->
-    <section class="jn-section" id="jn-projects">
-      <div class="jn-container">
-        <div class="jn-section-head">
-          <div>
-            <span class="jn-section-eyebrow">OUR PROJECTS</span>
-            <h2>Recent Completed Projects</h2>
-          </div>
-          <button type="button" class="jn-link-arrow" data-open-quote>View All Projects →</button>
-        </div>
-
-        <div class="jn-projects-grid">
-          ${projects
-            .map(
-              (p, idx) => `
-            <article class="jn-project-card" data-project-idx="${idx}">
-              <img src="${p.image}" alt="${p.title} in ${p.city}" style="object-position:${p.pos};" />
-              <div class="jn-project-scrim"></div>
-              <span class="jn-project-pin">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                ${p.city}
-              </span>
-            </article>`
-            )
-            .join('')}
-        </div>
-      </div>
-    </section>
-
-    <!-- ABOUT JN BUILDERS + TESTIMONIAL SPLIT -->
+    <!-- ABOUT JN BUILDERS -->
     <section class="jn-section" id="jn-about">
       <div class="jn-container">
         <div class="jn-about-grid">
@@ -383,39 +315,6 @@ export function mountHomePage(container, { models, onSelectModel }) {
               <p>
                 We are a design-build company dedicated to creating modern, functional and long-lasting homes. With a customer-first approach, we deliver complete building solutions from planning to handover.
               </p>
-
-              <div class="jn-about-stats">
-                <div class="jn-stat-cell">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9be642" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="13" y2="12"/></svg>
-                  <div><strong>10+</strong><span>Years</span></div>
-                </div>
-                <div class="jn-stat-cell">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9be642" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-                  <div><strong>150+</strong><span>Projects</span></div>
-                </div>
-                <div class="jn-stat-cell">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9be642" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                  <div><strong>50+</strong><span>Team Members</span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="jn-testimonial-card">
-            <div class="jn-quote-mark">“</div>
-            <p class="jn-testimonial-text" id="jn-test-quote">${testimonials[0].quote}</p>
-            <div class="jn-testimonial-footer">
-              <div class="jn-client-info">
-                <div class="jn-client-avatar" id="jn-test-avatar">${testimonials[0].initials}</div>
-                <div>
-                  <strong id="jn-test-name">${testimonials[0].name}</strong>
-                  <span id="jn-test-role">${testimonials[0].role}</span>
-                </div>
-              </div>
-              <div class="jn-test-nav">
-                <button type="button" class="jn-test-arrow" id="jn-test-prev" aria-label="Previous review">‹</button>
-                <button type="button" class="jn-test-arrow" id="jn-test-next" aria-label="Next review">›</button>
-              </div>
             </div>
           </div>
         </div>
@@ -441,11 +340,6 @@ export function mountHomePage(container, { models, onSelectModel }) {
             </span>
             <div><span>WhatsApp</span><strong>+91 93857 63586</strong></div>
           </a>
-
-          <button type="button" class="jn-lime-btn jn-lime-btn-lg" data-open-quote>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/></svg>
-            Get in Touch →
-          </button>
         </div>
       </div>
     </section>
@@ -475,7 +369,6 @@ export function mountHomePage(container, { models, onSelectModel }) {
             <a href="#top">Home</a>
             <a href="#jn-models">House Models</a>
             <a href="#jn-services">Our Services</a>
-            <a href="#jn-projects">Projects</a>
             <a href="#jn-about">About</a>
             <a href="#jn-contact">Contact</a>
           </div>
@@ -490,21 +383,7 @@ export function mountHomePage(container, { models, onSelectModel }) {
           </div>
 
           <div class="jn-footer-col">
-            <h4>Stay Connected</h4>
-            <div class="jn-social-row">
-              <a href="#jn-contact" class="jn-social-btn" aria-label="Instagram" data-open-quote>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
-              </a>
-              <a href="#jn-contact" class="jn-social-btn" aria-label="YouTube" data-open-quote>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 16 12 10 15 10 9"/></svg>
-              </a>
-              <a href="#jn-contact" class="jn-social-btn" aria-label="Facebook" data-open-quote>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-              </a>
-              <a href="#jn-contact" class="jn-social-btn" aria-label="LinkedIn" data-open-quote>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-              </a>
-            </div>
+            <h4>Location</h4>
             <p class="jn-footer-loc">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
               Kanyakumari, Tamil Nadu – 629001
@@ -658,28 +537,6 @@ export function mountHomePage(container, { models, onSelectModel }) {
       if (m.interactive3D) onSelectModel?.(activeModel.id);
       else openDetailsModal(idx);
     });
-  });
-
-  page.querySelectorAll('.jn-project-card').forEach((card) => {
-    const idx = Number(card.getAttribute('data-project-idx') || 0);
-    const p = projects[idx];
-    card.addEventListener('click', () => openQuoteModal(`Similar Project in ${p.city} (${p.spec})`));
-  });
-
-  const renderTestimonial = () => {
-    const t = testimonials[testimonialIdx];
-    page.querySelector('#jn-test-quote').textContent = t.quote;
-    page.querySelector('#jn-test-avatar').textContent = t.initials;
-    page.querySelector('#jn-test-name').textContent = t.name;
-    page.querySelector('#jn-test-role').textContent = t.role;
-  };
-  page.querySelector('#jn-test-prev')?.addEventListener('click', () => {
-    testimonialIdx = (testimonialIdx - 1 + testimonials.length) % testimonials.length;
-    renderTestimonial();
-  });
-  page.querySelector('#jn-test-next')?.addEventListener('click', () => {
-    testimonialIdx = (testimonialIdx + 1) % testimonials.length;
-    renderTestimonial();
   });
 
   return {

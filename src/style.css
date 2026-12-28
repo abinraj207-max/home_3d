@@ -2195,15 +2195,19 @@ body:not(.viewer-active) #app {
 /* ABOUT & TESTIMONIAL SPLIT */
 .jn-about-grid {
   display: grid;
-  grid-template-columns: 1.55fr 1fr;
+  grid-template-columns: 1fr;
   gap: 24px;
   align-items: stretch;
 }
 
 .jn-about-left {
+  background: var(--jn-surface);
+  border: 1px solid var(--jn-border);
+  border-radius: 18px;
+  padding: 20px 26px;
   display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 24px;
+  grid-template-columns: 320px 1fr;
+  gap: 28px;
   align-items: center;
 }
 
