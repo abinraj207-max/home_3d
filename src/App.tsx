@@ -1,7 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { HOUSE_MODELS } from './models/catalog.js';
 import { mountHomePage } from './ui/homePage.js';
-import { ArchStudioViewer } from './arch36x42/ArchStudioViewer';
+
+const ArchStudioViewer = lazy(() =>
+  import('./arch36x42/ArchStudioViewer').then((m) => ({ default: m.ArchStudioViewer }))
+);
+
+export function prefetchStudio() {
+  void import('./arch36x42/ArchStudioViewer');
+}
 
 type RouteState = { kind: 'catalog' } | { kind: 'arch36x42' };
 
@@ -42,13 +49,25 @@ export const App: React.FC = () => {
     if (!host) return;
     const page = mountHomePage(host, {
       models: HOUSE_MODELS,
-      onSelectModel: () => goModel1()
+      onSelectModel: () => goModel1(),
+      onPrefetchStudio: prefetchStudio
     });
     return () => page.dispose();
   }, [route]);
 
   if (route.kind === 'arch36x42') {
-    return <ArchStudioViewer onBackToCatalog={goCatalog} />;
+    return (
+      <Suspense
+        fallback={
+          <div className="jn-studio-loader">
+            <div className="jn-loader-spinner" />
+            <p>Loading 3D Architectural Studio…</p>
+          </div>
+        }
+      >
+        <ArchStudioViewer onBackToCatalog={goCatalog} />
+      </Suspense>
+    );
   }
 
   return <div ref={hostRef} className="legacy-host" />;

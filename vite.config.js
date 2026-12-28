@@ -47,8 +47,15 @@ export default defineConfig({
   base: './',
   plugins: [rootPagesSyncPlugin(), react()],
   build: {
+    chunkSizeWarningLimit: 650,
     rollupOptions: {
-      input: 'entry.html'
+      input: 'entry.html',
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'three-vendor': ['three']
+        }
+      }
     }
   },
   server: {

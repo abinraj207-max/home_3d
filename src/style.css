@@ -2714,3 +2714,115 @@ body:not(.viewer-active) #app {
     page-break-after: always;
   }
 }
+
+/* ========================
+   WEBSITE ANIMATIONS & 3D LOADER
+   ======================== */
+@keyframes jnFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes jnHeroZoom {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes jnSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.jn-hero-img {
+  animation: jnHeroZoom 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.jn-hero-anim {
+  opacity: 0;
+  animation: jnFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) forwards;
+}
+
+.jn-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+
+.jn-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.jn-service-tile svg {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jn-service-tile:hover svg {
+  transform: translateY(-4px) scale(1.08);
+}
+
+.jn-lime-btn {
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.2s ease;
+}
+
+.jn-lime-btn:hover {
+  box-shadow: 0 8px 22px rgba(155, 230, 66, 0.28);
+}
+
+.jn-modal {
+  animation: jnFadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.jn-studio-loader {
+  width: 100%;
+  height: 100vh;
+  background: #0b0e13;
+  color: #f4f7fb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 14px;
+}
+
+.jn-loader-spinner {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid rgba(155, 230, 66, 0.2);
+  border-top-color: #9be642;
+  animation: jnSpin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jn-hero-img,
+  .jn-hero-anim,
+  .jn-modal,
+  .jn-loader-spinner {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .jn-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

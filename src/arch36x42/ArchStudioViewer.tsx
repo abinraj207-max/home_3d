@@ -54,6 +54,7 @@ interface ArchStudioViewerProps {
 export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCatalog }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const houseRef = useRef<House36x42BuildResult | null>(null);
+  const pausedRef = useRef(false);
 
   const [navMode, setNavMode] = useState<'orbit' | 'fps'>('orbit');
   const [autoRotate, setAutoRotate] = useState(false);
@@ -83,6 +84,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     walkStairs: () => void;
     setTouchMove: (x: number, y: number) => void;
     toggleDoor: () => void;
+    refreshShadows: () => void;
   } | null>(null);
 
   useEffect(() => {
@@ -91,9 +93,11 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     container.appendChild(renderer.domElement);
@@ -105,14 +109,14 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.48;
+    scene.environmentIntensity = 0.56;
 
     const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 140);
     camera.position.set(10.5, 6.8, 16.5);
 
     const orbit = new OrbitControls(camera, renderer.domElement);
     orbit.enableDamping = true;
-    orbit.dampingFactor = 0.07;
+    orbit.dampingFactor = 0.08;
     orbit.maxPolarAngle = Math.PI * 0.495;
     orbit.minDistance = 0.45;
     orbit.maxDistance = 64;
@@ -121,16 +125,22 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
 
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.4, 0.88);
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(Math.max(256, Math.floor(window.innerWidth / 2)), Math.max(256, Math.floor(window.innerHeight / 2))),
+      0.2,
+      0.38,
+      0.9
+    );
     composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
 
-    const hemi = new THREE.HemisphereLight(0xb2ccff, 0x3b2f24, 0.65);
+    const hemi = new THREE.HemisphereLight(0xb2ccff, 0x3b2f24, 0.78);
     scene.add(hemi);
     const sun = new THREE.DirectionalLight(0xffcf99, 1.45);
     sun.position.set(14, 17, 15);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    const shadowSize = (navigator.hardwareConcurrency || 4) <= 4 || window.innerWidth < 800 ? 1024 : 1536;
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
     sun.shadow.camera.near = 2;
     sun.shadow.camera.far = 52;
     sun.shadow.camera.left = -18;
@@ -143,6 +153,12 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     const house = buildHouse36x42();
     houseRef.current = house;
     scene.add(house.rootGroup);
+
+    // Pre-compile scene shaders smoothly on initial frame & mark shadows dirty on geometry changes
+    let shadowRefreshFrames = 2;
+    const refreshShadows = () => {
+      shadowRefreshFrames = 2;
+    };
 
     // FPS State
     let curNavMode: 'orbit' | 'fps' = 'orbit';
@@ -223,6 +239,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
       if (localHoveredDoor) {
         localHoveredDoor.toggle();
         setHoveredDoor({ ...localHoveredDoor });
+        refreshShadows();
       }
     }
 
@@ -274,9 +291,11 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         sun.position.set(14, 15, 14);
         bloomPass.strength = 0.22;
       }
+      refreshShadows();
     }
 
     function applyViewMode(v: ViewMode) {
+      refreshShadows();
       setViewMode(v);
       explodedTarget = v === 'exploded' ? 1 : 0;
       spreadTarget = v === 'all_floors_top' ? 1 : 0;
@@ -457,6 +476,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     }
 
     function focusRoom(r: RoomSpec) {
+      refreshShadows();
       explodedTarget = 0;
       spreadTarget = 0;
       house.exteriorGroup.visible = true;
@@ -491,6 +511,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     }
 
     function focusInteriorView(r: RoomSpec, iv: InteriorViewCam) {
+      refreshShadows();
       explodedTarget = 0;
       spreadTarget = 0;
       house.exteriorGroup.visible = true;
@@ -516,6 +537,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     }
 
     function walkStairs() {
+      refreshShadows();
       explodedTarget = 0;
       spreadTarget = 0;
       house.exteriorGroup.visible = true;
@@ -552,7 +574,8 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         touchMove.x = x;
         touchMove.y = y;
       },
-      toggleDoor
+      toggleDoor,
+      refreshShadows
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -602,18 +625,34 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
       }
     };
 
+    let isOrbitDragging = false;
+    let pendingRayNdc: { x: number; y: number } | null = null;
+    let lastRayTime = 0;
+    let lastHudSyncTime = 0;
+    let lastRoomText = 'Exterior Front (GREEN)';
+    let lastElevText = "6'-6\"";
+
+    const onOrbitStart = () => {
+      isOrbitDragging = true;
+    };
+    const onOrbitEnd = () => {
+      isOrbitDragging = false;
+    };
+    orbit.addEventListener('start', onOrbitStart);
+    orbit.addEventListener('end', onOrbitEnd);
+
     const onMouseMove = (e: MouseEvent) => {
       if (curNavMode === 'fps') {
         if (document.pointerLockElement === renderer.domElement || dragLook) {
           yaw -= e.movementX * 0.0022;
           pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0022, -Math.PI * 0.46, Math.PI * 0.46);
         }
-      } else {
+      } else if (!isOrbitDragging) {
         const rect = renderer.domElement.getBoundingClientRect();
-        updateDoorRay({
+        pendingRayNdc = {
           x: ((e.clientX - rect.left) / rect.width) * 2 - 1,
           y: -((e.clientY - rect.top) / rect.height) * 2 + 1
-        });
+        };
       }
     };
 
@@ -622,40 +661,55 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
       composer.setSize(window.innerWidth, window.innerHeight);
+      bloomPass.resolution.set(Math.max(256, Math.floor(window.innerWidth / 2)), Math.max(256, Math.floor(window.innerHeight / 2)));
     };
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     renderer.domElement.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mouseup', onMouseUp);
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('resize', onResize);
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
 
     const clock = new THREE.Clock();
     let rafId = 0;
 
-    const animate = () => {
+    const animate = (now = 0) => {
       rafId = requestAnimationFrame(animate);
+      if (document.hidden || pausedRef.current) {
+        clock.getDelta();
+        return;
+      }
+
       const dt = Math.min(clock.getDelta(), 0.05);
 
       house.doors.forEach((d) => d.update(dt));
+      const wasExploding = Math.abs(explodedTarget - explodedProgress) > 0.001 || Math.abs(spreadTarget - spreadProgress) > 0.001;
       explodedProgress += (explodedTarget - explodedProgress) * Math.min(1, dt * 6);
       spreadProgress += (spreadTarget - spreadProgress) * Math.min(1, dt * 6);
-      house.foundationGroup.position.set(spreadProgress * -8.2, spreadProgress * 1.65, spreadProgress * -7.4);
-      house.groundFloorGroup.position.set(spreadProgress * 8.2, explodedProgress * 2.2, spreadProgress * -7.4);
-      house.firstFloorGroup.position.set(
-        spreadProgress * -8.2,
-        explodedProgress * 4.2 - spreadProgress * FF_Y,
-        spreadProgress * 7.4
-      );
-      house.roofGroup.position.set(
-        spreadProgress * 8.2,
-        explodedProgress * 6.2 - spreadProgress * ROOF_Y,
-        spreadProgress * 7.4
-      );
+      if (wasExploding) {
+        house.foundationGroup.position.set(spreadProgress * -8.2, spreadProgress * 1.65, spreadProgress * -7.4);
+        house.groundFloorGroup.position.set(spreadProgress * 8.2, explodedProgress * 2.2, spreadProgress * -7.4);
+        house.firstFloorGroup.position.set(
+          spreadProgress * -8.2,
+          explodedProgress * 4.2 - spreadProgress * FF_Y,
+          spreadProgress * 7.4
+        );
+        house.roofGroup.position.set(
+          spreadProgress * 8.2,
+          explodedProgress * 6.2 - spreadProgress * ROOF_Y,
+          spreadProgress * 7.4
+        );
+        shadowRefreshFrames = 1;
+      }
 
       if (curNavMode === 'orbit') {
         orbit.update();
+        if (pendingRayNdc && !isOrbitDragging && now - lastRayTime > 110) {
+          lastRayTime = now;
+          updateDoorRay(pendingRayNdc);
+          pendingRayNdc = null;
+        }
       } else {
         let mf = touchMove.y;
         let mr = touchMove.x;
@@ -691,11 +745,30 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
           fpsFeetPos.y += (gy - fpsFeetPos.y) * Math.min(1, dt * 16);
         }
         applyFpsCam();
-        updateDoorRay({ x: 0, y: 0 });
+        if (now - lastRayTime > 110) {
+          lastRayTime = now;
+          updateDoorRay({ x: 0, y: 0 });
+        }
       }
 
-      setCurrentRoomLabel(detectRoomLabel(camera.position));
-      setCameraElevationFt(formatFtIn(Math.max(0, camera.position.y)));
+      if (now - lastHudSyncTime > 140) {
+        lastHudSyncTime = now;
+        const nextRoom = detectRoomLabel(camera.position);
+        if (nextRoom !== lastRoomText) {
+          lastRoomText = nextRoom;
+          setCurrentRoomLabel(nextRoom);
+        }
+        const nextElev = formatFtIn(Math.max(0, camera.position.y));
+        if (nextElev !== lastElevText) {
+          lastElevText = nextElev;
+          setCameraElevationFt(nextElev);
+        }
+      }
+
+      if (shadowRefreshFrames > 0) {
+        renderer.shadowMap.needsUpdate = true;
+        shadowRefreshFrames--;
+      }
       composer.render();
     };
     animate();
@@ -703,6 +776,8 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     return () => {
       cancelAnimationFrame(rafId);
       if (document.pointerLockElement === renderer.domElement) document.exitPointerLock?.();
+      orbit.removeEventListener('start', onOrbitStart);
+      orbit.removeEventListener('end', onOrbitEnd);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       renderer.domElement.removeEventListener('mousedown', onMouseDown);
@@ -719,10 +794,15 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     };
   }, []);
 
+  useEffect(() => {
+    pausedRef.current = showBlueprint || showQCModal;
+  }, [showBlueprint, showQCModal]);
+
   // Sync Roof, Markers & Individual Wall Visibility
   useEffect(() => {
     if (!houseRef.current) return;
     houseRef.current.roofGroup.visible = showRoof;
+    apiRef.current?.refreshShadows();
   }, [showRoof]);
 
   useEffect(() => {
@@ -736,6 +816,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
       const grp = houseRef.current?.wallGroups[id];
       if (grp) grp.visible = vis;
     });
+    apiRef.current?.refreshShadows();
   }, [wallVisibility]);
 
   return (

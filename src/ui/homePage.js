@@ -1,4 +1,4 @@
-export function mountHomePage(container, { models, onSelectModel }) {
+export function mountHomePage(container, { models, onSelectModel, onPrefetchStudio }) {
   container.innerHTML = '';
 
   const activeModel = models[0];
@@ -72,27 +72,27 @@ export function mountHomePage(container, { models, onSelectModel }) {
     <!-- HERO SHOWCASE SECTION -->
     <section class="jn-hero" id="top">
       <div class="jn-hero-bg">
-        <img src="./images/hero-villa.jpg" alt="Modern Tropical Home Exterior" class="jn-hero-img" />
+        <img src="./images/hero-villa.jpg" alt="Modern Tropical Home Exterior" class="jn-hero-img" fetchpriority="high" decoding="async" />
         <div class="jn-hero-scrim"></div>
       </div>
 
       <div class="jn-container jn-hero-content">
-        <div class="jn-eyebrow-row">
+        <div class="jn-eyebrow-row jn-hero-anim" style="--d:0ms;">
           <span>BUILD</span><span class="jn-pipe">|</span><span>DESIGN</span><span class="jn-pipe">|</span><span>DELIVER</span>
           <span class="jn-eyebrow-line"></span>
         </div>
 
-        <h1 class="jn-hero-title">
+        <h1 class="jn-hero-title jn-hero-anim" style="--d:80ms;">
           Build Your<br />
           Dream Home<br />
           with <span class="jn-lime-text">JN Builders</span>
         </h1>
 
-        <p class="jn-hero-desc">
+        <p class="jn-hero-desc jn-hero-anim" style="--d:160ms;">
           Modern, durable and customized homes. Explore our ready-to-build house models, view 3D designs and choose the one that fits your land and lifestyle.
         </p>
 
-        <div class="jn-hero-btns">
+        <div class="jn-hero-btns jn-hero-anim" style="--d:230ms;">
           <a href="#jn-models" class="jn-lime-btn jn-lime-btn-lg">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
               <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
@@ -108,7 +108,7 @@ export function mountHomePage(container, { models, onSelectModel }) {
         </div>
 
         <!-- HERO TRUST KPI ROW -->
-        <div class="jn-hero-kpis">
+        <div class="jn-hero-kpis jn-hero-anim" style="--d:310ms;">
           <div class="jn-kpi-item">
             <span class="jn-kpi-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -140,7 +140,7 @@ export function mountHomePage(container, { models, onSelectModel }) {
     <!-- CONTAINED 4-COLUMN FEATURE STRIP -->
     <section class="jn-feature-strip-wrap">
       <div class="jn-container">
-        <div class="jn-strip-card">
+        <div class="jn-strip-card jn-reveal">
           <div class="jn-strip-item" data-launch-3d>
             <div class="jn-strip-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -211,9 +211,9 @@ export function mountHomePage(container, { models, onSelectModel }) {
           ${showcaseModels
             .map(
               (m, idx) => `
-            <article class="jn-model-card-v2" data-model-idx="${idx}">
+            <article class="jn-model-card-v2 jn-reveal" style="--d:${idx * 90}ms;" data-model-idx="${idx}">
               <div class="jn-model-media-v2">
-                <img src="${m.image}" alt="${m.name}" />
+                <img src="${m.image}" alt="${m.name}" loading="lazy" decoding="async" />
                 <span class="jn-model-pill">${m.code}</span>
                 <button type="button" class="jn-fav-btn-v2" aria-label="Favorite model" title="Save to favorites">♡</button>
                 <div class="jn-model-v2-overlay">
@@ -255,23 +255,23 @@ export function mountHomePage(container, { models, onSelectModel }) {
           </div>
 
           <div class="jn-services-grid">
-            <div class="jn-service-tile" data-service="Architectural Design (2D / 3D)">
+            <div class="jn-service-tile jn-reveal" style="--d:0ms;" data-service="Architectural Design (2D / 3D)">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9be642" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
               <span>Architectural Design<br />(2D / 3D)</span>
             </div>
-            <div class="jn-service-tile" data-service="Structural & Construction">
+            <div class="jn-service-tile jn-reveal" style="--d:60ms;" data-service="Structural & Construction">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9be642" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
               <span>Structural &amp;<br />Construction</span>
             </div>
-            <div class="jn-service-tile" data-service="Interior Design">
+            <div class="jn-service-tile jn-reveal" style="--d:120ms;" data-service="Interior Design">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9be642" stroke-width="1.8"><path d="M5 10V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 10h18v7H3z"/><path d="M6 17v3M18 17v3"/></svg>
               <span>Interior<br />Design</span>
             </div>
-            <div class="jn-service-tile" data-service="Landscape & Elevation">
+            <div class="jn-service-tile jn-reveal" style="--d:180ms;" data-service="Landscape & Elevation">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9be642" stroke-width="1.8"><path d="M12 22v-7"/><path d="M12 15a5 5 0 1 0-4.9-6A4 4 0 1 0 7 15h10a3.5 3.5 0 1 0-.4-6.97A5 5 0 0 0 12 15z"/></svg>
               <span>Landscape &amp;<br />Elevation</span>
             </div>
-            <div class="jn-service-tile" data-service="Turnkey Projects">
+            <div class="jn-service-tile jn-reveal" style="--d:240ms;" data-service="Turnkey Projects">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9be642" stroke-width="1.8"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>
               <span>Turnkey<br />Projects</span>
             </div>
@@ -283,9 +283,9 @@ export function mountHomePage(container, { models, onSelectModel }) {
     <!-- CONSULTATION CTA BANNER -->
     <section class="jn-section">
       <div class="jn-container">
-        <div class="jn-cta-card">
+        <div class="jn-cta-card jn-reveal">
           <div class="jn-cta-sketch">
-            <img src="./images/cta-sketch.jpg" alt="Architectural Consultation Sketch" />
+            <img src="./images/cta-sketch.jpg" alt="Architectural Consultation Sketch" loading="lazy" decoding="async" />
             <div class="jn-cta-fade"></div>
           </div>
           <div class="jn-cta-body">
@@ -303,9 +303,9 @@ export function mountHomePage(container, { models, onSelectModel }) {
     <section class="jn-section" id="jn-about">
       <div class="jn-container">
         <div class="jn-about-grid">
-          <div class="jn-about-left">
+          <div class="jn-about-left jn-reveal">
             <div class="jn-about-photo">
-              <img src="./images/about-engineer.jpg" alt="JN Builders Site Engineer Reviewing Architectural Blueprint" />
+              <img src="./images/about-engineer.jpg" alt="JN Builders Site Engineer Reviewing Architectural Blueprint" loading="lazy" decoding="async" />
               <span class="jn-engineer-tag">JN Builders</span>
             </div>
 
@@ -324,7 +324,7 @@ export function mountHomePage(container, { models, onSelectModel }) {
     <!-- DIRECT CONTACT / WHATSAPP STRIP -->
     <section class="jn-section" id="jn-contact">
       <div class="jn-container">
-        <div class="jn-contact-strip">
+        <div class="jn-contact-strip jn-reveal">
           <h2>Let&apos;s Build Your<br />Dream Home Together</h2>
 
           <a href="tel:+919385763586" class="jn-contact-channel">
@@ -509,7 +509,39 @@ export function mountHomePage(container, { models, onSelectModel }) {
 
   page.querySelectorAll('[data-launch-3d]').forEach((el) => {
     el.addEventListener('click', () => onSelectModel?.(activeModel.id));
+    el.addEventListener('mouseenter', () => onPrefetchStudio?.(), { once: true });
+    el.addEventListener('touchstart', () => onPrefetchStudio?.(), { once: true, passive: true });
   });
+
+  // Prefetch 3D Studio silently after initial idle paint so launching 3D feels instant!
+  let idleHandle = 0;
+  let idleTimer = 0;
+  if ('requestIdleCallback' in window) {
+    idleHandle = window.requestIdleCallback(() => onPrefetchStudio?.(), { timeout: 2000 });
+  } else {
+    idleTimer = window.setTimeout(() => onPrefetchStudio?.(), 1400);
+  }
+
+  // GPU-composited scroll reveals via IntersectionObserver
+  const revealEls = page.querySelectorAll('.jn-reveal');
+  let observer = null;
+  if ('IntersectionObserver' in window) {
+    observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer?.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('is-visible'));
+  }
+
   page.querySelectorAll('[data-open-details]').forEach((el) => {
     const idx = Number(el.getAttribute('data-open-details') || 0);
     el.addEventListener('click', () => openDetailsModal(idx));
@@ -533,6 +565,9 @@ export function mountHomePage(container, { models, onSelectModel }) {
       const active = fav.classList.toggle('active');
       fav.textContent = active ? '♥' : '♡';
     });
+    card.addEventListener('mouseenter', () => {
+      if (m.interactive3D) onPrefetchStudio?.();
+    }, { once: true });
     card.addEventListener('click', () => {
       if (m.interactive3D) onSelectModel?.(activeModel.id);
       else openDetailsModal(idx);
@@ -541,6 +576,9 @@ export function mountHomePage(container, { models, onSelectModel }) {
 
   return {
     dispose() {
+      observer?.disconnect();
+      if (idleHandle && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleHandle);
+      if (idleTimer) clearTimeout(idleTimer);
       page.remove();
     }
   };

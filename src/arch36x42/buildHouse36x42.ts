@@ -212,6 +212,14 @@ export function buildHouse36x42(): House36x42BuildResult {
     return col;
   }
 
+  const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+  const plantPotGeo = new THREE.CylinderGeometry(0.18, 0.14, 0.34, 12);
+  const bladeShape = new THREE.Shape();
+  bladeShape.moveTo(0, 0);
+  bladeShape.quadraticCurveTo(0.06, 0.28, 0.01, 0.58);
+  bladeShape.quadraticCurveTo(-0.05, 0.28, 0, 0);
+  const plantBladeGeo = new THREE.ShapeGeometry(bladeShape, 5);
+
   function addBox(
     parent: THREE.Object3D,
     w: number,
@@ -224,11 +232,12 @@ export function buildHouse36x42(): House36x42BuildResult {
     opts: { collide?: boolean; castShadow?: boolean; rounded?: boolean; radius?: number } = {}
   ) {
     const geo = opts.rounded
-      ? new RoundedBoxGeometry(w, h, d, 3, opts.radius ?? Math.min(w, h, d) * 0.14)
-      : new THREE.BoxGeometry(w, h, d);
+      ? new RoundedBoxGeometry(w, h, d, 2, opts.radius ?? Math.min(w, h, d) * 0.14)
+      : unitBoxGeo;
     const mesh = new THREE.Mesh(geo, mat);
+    if (!opts.rounded) mesh.scale.set(w, h, d);
     mesh.position.set(x, y, z);
-    mesh.castShadow = opts.castShadow ?? true;
+    mesh.castShadow = opts.castShadow ?? Math.max(w, h, d) >= 0.35;
     mesh.receiveShadow = true;
     parent.add(mesh);
     if (opts.collide) {
@@ -479,22 +488,17 @@ export function buildHouse36x42(): House36x42BuildResult {
     g.position.set(x, y, z);
     g.scale.setScalar(scale);
     parent.add(g);
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.34, 16), potMat);
+    const pot = new THREE.Mesh(plantPotGeo, potMat);
     pot.position.y = 0.17;
-    pot.castShadow = true;
+    pot.castShadow = scale >= 0.9;
     g.add(pot);
-    const bladeShape = new THREE.Shape();
-    bladeShape.moveTo(0, 0);
-    bladeShape.quadraticCurveTo(0.06, 0.28, 0.01, 0.58);
-    bladeShape.quadraticCurveTo(-0.05, 0.28, 0, 0);
-    const bladeGeo = new THREE.ShapeGeometry(bladeShape, 8);
-    for (let i = 0; i < 9; i++) {
-      const ang = (i / 9) * Math.PI * 2;
+    for (let i = 0; i < 7; i++) {
+      const ang = (i / 7) * Math.PI * 2;
       const stem = new THREE.Group();
       stem.position.set(Math.cos(ang) * 0.04, 0.33, Math.sin(ang) * 0.04);
       stem.rotation.y = ang;
       stem.rotation.x = 0.4 + (i % 3) * 0.22;
-      stem.add(new THREE.Mesh(bladeGeo, mats.leaf));
+      stem.add(new THREE.Mesh(plantBladeGeo, mats.leaf));
       g.add(stem);
     }
   }
@@ -992,7 +996,7 @@ export function buildHouse36x42(): House36x42BuildResult {
   addPlant(groundFloorGroup, px(13.8), 0, pz(29.8), 0.78);
 
   // 2) ATTACHED BATHROOM (xFt: 0..16, zFt: 11..19 — private door at (13.5, 19) clear!)
-  addLight(groundFloorGroup, px(8), ft(9.5), pz(15), 1.6, 7.5);
+  addLight(groundFloorGroup, px(7.5), ft(9.5), pz(10.5), 1.9, 10.5); // Shared Bath + Bed 2 warm fill
   addFalseCeilingCove(groundFloorGroup, 8.0, 15.0, 14.0, 6.2, GF_H_FT, GF_Y);
   // Premium dark marble wet wall tiles & glass shower partition
   addBox(groundFloorGroup, 0.03, ft(10.2), ft(7.4), px(0.4), ft(5.1), pz(15), mats.darkMarble);
@@ -1019,7 +1023,6 @@ export function buildHouse36x42(): House36x42BuildResult {
   addPlant(groundFloorGroup, px(14.5), 0, pz(12.0), 0.6);
 
   // 3) OTHER BEDROOM / BEDROOM 2 (xFt: 0..13, zFt: 0..11 — East door at (13, 8.5) clear!)
-  addLight(groundFloorGroup, px(6.5), ft(9.5), pz(5.5), 1.5, 7.5);
   addFalseCeilingCove(groundFloorGroup, 6.5, 5.5, 11.0, 9.2, GF_H_FT, GF_Y);
   addBox(groundFloorGroup, 0.04, ft(9.6), ft(9.2), px(0.4), ft(4.8), pz(5.5), mats.walnutSlat);
   addBox(groundFloorGroup, 0.06, ft(5.0), ft(6.6), px(0.45), ft(2.5), pz(5.5), mats.beigeWall);
@@ -1042,7 +1045,6 @@ export function buildHouse36x42(): House36x42BuildResult {
   addFramedArt(groundFloorGroup, px(3.0), ft(5.4), pz(10.6), 2.4, 2.0, 'x', mats.artBotanical);
 
   // 4) SITOUT (xFt: 16..31, zFt: 29..39 — Open GREEN & RED, Sitout door (25.5, 29) clear!)
-  addLight(groundFloorGroup, px(23.5), ft(9.6), pz(32.5), 1.6, 8.0);
   addBox(groundFloorGroup, ft(14.6), ft(0.18), ft(3.2), px(23.5), ft(0.09), pz(37.6), mats.terraceTile);
   addBox(groundFloorGroup, ft(14.2), 0.025, 0.03, px(23.5), ft(0.02), pz(39.22), mats.ledWarm, { castShadow: false });
   addBox(groundFloorGroup, ft(13.8), ft(0.16), ft(2.0), px(23.5), ft(0.25), pz(37.0), mats.marbleFloor);
@@ -1121,8 +1123,7 @@ export function buildHouse36x42(): House36x42BuildResult {
   buildStraightHallStaircase();
 
   // CAR PARKING + EXTENDED ENTRANCE CANOPY (xFt: 16..42.35, zFt: 24..40.5 — full vehicle + sitout sun & rain protection!)
-  addLight(groundFloorGroup, px(36.5), ft(9.8), pz(30.0), 1.6, 8.5);
-  addLight(groundFloorGroup, px(36.5), ft(9.8), pz(37.5), 1.3, 7.0);
+  addLight(groundFloorGroup, px(30.5), ft(9.8), pz(34.0), 1.9, 13.0); // Unified Sitout + Carport + Canopy warm fill
   addBox(groundFloorGroup, ft(11), ft(0.18), ft(12), px(36.5), ft(10.85), pz(30.0), mats.darkTeak, { castShadow: false });
   addBox(groundFloorGroup, ft(26.35), ft(0.65), ft(4.5), px(29.175), FF_Y - ft(0.35), pz(38.25), mats.whiteWall);
   addBox(groundFloorGroup, ft(25.8), ft(0.08), ft(4.1), px(29.175), FF_Y - ft(0.71), pz(38.25), mats.darkTeak, { castShadow: false });
@@ -1141,7 +1142,7 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(groundFloorGroup, ft(5.4), ft(0.2), 0.04, px(36.5), ft(2.2), pz(37.7), mats.ledBright, { castShadow: false });
 
   // 6) KITCHEN (xFt: 31..42, zFt: 12..24 — RED Sink Window (18), Hall Door (31,21.8), Dining Pass-thru (35.5,12) clear!)
-  addLight(groundFloorGroup, px(36.5), ft(9.5), pz(18.0), 1.7, 7.5);
+  addLight(groundFloorGroup, px(36.5), ft(9.5), pz(12.0), 2.1, 13.5); // Shared Kitchen + Dining warm lighting
   addFalseCeilingCove(groundFloorGroup, 36.5, 18.0, 9.2, 10.2, GF_H_FT, GF_Y);
   // East base cabinets & quartz counter + undermount sink & black gooseneck faucet under RED window
   addBox(groundFloorGroup, ft(2.0), ft(2.9), ft(11.0), px(40.7), ft(1.45), pz(18.0), mats.charcoalMatte, { collide: true });
@@ -1164,7 +1165,6 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(groundFloorGroup, ft(2.1), ft(1.4), 0.1, px(37.2), ft(4.8), pz(21.25), mats.tvScreen); // Built-in oven/microwave display
 
   // 7) DINING ROOM (xFt: 31..42, zFt: 0..12 — BLUE & RED windows 100% OPEN with pleated curtains!)
-  addLight(groundFloorGroup, px(36.5), ft(9.5), pz(6.0), 1.8, 8.0);
   addFalseCeilingCove(groundFloorGroup, 36.5, 6.0, 9.2, 10.2, GF_H_FT, GF_Y);
   addCurtains(groundFloorGroup, 6.0, 42, GF_Y, 6.0, 'z', -1);
   addCurtains(groundFloorGroup, 36.5, 0, GF_Y, 5.5, 'x', 1);
@@ -1306,8 +1306,7 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(ffWalls, 0.08, 0.08, 0.08, px(16.38), FF_Y + ft(5.6), pz(13.8), mats.ledWarm, { castShadow: false });
 
   // Upper Stair Hall / Gallery Interior Furnishings & Lighting
-  addLight(firstFloorGroup, px(8.5), FF_Y + ft(9.6), pz(11.5), 1.8, 9.5);
-  addLight(firstFloorGroup, px(22.5), FF_Y + ft(9.6), pz(2.9), 1.5, 8.5);
+  addLight(firstFloorGroup, px(12.0), FF_Y + ft(9.6), pz(9.0), 1.9, 13.5); // Unified Upper Hall + Stairwell fill
   addBox(firstFloorGroup, ft(8.5), 0.02, ft(6.5), px(8.5), FF_Y + 0.015, pz(11.5), mats.rug, { castShadow: false });
   addBox(firstFloorGroup, ft(5.5), ft(2.6), ft(1.4), px(7.0), FF_Y + ft(1.3), pz(18.0), mats.walnutWood, { collide: true });
   addBox(firstFloorGroup, ft(3.2), ft(2.2), 0.03, px(7.0), FF_Y + ft(5.8), pz(18.62), mats.artMountain);
@@ -1416,7 +1415,6 @@ export function buildHouse36x42(): House36x42BuildResult {
   [17.0, 22.5, 28.5, 34.5, 40.5].forEach((fx) => {
     addBox(roofGroup, 0.16, 0.03, 0.16, px(fx), ROOF_Y - 0.02, pz(37.4), mats.ledBright, { castShadow: false });
   });
-  addLight(roofGroup, px(29), ROOF_Y - 0.45, pz(30), 1.4, 9.0);
   // Signature Front-Left Double Crown Overhang (Dark Teak Louver Parapet + Floating Extended White Crown Chajja + 3000K Cove)
   addBox(roofGroup, ft(12.6), ft(1.4), ft(3.8), px(9.9), ROOF_Y + ft(1.5), pz(35.3), mats.darkTeak);
   addBox(roofGroup, ft(17.4), ft(0.48), ft(5.8), px(8.2), ROOF_Y + ft(2.4), pz(36.3), mats.whiteWall);
@@ -1849,12 +1847,22 @@ export function buildHouse36x42(): House36x42BuildResult {
     lights,
     ledMaterials,
     dispose() {
+      const disposedGeos = new Set<THREE.BufferGeometry>();
+      const disposedMats = new Set<THREE.Material>();
       rootGroup.traverse((obj) => {
         if ((obj as THREE.Mesh).isMesh) {
           const mesh = obj as THREE.Mesh;
-          mesh.geometry.dispose();
-          if (Array.isArray(mesh.material)) mesh.material.forEach((m) => m.dispose());
-          else mesh.material.dispose();
+          if (mesh.geometry && !disposedGeos.has(mesh.geometry)) {
+            disposedGeos.add(mesh.geometry);
+            mesh.geometry.dispose();
+          }
+          const mList = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          mList.forEach((m) => {
+            if (m && !disposedMats.has(m)) {
+              disposedMats.add(m);
+              m.dispose();
+            }
+          });
         }
       });
     }
