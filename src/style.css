@@ -1231,7 +1231,7 @@ body:not(.viewer-active) #app {
   color: #9ec8ff;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 860px) {
   .arch-inspector {
     top: auto;
     bottom: 62px;
@@ -2544,9 +2544,56 @@ body:not(.viewer-active) #app {
   color: #fff;
 }
 
+.jn-mobile-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #eef3fb;
+  cursor: pointer;
+}
+
+.jn-mobile-drawer {
+  display: none;
+  border-top: 1px solid var(--jn-border);
+  background: rgba(11, 14, 19, 0.96);
+  backdrop-filter: blur(14px);
+}
+
+.jn-mobile-drawer.open {
+  display: block;
+}
+
+.jn-mobile-drawer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  padding-bottom: 18px;
+}
+
+.jn-mobile-link {
+  text-decoration: none;
+  color: #dce4f0;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 9px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
 @media (max-width: 980px) {
   .jn-nav-links {
     display: none;
+  }
+  .jn-mobile-menu-btn {
+    display: inline-flex;
+  }
+  .jn-container {
+    padding: 0 20px;
   }
   .jn-hero-kpis {
     grid-template-columns: repeat(2, 1fr);
@@ -2567,6 +2614,8 @@ body:not(.viewer-active) #app {
   }
   .jn-about-left {
     grid-template-columns: 1fr;
+    padding: 18px;
+    gap: 18px;
   }
   .jn-contact-strip {
     flex-direction: column;
@@ -2577,6 +2626,7 @@ body:not(.viewer-active) #app {
   }
   .jn-services-panel {
     grid-template-columns: 1fr;
+    padding: 20px;
   }
   .jn-services-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -2584,6 +2634,7 @@ body:not(.viewer-active) #app {
   .jn-cta-card {
     flex-direction: column;
     align-items: flex-start;
+    padding: 22px 20px;
   }
   .jn-cta-sketch {
     display: none;
@@ -2594,12 +2645,43 @@ body:not(.viewer-active) #app {
 }
 
 @media (max-width: 600px) {
+  .jn-container {
+    padding: 0 16px;
+  }
+  .jn-nav-inner {
+    height: 62px;
+  }
+  .jn-logo-img {
+    height: 36px;
+  }
+  .jn-brand-text {
+    font-size: 17px;
+  }
   .jn-phone-btn {
-    display: none;
+    padding: 7px 11px;
+    font-size: 11.5px;
+  }
+  .jn-hero {
+    min-height: auto;
+  }
+  .jn-hero-content {
+    padding-top: 28px;
+    padding-bottom: 36px;
   }
   .jn-hero-img {
     width: 100%;
-    opacity: 0.45;
+    opacity: 0.42;
+  }
+  .jn-hero-scrim {
+    background: linear-gradient(180deg, rgba(11, 14, 19, 0.72) 0%, rgba(11, 14, 19, 0.88) 70%, #0b0e13 100%);
+  }
+  .jn-hero-btns .jn-lime-btn-lg,
+  .jn-hero-btns .jn-ghost-btn-lg {
+    width: 100%;
+  }
+  .jn-feature-strip-wrap {
+    margin-top: 0;
+    padding-top: 14px;
   }
   .jn-strip-card,
   .jn-strip-grid,
@@ -2610,9 +2692,47 @@ body:not(.viewer-active) #app {
   .jn-form-row {
     grid-template-columns: 1fr;
   }
+  .jn-strip-item {
+    border-right: none;
+    border-bottom: 1px solid var(--jn-border);
+    padding: 14px 16px;
+  }
+  .jn-strip-item:last-child {
+    border-bottom: none;
+  }
+  .jn-section {
+    padding-top: 34px;
+  }
+  .jn-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .jn-section-head h2 {
+    font-size: 22px;
+  }
+  .jn-contact-strip {
+    padding: 20px 18px;
+  }
   .jn-footer-bottom {
     flex-direction: column;
     align-items: flex-start;
+  }
+  .blueprint-modal {
+    padding: 10px;
+    max-height: 92vh;
+  }
+  .blueprint-canvas-scroll {
+    padding: 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  .jn-phone-label {
+    display: none;
+  }
+  .jn-phone-btn::after {
+    content: 'Call';
+    font-weight: 600;
   }
 }
 

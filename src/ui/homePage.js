@@ -63,8 +63,26 @@ export function mountHomePage(container, { models, onSelectModel, onPrefetchStud
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
             </svg>
-            +91 93857 63586
+            <span class="jn-phone-label">+91 93857 63586</span>
           </a>
+          <button type="button" class="jn-mobile-menu-btn" id="jn-mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="jn-mobile-drawer" id="jn-mobile-drawer">
+        <div class="jn-container jn-mobile-drawer-inner">
+          <a href="#top" class="jn-mobile-link">Home</a>
+          <a href="#jn-models" class="jn-mobile-link">House Models</a>
+          <a href="#jn-services" class="jn-mobile-link">Our Services</a>
+          <a href="#jn-about" class="jn-mobile-link">About</a>
+          <a href="#jn-contact" class="jn-mobile-link">Contact</a>
+          <button type="button" class="jn-lime-btn" data-launch-3d style="width:100%;margin-top:4px;">
+            Launch 3D Studio →
+          </button>
         </div>
       </div>
     </header>
@@ -502,6 +520,19 @@ export function mountHomePage(container, { models, onSelectModel, onPrefetchStud
       });
     });
   }
+
+  const mobileMenuBtn = page.querySelector('#jn-mobile-menu-btn');
+  const mobileDrawer = page.querySelector('#jn-mobile-drawer');
+  mobileMenuBtn?.addEventListener('click', () => {
+    const open = mobileDrawer?.classList.toggle('open');
+    mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  page.querySelectorAll('.jn-mobile-link, .jn-mobile-drawer [data-launch-3d]').forEach((el) => {
+    el.addEventListener('click', () => {
+      mobileDrawer?.classList.remove('open');
+      mobileMenuBtn?.setAttribute('aria-expanded', 'false');
+    });
+  });
 
   backdrop.addEventListener('click', (e) => {
     if (e.target === backdrop) closeModal();

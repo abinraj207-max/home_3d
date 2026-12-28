@@ -69,7 +69,9 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
   const [activeFloor2D, setActiveFloor2D] = useState<0 | 1>(0);
   const [hoveredDoor, setHoveredDoor] = useState<InteractiveDoor | null>(null);
   const [currentRoomLabel, setCurrentRoomLabel] = useState('Exterior Front (GREEN)');
-  const [showSidebar, setShowSidebar] = useState(true);
+  const [showSidebar, setShowSidebar] = useState(() => (typeof window !== 'undefined' ? window.innerWidth > 860 : true));
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
+  const [joyKnob, setJoyKnob] = useState({ x: 0, y: 0 });
   const [showQCModal, setShowQCModal] = useState(false);
   const [showBlueprint, setShowBlueprint] = useState(false);
   const [cameraElevationFt, setCameraElevationFt] = useState("6'-6\"");
@@ -664,11 +666,47 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
       bloomPass.resolution.set(Math.max(256, Math.floor(window.innerWidth / 2)), Math.max(256, Math.floor(window.innerHeight / 2)));
     };
 
+    // Touch-look handler for mobile Walkthrough (FPS) without interfering with OrbitControls pinch/rotate
+    let fpsTouchId: number | null = null;
+    let lastTouchPos = { x: 0, y: 0 };
+    const onTouchStart = (e: TouchEvent) => {
+      if (curNavMode !== 'fps' || fpsTouchId !== null || e.changedTouches.length === 0) return;
+      const t = e.changedTouches[0];
+      fpsTouchId = t.identifier;
+      lastTouchPos = { x: t.clientX, y: t.clientY };
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (curNavMode !== 'fps' || fpsTouchId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === fpsTouchId) {
+          const dx = t.clientX - lastTouchPos.x;
+          const dy = t.clientY - lastTouchPos.y;
+          lastTouchPos = { x: t.clientX, y: t.clientY };
+          yaw -= dx * 0.0042;
+          pitch = THREE.MathUtils.clamp(pitch - dy * 0.0038, -Math.PI * 0.46, Math.PI * 0.46);
+          break;
+        }
+      }
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (fpsTouchId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === fpsTouchId) {
+          fpsTouchId = null;
+          break;
+        }
+      }
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     renderer.domElement.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mouseup', onMouseUp);
     window.addEventListener('mousemove', onMouseMove, { passive: true });
+    renderer.domElement.addEventListener('touchstart', onTouchStart, { passive: true });
+    renderer.domElement.addEventListener('touchmove', onTouchMove, { passive: true });
+    renderer.domElement.addEventListener('touchend', onTouchEnd, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
     const clock = new THREE.Clock();
@@ -783,6 +821,9 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
       renderer.domElement.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('mousemove', onMouseMove);
+      renderer.domElement.removeEventListener('touchstart', onTouchStart);
+      renderer.domElement.removeEventListener('touchmove', onTouchMove);
+      renderer.domElement.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('resize', onResize);
       orbit.dispose();
       house.dispose();
@@ -841,25 +882,25 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
             </span>
           </div>
           <h1>42&apos;-0&quot; (W) × 36&apos;-0&quot; (D) Modern Residence · Architectural 3D Studio</h1>
-          <div className="brand-subtitle">
+          <div className="brand-subtitle subtitle-meta">
             <span>GREEN=Front · RED=Right · YELLOW=Left · BLUE=Back</span>
           </div>
         </div>
 
-        <div className="hud-card controls-cluster">
+        <div className={`hud-card controls-cluster ${mobileControlsOpen ? 'mobile-expanded' : ''}`}>
           <div className="btn-group">
             <button className={`hud-btn ${navMode === 'orbit' ? 'active' : ''}`} onClick={() => apiRef.current?.setNavMode('orbit')}>
               360° Orbit
             </button>
-            <button className={`hud-btn ${autoRotate ? 'active' : ''}`} onClick={() => apiRef.current?.setAutoRotate(!autoRotate)}>
+            <button className={`hud-btn mobile-collapsible ${autoRotate ? 'active' : ''}`} onClick={() => apiRef.current?.setAutoRotate(!autoRotate)}>
               {autoRotate ? '360° Auto: ON' : '360° Auto'}
             </button>
             <button className={`hud-btn ${navMode === 'fps' ? 'active' : ''}`} onClick={() => apiRef.current?.setNavMode('fps')}>
-              Walkthrough (FPS)
+              Walk (FPS)
             </button>
           </div>
 
-          <div className="btn-group">
+          <div className="btn-group mobile-collapsible">
             {(['dusk', 'day', 'night'] as const).map((l) => (
               <button key={l} className={`hud-btn ${lighting === l ? 'active' : ''}`} onClick={() => apiRef.current?.applyLighting(l)}>
                 {l.charAt(0).toUpperCase() + l.slice(1)}
@@ -867,26 +908,29 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
             ))}
           </div>
 
-          <button className={`hud-btn ${showRoof ? 'active' : 'hud-btn-icon'}`} onClick={() => setShowRoof(!showRoof)}>
+          <button className={`hud-btn mobile-collapsible ${showRoof ? 'active' : 'hud-btn-icon'}`} onClick={() => setShowRoof(!showRoof)}>
             {showRoof ? 'Roof: ON' : 'Roof: OFF'}
           </button>
           <button
-            className={`hud-btn ${wallVisibility.wall_compound ? 'active' : 'hud-btn-icon'}`}
+            className={`hud-btn mobile-collapsible ${wallVisibility.wall_compound ? 'active' : 'hud-btn-icon'}`}
             onClick={() => setWallVisibility((prev) => ({ ...prev, wall_compound: !prev.wall_compound }))}
           >
             {wallVisibility.wall_compound ? 'Compound: ON' : 'Compound: OFF'}
           </button>
-          <button className={`hud-btn ${showMarkers ? 'active' : 'hud-btn-icon'}`} onClick={() => setShowMarkers(!showMarkers)}>
+          <button className={`hud-btn mobile-collapsible ${showMarkers ? 'active' : 'hud-btn-icon'}`} onClick={() => setShowMarkers(!showMarkers)}>
             4-Side Guides
           </button>
-          <button className="hud-btn hud-btn-icon" onClick={() => setShowSidebar(!showSidebar)}>
-            {showSidebar ? 'Hide Inspector' : 'Show Inspector'}
+          <button className={`hud-btn ${showSidebar ? 'active' : 'hud-btn-icon'}`} onClick={() => setShowSidebar(!showSidebar)}>
+            {showSidebar ? 'Hide Views' : 'Views & 2D'}
           </button>
           <button className="hud-btn active" onClick={() => setShowBlueprint(true)}>
-            Blueprints (2D CAD)
+            Blueprints
           </button>
-          <button className="hud-btn hud-btn-icon" onClick={() => setShowQCModal(true)}>
+          <button className="hud-btn hud-btn-icon mobile-collapsible" onClick={() => setShowQCModal(true)}>
             QC &amp; Audit
+          </button>
+          <button className="hud-btn hud-btn-icon mobile-only-btn" onClick={() => setMobileControlsOpen(!mobileControlsOpen)}>
+            {mobileControlsOpen ? 'Less ▴' : 'More ▾'}
           </button>
         </div>
       </div>
@@ -1016,11 +1060,49 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         ))}
       </div>
 
-      {/* CROSSHAIR & DOOR PROMPT */}
+      {/* CROSSHAIR, MOBILE WALK JOYSTICK & DOOR PROMPT */}
       {navMode === 'fps' && <div className={`crosshair visible ${hoveredDoor ? 'interactive' : ''}`} />}
+      {navMode === 'fps' && (
+        <div
+          className="mobile-joystick visible"
+          onTouchStart={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const t = e.touches[0];
+            if (!t) return;
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + 48;
+            const maxR = 32;
+            const dx = Math.max(-maxR, Math.min(maxR, t.clientX - cx));
+            const dy = Math.max(-maxR, Math.min(maxR, t.clientY - cy));
+            setJoyKnob({ x: dx, y: dy });
+            apiRef.current?.setTouchMove(dx / maxR, -dy / maxR);
+          }}
+          onTouchMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const t = e.touches[0];
+            if (!t) return;
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + 48;
+            const maxR = 32;
+            const dx = Math.max(-maxR, Math.min(maxR, t.clientX - cx));
+            const dy = Math.max(-maxR, Math.min(maxR, t.clientY - cy));
+            setJoyKnob({ x: dx, y: dy });
+            apiRef.current?.setTouchMove(dx / maxR, -dy / maxR);
+          }}
+          onTouchEnd={() => {
+            setJoyKnob({ x: 0, y: 0 });
+            apiRef.current?.setTouchMove(0, 0);
+          }}
+        >
+          <div className="joystick-ring">
+            <div className="joystick-knob" style={{ transform: `translate3d(${joyKnob.x}px, ${joyKnob.y}px, 0)` }} />
+          </div>
+          <span className="joystick-label">MOVE</span>
+        </div>
+      )}
       {hoveredDoor && (
         <button className="interaction-prompt visible" onClick={() => apiRef.current?.toggleDoor()}>
-          Press <kbd>E</kbd> or Click to {hoveredDoor.isOpen ? 'Close' : 'Open'} <b>{hoveredDoor.label}</b>
+          Tap / Press <kbd>E</kbd> to {hoveredDoor.isOpen ? 'Close' : 'Open'} <b>{hoveredDoor.label}</b>
         </button>
       )}
 
