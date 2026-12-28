@@ -1518,10 +1518,12 @@ body:not(.viewer-active) #app {
   gap: 10px;
 }
 
-.jn-kpi-icon {
+.jn-kpi-item .jn-kpi-icon {
   color: #c2cbd9;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .jn-kpi-item strong {
@@ -1531,7 +1533,7 @@ body:not(.viewer-active) #app {
   color: #ffffff;
 }
 
-.jn-kpi-item span {
+.jn-kpi-item > div span {
   display: block;
   font-size: 11px;
   color: var(--jn-muted);
@@ -2381,7 +2383,7 @@ body:not(.viewer-active) #app {
   color: #f4f7fb;
 }
 
-.jn-ch-icon {
+.jn-contact-channel .jn-ch-icon {
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -2391,9 +2393,14 @@ body:not(.viewer-active) #app {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
-.jn-contact-channel span {
+.jn-contact-channel .jn-ch-icon svg {
+  display: block;
+}
+
+.jn-contact-channel > div span {
   display: block;
   font-size: 11px;
   color: var(--jn-muted);
