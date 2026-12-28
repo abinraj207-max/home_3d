@@ -320,6 +320,87 @@ export const STAIRCASE_SPEC: RoomSpec = {
   ]
 };
 
+export interface ColumnSpec {
+  id: string;
+  xFt: number;
+  zFt: number;
+  gridX: string;
+  gridZ: string;
+  colWFt: number;
+  colDFt: number;
+  padSizeFt: number;
+  pccSizeFt: number;
+  supports1F: boolean;
+}
+
+export interface PlinthBeamSpec {
+  id: string;
+  x1Ft: number;
+  z1Ft: number;
+  x2Ft: number;
+  z2Ft: number;
+  label: string;
+}
+
+export const FOUNDATION_DEPTH_FT = 5.5;
+export const PLINTH_DEPTH_FT = 1.25;
+
+// 22 Isolated Stepped RCC Pad Footings + Columns aligned strictly to the 42' x 36' plan load-bearing axes
+export const STRUCTURAL_COLUMNS: ColumnSpec[] = [
+  // Grid 1 (BLUE Back zFt = 0)
+  { id: 'C1', xFt: 0, zFt: 0, gridX: 'A', gridZ: '1', colWFt: 0.75, colDFt: 1.25, padSizeFt: 4.5, pccSizeFt: 5.0, supports1F: true },
+  { id: 'C2', xFt: 13, zFt: 0, gridX: 'B', gridZ: '1', colWFt: 0.75, colDFt: 1.0, padSizeFt: 4.0, pccSizeFt: 4.5, supports1F: true },
+  { id: 'C3', xFt: 16, zFt: 0, gridX: 'C', gridZ: '1', colWFt: 0.75, colDFt: 1.25, padSizeFt: 4.5, pccSizeFt: 5.0, supports1F: true },
+  { id: 'C4', xFt: 31, zFt: 0, gridX: 'D', gridZ: '1', colWFt: 0.75, colDFt: 1.25, padSizeFt: 4.5, pccSizeFt: 5.0, supports1F: true },
+  { id: 'C5', xFt: 42, zFt: 0, gridX: 'E', gridZ: '1', colWFt: 0.75, colDFt: 1.0, padSizeFt: 4.0, pccSizeFt: 4.5, supports1F: false },
+
+  // Grid 2 (Staircase Enclosure Front zFt = 5.8)
+  { id: 'C6', xFt: 16, zFt: 5.8, gridX: 'C', gridZ: '2', colWFt: 0.75, colDFt: 1.25, padSizeFt: 4.5, pccSizeFt: 5.0, supports1F: true },
+  { id: 'C7', xFt: 31, zFt: 5.8, gridX: 'D', gridZ: '2', colWFt: 0.75, colDFt: 1.25, padSizeFt: 4.5, pccSizeFt: 5.0, supports1F: true },
+
+  // Grid 3 (Bath/Bed2 zFt = 11 & Dining/Kitchen zFt = 12)
+  { id: 'C8', xFt: 0, zFt: 11, gridX: 'A', gridZ: '3', colWFt: 0.75, colDFt: 1.25, padSizeFt: 4.5, pccSizeFt: 5.0, supports1F: true },
+  { id: 'C9', xFt: 13, zFt: 11, gridX: 'B', gridZ: '3', colWFt: 0.75, colDFt: 1.0, padSizeFt: 4.0, pccSizeFt: 4.5, supports1F: false },
+  { id: 'C10', xFt: 16, zFt: 11, gridX: 'C', gridZ: '3', colWFt: 0.75, colDFt: 1.25, padSizeFt: 4.5, pccSizeFt: 5.0, supports1F: true },
+  { id: 'C11', xFt: 31, zFt: 12, gridX: 'D', gridZ: '3', colWFt: 0.75, colDFt: 1.0, padSizeFt: 4.0, pccSizeFt: 4.5, supports1F: false },
+  { id: 'C12', xFt: 42, zFt: 12, gridX: 'E', gridZ: '3', colWFt: 0.75, colDFt: 1.0, padSizeFt: 4.0, pccSizeFt: 4.5, supports1F: false },
+
+  // Grid 4 (Master / Bath & 1F Bedroom South zFt = 19)
+  { id: 'C13', xFt: 0, zFt: 19, gridX: 'A', gridZ: '4', colWFt: 0.75, colDFt: 1.25, padSizeFt: 4.5, pccSizeFt: 5.0, supports1F: true },
+  { id: 'C14', xFt: 16, zFt: 19, gridX: 'C', gridZ: '4', colWFt: 0.75, colDFt: 1.25, padSizeFt: 4.5, pccSizeFt: 5.0, supports1F: true },
+
+  // Grid 5 (Carport / Kitchen Divider zFt = 24)
+  { id: 'C15', xFt: 31, zFt: 24, gridX: 'D', gridZ: '5', colWFt: 0.75, colDFt: 1.0, padSizeFt: 4.0, pccSizeFt: 4.5, supports1F: false },
+  { id: 'C16', xFt: 42, zFt: 24, gridX: 'E', gridZ: '5', colWFt: 0.75, colDFt: 1.0, padSizeFt: 4.0, pccSizeFt: 4.5, supports1F: false },
+
+  // Grid 6 (Sitout / Hall Wall zFt = 29)
+  { id: 'C17', xFt: 16, zFt: 29, gridX: 'C', gridZ: '6', colWFt: 0.75, colDFt: 1.25, padSizeFt: 4.5, pccSizeFt: 5.0, supports1F: true },
+  { id: 'C18', xFt: 31, zFt: 29, gridX: 'D', gridZ: '6', colWFt: 0.75, colDFt: 1.0, padSizeFt: 4.0, pccSizeFt: 4.5, supports1F: false },
+
+  // Grid 7 (GREEN Front zFt = 36)
+  { id: 'C19', xFt: 0, zFt: 36, gridX: 'A', gridZ: '7', colWFt: 0.75, colDFt: 1.25, padSizeFt: 4.5, pccSizeFt: 5.0, supports1F: true },
+  { id: 'C20', xFt: 16, zFt: 36, gridX: 'C', gridZ: '7', colWFt: 0.75, colDFt: 1.25, padSizeFt: 4.5, pccSizeFt: 5.0, supports1F: true },
+  { id: 'C21', xFt: 31, zFt: 36, gridX: 'D', gridZ: '7', colWFt: 0.75, colDFt: 1.0, padSizeFt: 4.0, pccSizeFt: 4.5, supports1F: true },
+  { id: 'C22', xFt: 41.72, zFt: 35.62, gridX: 'E', gridZ: '7', colWFt: 1.0, colDFt: 1.25, padSizeFt: 4.5, pccSizeFt: 5.0, supports1F: true }
+];
+
+// Continuous RCC Plinth Beams linking all columns along exterior & interior walls
+export const PLINTH_BEAMS: PlinthBeamSpec[] = [
+  { id: 'PB1', x1Ft: 0, z1Ft: 0, x2Ft: 42, z2Ft: 0, label: 'BLUE Back Plinth' },
+  { id: 'PB2', x1Ft: 0, z1Ft: 36, x2Ft: 41.72, z2Ft: 36, label: 'GREEN Front Plinth' },
+  { id: 'PB3', x1Ft: 0, z1Ft: 0, x2Ft: 0, z2Ft: 36, label: 'YELLOW Left Plinth' },
+  { id: 'PB4', x1Ft: 42, z1Ft: 0, x2Ft: 42, z2Ft: 35.62, label: 'RED Right Plinth' },
+  { id: 'PB5', x1Ft: 13, z1Ft: 0, x2Ft: 13, z2Ft: 11, label: 'Bed 2 East Beam' },
+  { id: 'PB6', x1Ft: 16, z1Ft: 0, x2Ft: 16, z2Ft: 36, label: 'Center-Left Spine' },
+  { id: 'PB7', x1Ft: 31, z1Ft: 0, x2Ft: 31, z2Ft: 36, label: 'Center-Right Spine' },
+  { id: 'PB8', x1Ft: 16, z1Ft: 5.8, x2Ft: 31, z2Ft: 5.8, label: 'Stairwell Front Beam' },
+  { id: 'PB9', x1Ft: 0, z1Ft: 11, x2Ft: 16, z2Ft: 11, label: 'Bath / Bed 2 Beam' },
+  { id: 'PB10', x1Ft: 31, z1Ft: 12, x2Ft: 42, z2Ft: 12, label: 'Dining / Kitchen Beam' },
+  { id: 'PB11', x1Ft: 0, z1Ft: 19, x2Ft: 16, z2Ft: 19, label: 'Master / Bath Beam' },
+  { id: 'PB12', x1Ft: 31, z1Ft: 24, x2Ft: 42, z2Ft: 24, label: 'Carport / Kitchen Beam' },
+  { id: 'PB13', x1Ft: 16, z1Ft: 29, x2Ft: 31, z2Ft: 29, label: 'Sitout / Hall Beam' }
+];
+
 export const QC_AUDIT_ITEMS = [
   {
     category: 'Verified Orientation',

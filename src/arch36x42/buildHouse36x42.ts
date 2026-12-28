@@ -12,7 +12,11 @@ import {
   SLAB_T_FT,
   WALL_T,
   PLOT_BOUNDS,
-  ROOMS_36X42
+  ROOMS_36X42,
+  STRUCTURAL_COLUMNS,
+  PLINTH_BEAMS,
+  FOUNDATION_DEPTH_FT,
+  PLINTH_DEPTH_FT
 } from './spec';
 import {
   createMarbleTexture,
@@ -62,10 +66,14 @@ export interface StairRamp {
 export interface House36x42BuildResult {
   rootGroup: THREE.Group;
   exteriorGroup: THREE.Group;
+  exteriorPipesGroup: THREE.Group;
+  foundationGroup: THREE.Group;
   groundFloorGroup: THREE.Group;
   firstFloorGroup: THREE.Group;
   roofGroup: THREE.Group;
   dimensionGroup: THREE.Group;
+  spreadLabelsGroup: THREE.Group;
+  pitCoverMesh: THREE.Mesh;
   wallGroups: Record<string, THREE.Group>;
   roomMeshes: Record<string, THREE.Mesh>;
   colliders: ColliderBox[];
@@ -79,12 +87,25 @@ export interface House36x42BuildResult {
 export function buildHouse36x42(): House36x42BuildResult {
   const rootGroup = new THREE.Group();
   const exteriorGroup = new THREE.Group();
+  const exteriorPipesGroup = new THREE.Group();
+  const foundationGroup = new THREE.Group();
   const groundFloorGroup = new THREE.Group();
   const firstFloorGroup = new THREE.Group();
   const roofGroup = new THREE.Group();
   const dimensionGroup = new THREE.Group();
+  const spreadLabelsGroup = new THREE.Group();
+  spreadLabelsGroup.visible = false;
 
-  rootGroup.add(exteriorGroup, groundFloorGroup, firstFloorGroup, roofGroup, dimensionGroup);
+  rootGroup.add(
+    exteriorGroup,
+    exteriorPipesGroup,
+    foundationGroup,
+    groundFloorGroup,
+    firstFloorGroup,
+    roofGroup,
+    dimensionGroup,
+    spreadLabelsGroup
+  );
 
   const wallGroups: Record<string, THREE.Group> = {
     wall_green_front: new THREE.Group(),
@@ -490,16 +511,33 @@ export function buildHouse36x42(): House36x42BuildResult {
   // ========================
   // 1. EXTERIOR, GREEN FRONT ROAD, COMPOUND WALL & SLIDING GATE (Matches Image 10 Front View!)
   // ========================
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(54, 54), mats.grass);
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.06;
-  ground.receiveShadow = true;
-  exteriorGroup.add(ground);
+  // Outer lawn strips frame the excavated house pit (-2..44 x -2..38); pitCoverMesh hides pit when viewing full/normal modes!
+  const pitMinX = px(-2);
+  const pitMaxX = px(44);
+  const pitMinZ = pz(-2);
+  const pitMaxZ = pz(38);
+  const lawnExtent = 27;
+  const addLawnStrip = (w: number, d: number, cx: number, cz: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), mats.grass);
+    m.position.set(cx, -0.08, cz);
+    m.receiveShadow = true;
+    exteriorGroup.add(m);
+  };
+  addLawnStrip(lawnExtent * 2, pitMinZ + lawnExtent, 0, (-lawnExtent + pitMinZ) / 2); // North (-Z)
+  addLawnStrip(lawnExtent * 2, lawnExtent - pitMaxZ, 0, (pitMaxZ + lawnExtent) / 2); // South (+Z)
+  addLawnStrip(pitMinX + lawnExtent, pitMaxZ - pitMinZ, (-lawnExtent + pitMinX) / 2, (pitMinZ + pitMaxZ) / 2); // West (-X)
+  addLawnStrip(lawnExtent - pitMaxX, pitMaxZ - pitMinZ, (pitMaxX + lawnExtent) / 2, (pitMinZ + pitMaxZ) / 2); // East (+X)
+
+  const pitCoverMesh = new THREE.Mesh(new THREE.BoxGeometry(pitMaxX - pitMinX, 0.04, pitMaxZ - pitMinZ), mats.grass);
+  pitCoverMesh.position.set((pitMinX + pitMaxX) / 2, -0.08, (pitMinZ + pitMaxZ) / 2);
+  pitCoverMesh.receiveShadow = true;
+  exteriorGroup.add(pitCoverMesh);
 
   // Front Road outside GREEN Compound Wall (+Z = pz(52))
   addBox(exteriorGroup, 26, 0.06, ft(14), 0, -0.07, pz(52), mats.asphalt, { castShadow: false });
-  // Driveway Pavers into Front-Right Car Parking (xFt: 30..42, zFt: 24..45)
-  addBox(exteriorGroup, ft(13), 0.06, ft(21), px(36.5), -0.02, pz(35.5), mats.paver);
+  // Driveway Pavers outside Car Parking (xFt: 30..42, zFt: 36..46) + inside Car Parking moved to groundFloorGroup so Foundation pit opens cleanly!
+  addBox(exteriorGroup, ft(13), 0.06, ft(10), px(36.5), -0.02, pz(41.0), mats.paver);
+  addBox(groundFloorGroup, ft(13), 0.06, ft(12), px(36.5), -0.02, pz(30.0), mats.paver);
   // Sitout Front Entry Walkway (xFt: 16..30, zFt: 36..45)
   addBox(exteriorGroup, ft(13), 0.06, ft(9), px(23.5), -0.02, pz(40.5), mats.paver);
 
@@ -607,9 +645,13 @@ export function buildHouse36x42(): House36x42BuildResult {
   gateSlats.forEach((m) => (m.userData.door = gateDoor));
   doors.push(gateDoor);
 
-  // Exterior Charcoal Stone Tower (Front-Left GREEN-YELLOW corner, rising cleanly past ROOF_Y to double crown height)
-  addBox(exteriorGroup, ft(3.6), ROOF_Y + ft(2.4), ft(2.8), px(1.8), (ROOF_Y + ft(2.4)) / 2, pz(35.3), mats.charcoalStone);
-  addBox(exteriorGroup, 0.045, ROOF_Y + ft(2.0), 0.045, px(1.8), (ROOF_Y + ft(2.0)) / 2, pz(36.74), mats.ledWarm, { castShadow: false });
+  // Exterior Charcoal Stone Tower split cleanly per floor level so Exploded / All-Floors-Top never leaves vertical spikes!
+  addBox(groundFloorGroup, ft(3.6), FF_Y, ft(2.8), px(1.8), FF_Y / 2, pz(35.3), mats.charcoalStone);
+  addBox(groundFloorGroup, 0.045, FF_Y, 0.045, px(1.8), FF_Y / 2, pz(36.74), mats.ledWarm, { castShadow: false });
+  addBox(firstFloorGroup, ft(3.6), ROOF_Y - FF_Y, ft(2.8), px(1.8), (FF_Y + ROOF_Y) / 2, pz(35.3), mats.charcoalStone);
+  addBox(firstFloorGroup, 0.045, ROOF_Y - FF_Y, 0.045, px(1.8), (FF_Y + ROOF_Y) / 2, pz(36.74), mats.ledWarm, { castShadow: false });
+  addBox(roofGroup, ft(3.6), ft(2.4), ft(2.8), px(1.8), ROOF_Y + ft(1.2), pz(35.3), mats.charcoalStone);
+  addBox(roofGroup, 0.045, ft(2.0), 0.045, px(1.8), ROOF_Y + ft(1.0), pz(36.74), mats.ledWarm, { castShadow: false });
   // Hollow 4-sided Dark Charcoal Window Projection Frames on Front (GREEN) keeping glass 100% transparent!
   const addWindowHood = (parent: THREE.Object3D, cxFt: number, baseY: number, wFt: number, bFt: number, tFt: number, depthFt = 0.65) => {
     const midY = baseY + ft((bFt + tFt) / 2);
@@ -678,10 +720,12 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(exteriorGroup, ft(12.2), ft(1.1), ft(2.0), px(9.8), ft(0.55), pz(37.5), mats.whiteWall, { collide: true });
   addBox(exteriorGroup, ft(11.6), 0.04, 0.04, px(9.8), ft(1.12), pz(38.5), mats.ledWarm, { castShadow: false });
   [5.2, 8.2, 11.2, 14.2].forEach((fx) => addPlant(exteriorGroup, px(fx), ft(1.05), pz(37.5), 0.68));
-  // Side Louvers
-  addBox(exteriorGroup, 0.12, ROOF_Y, ft(4.2), px(-0.38), ROOF_Y / 2, pz(20.5), mats.walnutSlat); // YELLOW Left bridging 1F Bed & Terrace
-  addBox(exteriorGroup, 0.12, ft(GF_H_FT), ft(4.2), px(42.38), ft(GF_H_FT / 2), pz(18), mats.walnutSlat); // RED Right GF kitchen accent
-  addBox(exteriorGroup, 0.12, ROOF_Y, ft(2.4), px(42.38), ROOF_Y / 2, pz(35.0), mats.walnutSlat); // RED Right Balcony Portal accent
+  // Side Louvers split per floor level for clean Exploded & All-Floors-Top separation
+  addBox(groundFloorGroup, 0.12, FF_Y, ft(4.2), px(-0.38), FF_Y / 2, pz(20.5), mats.walnutSlat); // YELLOW Left GF
+  addBox(firstFloorGroup, 0.12, ROOF_Y - FF_Y, ft(4.2), px(-0.38), (FF_Y + ROOF_Y) / 2, pz(20.5), mats.walnutSlat); // YELLOW Left 1F
+  addBox(groundFloorGroup, 0.12, ft(GF_H_FT), ft(4.2), px(42.38), ft(GF_H_FT / 2), pz(18), mats.walnutSlat); // RED Right GF kitchen accent
+  addBox(groundFloorGroup, 0.12, FF_Y, ft(2.4), px(42.38), FF_Y / 2, pz(35.0), mats.walnutSlat); // RED Right GF Pier
+  addBox(firstFloorGroup, 0.12, ROOF_Y - FF_Y, ft(2.4), px(42.38), (FF_Y + ROOF_Y) / 2, pz(35.0), mats.walnutSlat); // RED Right Balcony Portal accent
 
   // Landscaping Palms around perimeter
   [[-2, 40], [44, 40], [44, 18], [-2, 12], [44, 2], [-2, 2]].forEach(([fx, fz]) => {
@@ -1311,8 +1355,8 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(ffWalls, ft(0.84), ft(0.18), ft(34.2), px(42.0), FF_Y + ft(3.39), pz(16.74), mats.charcoalMatte);
   addBox(ffWalls, ft(11.4), ft(0.18), ft(0.84), px(36.66), FF_Y + ft(3.39), pz(0.0), mats.charcoalMatte);
   addBox(ffWalls, 0.08, ft(3.1), ft(8.2), px(42.34), FF_Y + ft(1.65), pz(15.0), mats.charcoalStone);
-  addBox(exteriorGroup, 0.1, ROOF_Y, 0.1, px(42.36), ROOF_Y / 2, pz(0.45), mats.blackMetal); // Vertical rainwater downpipe (BLUE-RED corner)
-  addBox(exteriorGroup, 0.14, 0.1, 0.25, px(42.36), FF_Y + 0.15, pz(0.55), mats.blackMetal); // 1F Terrace rainwater scupper spout
+  addBox(exteriorPipesGroup, 0.1, ROOF_Y, 0.1, px(42.36), ROOF_Y / 2, pz(0.45), mats.blackMetal); // Vertical rainwater downpipe (BLUE-RED corner)
+  addBox(firstFloorGroup, 0.14, 0.1, 0.25, px(42.36), FF_Y + 0.15, pz(0.55), mats.blackMetal); // 1F Terrace rainwater scupper spout
 
   // Front Balcony Portal Outer Trim, Privacy Adjustable-Look Louver Screens & Front Facade Accent Lighting
   addBox(ffWalls, ft(25.2), 0.04, 0.04, px(28.6), FF_Y - 0.06, pz(36.36), mats.ledWarm, { castShadow: false }); // Front slab under-glow
@@ -1407,9 +1451,9 @@ export function buildHouse36x42(): House36x42BuildResult {
   addBox(roofGroup, ft(14.8), 0.04, ft(5.8), px(23.4), ROOF_TOP_Y + 0.02, pz(3.1), mats.roofWaterproof, { castShadow: false });
   // Waterproof chamfered perimeter skirting fillet & matte-black rainwater drainage downpipes on BLUE Back wall
   addBox(roofGroup, ft(15.4), 0.08, 0.1, px(8.0), ROOF_TOP_Y + 0.04, pz(0.38), mats.charcoalMatte);
-  addBox(roofGroup, 0.1, ROOF_Y + ft(0.8), 0.1, px(10.5), (ROOF_Y + ft(0.8)) / 2, pz(-0.38), mats.blackMetal);
+  addBox(exteriorPipesGroup, 0.1, ROOF_Y + ft(0.8), 0.1, px(10.5), (ROOF_Y + ft(0.8)) / 2, pz(-0.38), mats.blackMetal);
   addBox(roofGroup, 0.16, 0.12, 0.28, px(10.5), ROOF_TOP_Y + 0.08, pz(-0.18), mats.blackMetal); // Sump scupper
-  addBox(roofGroup, 0.1, ROOF_Y + ft(0.8), 0.1, px(29.8), (ROOF_Y + ft(0.8)) / 2, pz(-0.38), mats.blackMetal);
+  addBox(exteriorPipesGroup, 0.1, ROOF_Y + ft(0.8), 0.1, px(29.8), (ROOF_Y + ft(0.8)) / 2, pz(-0.38), mats.blackMetal);
   addBox(roofGroup, 0.16, 0.12, 0.28, px(29.8), ROOF_TOP_Y + 0.08, pz(-0.18), mats.blackMetal);
 
   // Continuous 3'-0" Rooftop Half-Wall around open rooftop edges (kept behind zFt=33.8 so Front Crown stays clean!)
@@ -1483,24 +1527,28 @@ export function buildHouse36x42(): House36x42BuildResult {
   }
 
   // Plumbing Connections, Red Gate Valves & Overflow Drainage
-  // 1) Inlet Supply Riser climbing BLUE back chase into top of tank + red shutoff valve
-  addPipe(0.06, tankBaseY + ft(4.4) - GF_Y, 0.06, px(6.7), (tankBaseY + ft(4.4) + GF_Y) / 2, pz(-0.36), mats.steel);
+  // 1) Inlet Supply Riser climbing BLUE back chase into top of tank + red shutoff valve (vertical chase in exteriorPipesGroup)
+  addBox(exteriorPipesGroup, 0.06, ROOF_TOP_Y - GF_Y, 0.06, px(6.7), (ROOF_TOP_Y + GF_Y) / 2, pz(-0.36), mats.steel);
+  addPipe(0.06, tankBaseY + ft(4.4) - ROOF_TOP_Y, 0.06, px(6.7), (tankBaseY + ft(4.4) + ROOF_TOP_Y) / 2, pz(-0.36), mats.steel);
   addPipe(0.06, 0.06, pz(4.15) - pz(-0.36), px(6.7), tankBaseY + ft(4.35), (pz(4.15) + pz(-0.36)) / 2, mats.steel);
   addPipe(ft(2.6), 0.06, 0.06, px(5.4), tankBaseY + ft(4.35), pz(4.15), mats.steel);
   addBox(roofGroup, 0.14, 0.14, 0.08, px(6.4), tankBaseY + ft(4.35), pz(3.5), mats.valveRed); // Inlet shutoff valve
-  // 2) Main Outlet Supply Line dropping into BLUE wet-wall chase + red isolation gate valve
+  // 2) Main Outlet Supply Line dropping into BLUE wet-wall chase + red isolation gate valve (vertical chase in exteriorPipesGroup)
   addPipe(ft(1.8), 0.075, 0.075, px(6.5), tankBaseY + ft(0.35), pz(4.15), mats.blackMetal);
   addPipe(0.075, 0.075, pz(4.15) - pz(-0.36), px(7.4), tankBaseY + ft(0.35), (pz(4.15) + pz(-0.36)) / 2, mats.blackMetal);
-  addPipe(0.075, tankBaseY + ft(0.35) - ft(3.0), 0.075, px(7.4), (tankBaseY + ft(0.35) + ft(3.0)) / 2, pz(-0.36), mats.blackMetal);
+  addPipe(0.075, tankBaseY + ft(0.35) - ROOF_TOP_Y, 0.075, px(7.4), (tankBaseY + ft(0.35) + ROOF_TOP_Y) / 2, pz(-0.36), mats.blackMetal);
+  addBox(exteriorPipesGroup, 0.075, ROOF_TOP_Y - ft(3.0), 0.075, px(7.4), (ROOF_TOP_Y + ft(3.0)) / 2, pz(-0.36), mats.blackMetal);
   addBox(roofGroup, 0.14, 0.14, 0.08, px(6.6), tankBaseY + ft(0.35), pz(4.15), mats.valveRed); // Outlet gate valve
   // 3) Overflow & Air Vent Pipe draining cleanly toward BLUE parapet rainwater sump
   addPipe(0.055, 0.055, ft(3.2), px(2.7), tankBaseY + ft(4.2), pz(2.3), mats.steel);
   addPipe(0.055, tankBaseY + ft(4.2) - (ROOF_TOP_Y + 0.12), 0.055, px(2.7), (tankBaseY + ft(4.2) + ROOF_TOP_Y + 0.12) / 2, pz(0.75), mats.steel);
 
   // ========================
-  // 7. 3D ORIENTATION STRIPS (GREEN=FRONT, RED=RIGHT, YELLOW=LEFT, BLUE=BACK)
+  // 7. FOUNDATION, SPREAD LABELS & 3D ORIENTATION STRIPS
   // ========================
+  buildFoundation();
   buildOrientationStripes();
+  buildSpreadLabels();
 
   function buildStraightHallStaircase() {
     // EXACT L-SHAPED QUARTER-TURN STAIRCASE (17 Equal 8.29" Risers Total):
@@ -1648,6 +1696,94 @@ export function buildHouse36x42(): House36x42BuildResult {
     );
   }
 
+  function buildFoundation() {
+    const soilMat = new THREE.MeshStandardMaterial({ color: 0x5c4634, roughness: 0.96, metalness: 0.01 });
+    const pitWallMat = new THREE.MeshStandardMaterial({ color: 0x4a3829, roughness: 0.96, metalness: 0.01 });
+    const pccMat = new THREE.MeshStandardMaterial({ color: 0xb7b2a6, roughness: 0.92, metalness: 0.02 });
+    const footingMat = new THREE.MeshStandardMaterial({ color: 0x8d9299, roughness: 0.86, metalness: 0.04 });
+    const masonryStemMat = new THREE.MeshStandardMaterial({ color: 0x6c655c, roughness: 0.92, metalness: 0.02 });
+    const colHighlightMat = new THREE.MeshStandardMaterial({ color: 0xe3a857, roughness: 0.5, metalness: 0.15 });
+
+    const depthM = ft(FOUNDATION_DEPTH_FT);
+    const pMinX = px(-1.8);
+    const pMaxX = px(43.8);
+    const pMinZ = pz(-1.8);
+    const pMaxZ = pz(37.8);
+    const pW = pMaxX - pMinX;
+    const pD = pMaxZ - pMinZ;
+    const pCx = (pMinX + pMaxX) / 2;
+    const pCz = (pMinZ + pMaxZ) / 2;
+
+    // Excavated Soil Pit Floor & Retaining Earth Sides (-5'-6" below GL)
+    addBox(foundationGroup, pW, 0.18, pD, pCx, -depthM - 0.09, pCz, soilMat, { castShadow: false });
+    addBox(foundationGroup, pW + 0.16, depthM, 0.12, pCx, -depthM / 2, pMinZ, pitWallMat);
+    addBox(foundationGroup, pW + 0.16, depthM, 0.12, pCx, -depthM / 2, pMaxZ, pitWallMat);
+    addBox(foundationGroup, 0.12, depthM, pD, pMinX, -depthM / 2, pCz, pitWallMat);
+    addBox(foundationGroup, 0.12, depthM, pD, pMaxX, -depthM / 2, pCz, pitWallMat);
+
+    const pccH = ft(0.5);
+    const pad1H = ft(0.95);
+    const pad2H = ft(0.7);
+    const plinthH = ft(PLINTH_DEPTH_FT);
+
+    STRUCTURAL_COLUMNS.forEach((col) => {
+      const cx = px(col.xFt);
+      const cz = pz(col.zFt);
+      const pccW = ft(col.pccSizeFt);
+      const pad1W = ft(col.padSizeFt);
+      const pad2W = ft(col.padSizeFt * 0.56);
+
+      // 1) Compacted M10 Lean Concrete PCC Bed
+      addBox(foundationGroup, pccW, pccH, pccW, cx, -depthM + pccH / 2, cz, pccMat, { castShadow: false });
+      // 2) Bottom RCC Pad Footing
+      const yPad1 = -depthM + pccH + pad1H / 2;
+      addBox(foundationGroup, pad1W, pad1H, pad1W, cx, yPad1, cz, footingMat);
+      // 3) Upper Stepped Haunch / Pedestal Footing
+      const yPad2 = -depthM + pccH + pad1H + pad2H / 2;
+      addBox(foundationGroup, pad2W, pad2H, pad2W, cx, yPad2, cz, footingMat);
+      // 4) RCC Column Shaft rising cleanly up to Plinth / GF Level (0'-0")
+      const colBottomY = -depthM + pccH + pad1H;
+      const colH = -colBottomY;
+      addBox(foundationGroup, ft(col.colWFt), colH, ft(col.colDFt), cx, colBottomY + colH / 2, cz, mats.concrete);
+      addBox(
+        foundationGroup,
+        ft(col.colWFt + 0.14),
+        ft(0.18),
+        ft(col.colDFt + 0.14),
+        cx,
+        -0.02,
+        cz,
+        col.supports1F ? colHighlightMat : mats.blackMetal,
+        { castShadow: false }
+      );
+    });
+
+    // Continuous RCC Plinth Beams (PB1..PB13) + Under-Beam Masonry Trench Stem Walls
+    const stemH = ft(1.4);
+    const stemY = -plinthH - stemH / 2;
+    const beamY = -plinthH / 2;
+    PLINTH_BEAMS.forEach((pb) => {
+      const x1 = px(pb.x1Ft);
+      const z1 = pz(pb.z1Ft);
+      const x2 = px(pb.x2Ft);
+      const z2 = pz(pb.z2Ft);
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const isH = Math.abs(dx) >= Math.abs(dz);
+      const len = Math.hypot(dx, dz) + ft(0.75);
+      const bx = (x1 + x2) / 2;
+      const bz = (z1 + z2) / 2;
+
+      addBox(foundationGroup, isH ? len : ft(1.1), stemH, isH ? ft(1.1) : len, bx, stemY, bz, masonryStemMat);
+      addBox(foundationGroup, isH ? len : ft(0.8), plinthH, isH ? ft(0.8) : len, bx, beamY, bz, footingMat);
+      addBox(foundationGroup, isH ? len : ft(0.82), 0.04, isH ? ft(0.82) : len, bx, -0.01, bz, mats.charcoalMatte, { castShadow: false });
+    });
+
+    // Sitout Front Entry Steps Strip Foundation (xFt: 16..31, zFt: 36..39.2)
+    addBox(foundationGroup, ft(15.2), ft(2.2), ft(3.2), px(23.5), -ft(1.1), pz(37.6), masonryStemMat);
+    addBox(foundationGroup, ft(15.4), ft(0.5), ft(3.4), px(23.5), -ft(2.35), pz(37.6), pccMat, { castShadow: false });
+  }
+
   function buildOrientationStripes() {
     const addStripe = (w: number, d: number, x: number, z: number, hex: number) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), new THREE.MeshBasicMaterial({ color: hex }));
@@ -1660,13 +1796,51 @@ export function buildHouse36x42(): House36x42BuildResult {
     addStripe(0.14, ft(36), px(43.2), pz(18), 0xff3b3b); // RED = RIGHT (+X)
   }
 
+  function buildSpreadLabels() {
+    const bays: { title: string; sub: string; x: number; z: number; accent: string }[] = [
+      { title: '01 · FOUNDATION & FOOTINGS', sub: "22 RCC Pad Footings · Plinth Beams · -5'-6\"", x: -8.2, z: -14.8, accent: '#e3a857' },
+      { title: '02 · GROUND FLOOR PLAN', sub: "42'-0\" × 36'-0\" · Master, Bath, Hall, Kitchen, Dining", x: 8.2, z: -14.8, accent: '#6be585' },
+      { title: '03 · FIRST FLOOR & TERRACE', sub: 'Upper Stair Hall + 1F Bedroom + Open Terrace', x: -8.2, z: 15.8, accent: '#7ec8ff' },
+      { title: '04 · ROOF, PERGOLA & TANK', sub: "3'-0\" Parapet + Louver Pergola + Overhead Tank", x: 8.2, z: 15.8, accent: '#f2b76b' }
+    ];
+    bays.forEach((b) => {
+      const c = document.createElement('canvas');
+      c.width = 640;
+      c.height = 140;
+      const ctx = c.getContext('2d')!;
+      ctx.fillStyle = '#0e131e';
+      ctx.fillRect(0, 0, 640, 140);
+      ctx.strokeStyle = b.accent;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(4, 4, 632, 132);
+      ctx.fillStyle = b.accent;
+      ctx.font = '700 34px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(b.title, 320, 60);
+      ctx.fillStyle = '#d7dde8';
+      ctx.font = '500 22px "Segoe UI", sans-serif';
+      ctx.fillText(b.sub, 320, 104);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.MeshBasicMaterial({ map: tex });
+      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.9), mat);
+      plaque.rotation.x = -Math.PI / 2;
+      plaque.position.set(b.x, 0.25, b.z);
+      spreadLabelsGroup.add(plaque);
+    });
+  }
+
   return {
     rootGroup,
     exteriorGroup,
+    exteriorPipesGroup,
+    foundationGroup,
     groundFloorGroup,
     firstFloorGroup,
     roofGroup,
     dimensionGroup,
+    spreadLabelsGroup,
+    pitCoverMesh,
     wallGroups,
     roomMeshes,
     colliders,

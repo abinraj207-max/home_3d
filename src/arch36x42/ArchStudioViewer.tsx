@@ -24,9 +24,13 @@ import {
 } from './spec';
 import { buildHouse36x42, House36x42BuildResult, InteractiveDoor } from './buildHouse36x42';
 import { FloorPlan2D } from './FloorPlan2D';
+import { BlueprintModal } from './BlueprintModal';
 
 type ViewMode =
   | 'full'
+  | 'all_floors_top'
+  | 'foundation'
+  | 'foundation_top'
   | 'top'
   | 'front_roof'
   | 'rear_roof'
@@ -66,6 +70,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
   const [currentRoomLabel, setCurrentRoomLabel] = useState('Exterior Front (GREEN)');
   const [showSidebar, setShowSidebar] = useState(true);
   const [showQCModal, setShowQCModal] = useState(false);
+  const [showBlueprint, setShowBlueprint] = useState(false);
   const [cameraElevationFt, setCameraElevationFt] = useState("6'-6\"");
 
   const apiRef = useRef<{
@@ -110,7 +115,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     orbit.dampingFactor = 0.07;
     orbit.maxPolarAngle = Math.PI * 0.495;
     orbit.minDistance = 0.45;
-    orbit.maxDistance = 42;
+    orbit.maxDistance = 64;
     orbit.target.set(0, 2.3, 0.5);
     orbit.update();
 
@@ -143,6 +148,8 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     let curNavMode: 'orbit' | 'fps' = 'orbit';
     let explodedTarget = 0;
     let explodedProgress = 0;
+    let spreadTarget = 0;
+    let spreadProgress = 0;
     const eyeHeight = 1.65;
     const playerRadius = 0.26;
     const fpsFeetPos = new THREE.Vector3(px(36), GF_Y, pz(41));
@@ -272,8 +279,41 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     function applyViewMode(v: ViewMode) {
       setViewMode(v);
       explodedTarget = v === 'exploded' ? 1 : 0;
+      spreadTarget = v === 'all_floors_top' ? 1 : 0;
 
-      if (v === 'gf') {
+      const isSpread = v === 'all_floors_top';
+      const isFoundation = v === 'foundation' || v === 'foundation_top';
+      const isExploded = v === 'exploded';
+
+      house.foundationGroup.visible = true;
+      house.exteriorGroup.visible = !isSpread;
+      house.pitCoverMesh.visible = !(isSpread || isFoundation || isExploded);
+      house.exteriorPipesGroup.visible = !(isSpread || isFoundation || isExploded);
+      house.spreadLabelsGroup.visible = isSpread;
+
+      if (v === 'all_floors_top') {
+        house.groundFloorGroup.visible = true;
+        house.firstFloorGroup.visible = true;
+        house.roofGroup.visible = true;
+        setShowRoof(true);
+        camera.position.set(0, 35.5, 8.0);
+        orbit.target.set(0, 0.8, 0.4);
+      } else if (v === 'foundation') {
+        house.groundFloorGroup.visible = false;
+        house.firstFloorGroup.visible = false;
+        house.roofGroup.visible = false;
+        setShowRoof(false);
+        camera.position.set(11.5, 9.5, 14.5);
+        orbit.target.set(0, -0.7, 0);
+      } else if (v === 'foundation_top') {
+        house.groundFloorGroup.visible = false;
+        house.firstFloorGroup.visible = false;
+        house.roofGroup.visible = false;
+        setShowRoof(false);
+        camera.position.set(0, 21.5, 1.8);
+        orbit.target.set(0, -0.8, 0);
+      } else if (v === 'gf') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = false;
         house.roofGroup.visible = false;
         setShowRoof(false);
@@ -281,6 +321,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         camera.position.set(0, 15.5, 11.5);
         orbit.target.set(0, 0.8, 0.5);
       } else if (v === 'ff') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = false;
         setShowRoof(false);
@@ -288,36 +329,42 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         camera.position.set(0, 16.5, 11.5);
         orbit.target.set(0, FF_Y + 0.8, 0.5);
       } else if (v === 'cutaway') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = false;
         setShowRoof(false);
         camera.position.set(10.5, 12.0, 13.5);
         orbit.target.set(0, 2.0, 0);
       } else if (v === 'front') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
         camera.position.set(0, 4.2, 18.8);
         orbit.target.set(0, 3.1, 1.0);
       } else if (v === 'rear') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
         camera.position.set(0, 3.8, -17.5);
         orbit.target.set(0, 2.8, 0);
       } else if (v === 'left') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
         camera.position.set(-17.5, 3.8, 0);
         orbit.target.set(0, 2.8, 0);
       } else if (v === 'right') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
         camera.position.set(17.5, 3.8, 0);
         orbit.target.set(0, 2.8, 0);
       } else if (v === 'roof') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
@@ -325,6 +372,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         camera.position.set(8.5, 14.0, 13.5);
         orbit.target.set(0, FF_Y + 1.0, 1.5);
       } else if (v === 'top') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
@@ -332,6 +380,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         camera.position.set(0, 27.5, 2.5);
         orbit.target.set(0, ROOF_Y, 0);
       } else if (v === 'front_roof') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
@@ -339,6 +388,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         camera.position.set(0, ROOF_Y + ft(8.0), 17.5);
         orbit.target.set(0, ROOF_Y + ft(1.0), pz(28.0));
       } else if (v === 'rear_roof') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
@@ -346,6 +396,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         camera.position.set(px(-8.0), ROOF_Y + ft(12.5), pz(-18.0));
         orbit.target.set(px(6.0), ROOF_Y + ft(3.5), pz(5.0));
       } else if (v === 'side_roof') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
@@ -353,6 +404,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         camera.position.set(px(-22.0), ROOF_Y + ft(10.0), pz(18.0));
         orbit.target.set(px(8.0), ROOF_Y + ft(2.5), pz(14.0));
       } else if (v === 'tank_closeup') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
@@ -360,6 +412,7 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         camera.position.set(px(14.0), ROOF_Y + ft(8.5), pz(14.0));
         orbit.target.set(px(4.2), ROOF_Y + ft(4.5), pz(4.2));
       } else if (v === 'pergola') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
@@ -367,12 +420,14 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
         camera.position.set(px(33.5), FF_Y + ft(9.2), pz(48.5));
         orbit.target.set(px(22.5), FF_Y + ft(6.8), pz(33.0));
       } else if (v === 'exploded') {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
-        camera.position.set(13.5, 11.5, 18.5);
-        orbit.target.set(0, 4.5, 0);
+        camera.position.set(14.5, 13.0, 20.5);
+        orbit.target.set(0, 4.8, 0);
       } else {
+        house.groundFloorGroup.visible = true;
         house.firstFloorGroup.visible = true;
         house.roofGroup.visible = true;
         setShowRoof(true);
@@ -402,12 +457,19 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     }
 
     function focusRoom(r: RoomSpec) {
+      explodedTarget = 0;
+      spreadTarget = 0;
+      house.exteriorGroup.visible = true;
+      house.pitCoverMesh.visible = true;
+      house.exteriorPipesGroup.visible = true;
+      house.spreadLabelsGroup.visible = false;
+      house.groundFloorGroup.visible = true;
       setSelectedRoom(r);
       setActiveFloor2D(r.floor);
       Object.entries(house.roomMeshes).forEach(([id, mesh]) => {
         (mesh.material as THREE.MeshBasicMaterial).opacity = id === r.id ? 0.34 : 0.0;
       });
-      if (r.floor === 0 && viewMode === 'full') {
+      if (r.floor === 0) {
         house.firstFloorGroup.visible = false;
         house.roofGroup.visible = false;
         setShowRoof(false);
@@ -429,6 +491,13 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     }
 
     function focusInteriorView(r: RoomSpec, iv: InteriorViewCam) {
+      explodedTarget = 0;
+      spreadTarget = 0;
+      house.exteriorGroup.visible = true;
+      house.pitCoverMesh.visible = true;
+      house.exteriorPipesGroup.visible = true;
+      house.spreadLabelsGroup.visible = false;
+      house.groundFloorGroup.visible = true;
       setSelectedRoom(r);
       setActiveFloor2D(r.floor);
       Object.entries(house.roomMeshes).forEach(([id, mesh]) => {
@@ -447,6 +516,13 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
     }
 
     function walkStairs() {
+      explodedTarget = 0;
+      spreadTarget = 0;
+      house.exteriorGroup.visible = true;
+      house.pitCoverMesh.visible = true;
+      house.exteriorPipesGroup.visible = true;
+      house.spreadLabelsGroup.visible = false;
+      house.groundFloorGroup.visible = true;
       house.firstFloorGroup.visible = true;
       house.roofGroup.visible = true;
       setShowRoof(true);
@@ -564,8 +640,19 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
 
       house.doors.forEach((d) => d.update(dt));
       explodedProgress += (explodedTarget - explodedProgress) * Math.min(1, dt * 6);
-      house.firstFloorGroup.position.y = explodedProgress * 3.4;
-      house.roofGroup.position.y = explodedProgress * 6.8;
+      spreadProgress += (spreadTarget - spreadProgress) * Math.min(1, dt * 6);
+      house.foundationGroup.position.set(spreadProgress * -8.2, spreadProgress * 1.65, spreadProgress * -7.4);
+      house.groundFloorGroup.position.set(spreadProgress * 8.2, explodedProgress * 2.2, spreadProgress * -7.4);
+      house.firstFloorGroup.position.set(
+        spreadProgress * -8.2,
+        explodedProgress * 4.2 - spreadProgress * FF_Y,
+        spreadProgress * 7.4
+      );
+      house.roofGroup.position.set(
+        spreadProgress * 8.2,
+        explodedProgress * 6.2 - spreadProgress * ROOF_Y,
+        spreadProgress * 7.4
+      );
 
       if (curNavMode === 'orbit') {
         orbit.update();
@@ -714,6 +801,9 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
           <button className="hud-btn hud-btn-icon" onClick={() => setShowSidebar(!showSidebar)}>
             {showSidebar ? 'Hide Inspector' : 'Show Inspector'}
           </button>
+          <button className="hud-btn active" onClick={() => setShowBlueprint(true)}>
+            Blueprints (2D CAD)
+          </button>
           <button className="hud-btn hud-btn-icon" onClick={() => setShowQCModal(true)}>
             QC &amp; Audit
           </button>
@@ -728,17 +818,20 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
             <div className="view-grid">
               {[
                 ['full', 'Full House'],
+                ['all_floors_top', 'All Floors Top'],
+                ['exploded', 'Exploded + Found.'],
+                ['foundation', 'Foundation 3D'],
+                ['foundation_top', 'Foundation Top'],
+                ['gf', 'Ground Floor'],
+                ['ff', 'First Floor'],
                 ['top', 'Top Aerial'],
+                ['cutaway', 'Cutaway'],
+                ['roof', 'Roof & Terrace'],
                 ['front_roof', 'Front Rooftop'],
                 ['rear_roof', 'Rear Roof + Tank'],
                 ['side_roof', 'Side Rooftop'],
                 ['tank_closeup', 'Tank & Parapet'],
                 ['pergola', 'Balcony Pergola'],
-                ['gf', 'Ground Floor'],
-                ['ff', 'First Floor'],
-                ['cutaway', 'Cutaway'],
-                ['exploded', 'Exploded'],
-                ['roof', 'Roof & Terrace'],
                 ['front', 'Front (GREEN)'],
                 ['rear', 'Back (BLUE)'],
                 ['left', 'Left (YELLOW)'],
@@ -752,6 +845,9 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
                   {label}
                 </button>
               ))}
+              <button className="hud-btn hud-btn-icon" onClick={() => setShowBlueprint(true)}>
+                Blueprints (S-101/A)
+              </button>
               <button className="hud-btn hud-btn-icon" onClick={() => apiRef.current?.walkStairs()}>
                 Walk Stairs (FPS)
               </button>
@@ -874,6 +970,8 @@ export const ArchStudioViewer: React.FC<ArchStudioViewerProps> = ({ onBackToCata
           </div>
         </div>
       )}
+
+      {showBlueprint && <BlueprintModal onClose={() => setShowBlueprint(false)} />}
     </div>
   );
 };
